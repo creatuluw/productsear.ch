@@ -4,7 +4,7 @@
 export const RESOLVE_TABS = ['problem', 'solutions', 'spec', 'your-take', 'suggest'] as const;
 export type ResolveTab = (typeof RESOLVE_TABS)[number];
 
-export type PostStatus = 'drafting' | 'draft' | 'approved' | 'published' | 'rejected';
+export type PostStatus = 'shortlisting' | 'shortlist' | 'drafting' | 'draft' | 'approved' | 'published' | 'rejected';
 export type SuggestionKind = 'solution' | 'future_problem';
 export type SuggestionStatus = 'pending' | 'approved' | 'rejected' | 'ballot_used';
 
@@ -45,6 +45,42 @@ export interface ReasoningEntry {
 	picked?: Array<{ listing_id: number; title: string }>;
 	/** why these picks / why this content */
 	rationale?: string;
+	/** selection funnel: the case frame (goal, acceptance criteria, requirements) */
+	goal?: string;
+	criteria?: string[];
+	/** selection funnel: per-candidate verdicts from the analysis stage */
+	verdicts?: Array<{ listing_id: number; title: string; verdict: string; fit: number; reason: string }>;
+}
+
+/** What "solving this problem" means — the bar every corpus candidate must
+ * clear. Derived by the LLM before any candidate is judged. */
+export interface CaseFrame {
+	goal: string;
+	acceptance_criteria: string[];
+	requirements: string[];
+}
+
+export interface PickResult {
+	listing_id: number;
+	title: string;
+	url: string;
+	domain: string | null;
+	note: string;
+}
+
+/** A judged candidate: pick data + the analysis verdict (fit 0-10 + reason). */
+export interface CandidatePick extends PickResult {
+	fit: number;
+	reason: string;
+}
+
+/** The stored shortlist: the case frame, the LLM's picks, and the ranked
+ * alternates — the owner chooses/edits/swaps before drafting. */
+export interface CandidateSet {
+	frame: CaseFrame;
+	summary: string;
+	picked: CandidatePick[];
+	alternates: CandidatePick[];
 }
 
 export interface ResolvePost {
@@ -55,6 +91,7 @@ export interface ResolvePost {
 	status: PostStatus;
 	tabs: Partial<ResolveTabs>;
 	reasoningTrail: ReasoningEntry[];
+	candidates: CandidateSet | null;
 	readerSourced: boolean;
 	sourceSuggestionId: string | null;
 	publishAt: string | null;

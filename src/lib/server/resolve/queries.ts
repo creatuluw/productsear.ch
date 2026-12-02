@@ -13,13 +13,14 @@ import type {
 	ResolvePost,
 	ResolveTabs,
 	SuggestionKind,
+	CandidateSet,
 	SuggestionStatus,
 	SynopsisBallot,
 	SynopsisOption
 } from './types';
 
 const POST_SELECT = sql`
-	SELECT id::text AS id, slug, title, archetype, status, tabs, reasoning_trail,
+	SELECT id::text AS id, slug, title, archetype, status, tabs, reasoning_trail, candidates,
 	       reader_sourced, source_suggestion_id::text AS source_suggestion_id,
 	       publish_at::text AS publish_at, approved_at::text AS approved_at,
 	       published_at::text AS published_at, created_at::text AS created_at`;
@@ -32,6 +33,7 @@ function mapPost(r: {
 	status: string;
 	tabs: unknown;
 	reasoning_trail: unknown;
+	candidates: unknown;
 	reader_sourced: boolean;
 	source_suggestion_id: string | null;
 	publish_at: string | null;
@@ -47,6 +49,7 @@ function mapPost(r: {
 		status: r.status as PostStatus,
 		tabs: (r.tabs ?? {}) as Partial<ResolveTabs>,
 		reasoningTrail: (r.reasoning_trail ?? []) as ReasoningEntry[],
+		candidates: (r.candidates && Object.keys(r.candidates as object).length > 0 ? r.candidates : null) as CandidateSet | null,
 		readerSourced: r.reader_sourced,
 		sourceSuggestionId: r.source_suggestion_id,
 		publishAt: r.publish_at,
@@ -115,7 +118,7 @@ export async function insertPost(input: InsertPostInput): Promise<ResolvePost> {
 	const rows = await db.execute<Parameters<typeof mapPost>[0]>(sql`
 		INSERT INTO te9_dev.resolve_posts (slug, title, archetype, reader_sourced, source_suggestion_id)
 		VALUES (${input.slug}, ${input.title}, ${input.archetype}, ${input.readerSourced ?? false}, ${input.sourceSuggestionId ?? null})
-		RETURNING id::text AS id, slug, title, archetype, status, tabs, reasoning_trail,
+		RETURNING id::text AS id, slug, title, archetype, status, tabs, reasoning_trail, candidates,
 		          reader_sourced, source_suggestion_id::text AS source_suggestion_id,
 		          publish_at::text AS publish_at, approved_at::text AS approved_at,
 		          published_at::text AS published_at, created_at::text AS created_at`);
@@ -147,6 +150,16 @@ export async function approvePost(id: string, publishAt: Date): Promise<void> {
 		UPDATE te9_dev.resolve_posts
 		SET status = 'approved', approved_at = now(), publish_at = ${publishAt.toISOString()}::timestamptz, updated_at = now()
 		WHERE id = ${id} AND status IN ('draft', 'drafting')`);
+}
+
+/** Store the selection funnel's output (frame + picks + alternates + trail). */
+export async function updatePostCandidates(id: string, candidates: CandidateSet, trail: ReasoningEntry[]): Promise<void> {
+	await db.execute(sql`
+		UPDATE te9_dev.resolve_posts
+		SET candidates = ${JSON.stringify(candidates)}::jsonb,
+		    reasoning_trail = ${JSON.stringify(trail)}::jsonb,
+		    updated_at = now()
+		WHERE id = ${id}`);
 }
 
 export async function setPostStatus(id: string, status: PostStatus): Promise<void> {

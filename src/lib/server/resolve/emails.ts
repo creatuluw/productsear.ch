@@ -84,6 +84,27 @@ export function buildBallotHtml(ballot: SynopsisBallot): string {
 	${rows}`);
 }
 
+/** Shortlist-ready: the case frame + picks/alternates await owner review. */
+export function buildShortlistHtml(post: {
+	id: string;
+	title: string;
+	pickedCount: number;
+	alternateCount: number;
+	frame: { goal: string };
+	summary: string;
+}): string {
+	return base(`
+	<p>The candidate analysis for this week's resolve article is done:</p>
+	<div style="border:1px solid #e2e2e2;border-radius:10px;padding:16px 18px;margin:14px 0">
+		<div style="font-size:18px;font-weight:600;margin-bottom:8px">${escapeHtml(post.title)}</div>
+		<p style="margin:0 0 10px;font-size:14px;color:#444"><strong>Goal:</strong> ${escapeHtml(post.frame.goal)}</p>
+		<p style="margin:0 0 16px;font-size:14px;color:#444">${escapeHtml(post.summary)}</p>
+		<p style="margin:0;font-size:13px;color:#666">${post.pickedCount} picks chosen by the analyst · ${post.alternateCount} ranked alternates — review, swap or edit any of them before the article is written.</p>
+	</div>
+	<a href="${ORIGIN}/admin/resolve"
+	   style="display:inline-block;background:#1a1a1a;color:#fff;text-decoration:none;font-size:13px;padding:8px 16px;border-radius:8px">Review the shortlist</a>`);
+}
+
 export function buildDraftReadyHtml(post: { id: string; slug: string; title: string }): string {
 	return base(`
 	<p>The full resolve article is drafted:</p>

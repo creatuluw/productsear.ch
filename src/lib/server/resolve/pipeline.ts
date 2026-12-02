@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { draftJson, draftText } from '../feed/llm';
 import { hybridSearch } from '../search';
 import { ARCHETYPES } from '../../archetypes';
-import { buildBallotHtml, buildDigestHtml, buildDraftReadyHtml, sendResolveEmail } from './emails';
+import { buildBallotHtml, buildDigestHtml, buildDraftReadyHtml, buildShortlistHtml, sendResolveEmail } from './emails';
 import {
 	approvePost,
 	digestSentForWeek,
@@ -32,9 +32,10 @@ import {
 	setPostStatus,
 	setSuggestionStatus,
 	slugExists,
+	updatePostCandidates,
 	updatePostDraft
 } from './queries';
-import type { ReasoningEntry, ResolveTabs, SynopsisOption } from './types';
+import type { CandidatePick, CandidateSet, CaseFrame, ReasoningEntry, ResolveTabs, SynopsisOption } from './types';
 
 const log = (...args: unknown[]) => console.log('[resolve]', ...args);
 
@@ -188,94 +189,392 @@ export async function chooseSynopsis(ballotId: string, key: string): Promise<{ p
 	await selectSynopsis(ballotId, key, post.id);
 	if (option.suggestion_id) await setSuggestionStatus(option.suggestion_id, 'ballot_used');
 
-	// background: drafting takes several LLM calls — never block the HTTP hop
-	void draftArticle(post.id).catch((e) => log(`background draft failed for ${post.id}:`, e));
-	return { postId: post.id, reason: 'drafting started' };
+	// selection stage: search + case frame + candidate analysis run in the
+	// background — the owner then reviews the shortlist before drafting
+	await setPostStatus(post.id, 'shortlisting');
+	void runSelection(post.id).catch((e) => log(`background selection failed for ${post.id}:`, e));
+	return { postId: post.id, reason: 'selection started — shortlist email coming' };
 }
 
-/** Derive corpus-search queries from the problem, run hybrid search, and
- * record the whole trail for the draft surface. */
-async function searchCorpusForPicks(
+// --- tab-2 candidate selection: an integral pipeline stage. Recall (search +
+// embeddings + rankings) builds a scored pool; the case frame states the bar;
+// the LLM analyzes EVERY candidate against it — 3 picks + ~10 ranked
+// alternates — and the owner chooses/edits/swaps before drafting begins.
+
+interface PoolCandidate {
+	listing_id: number;
+	title: string;
+	url: string;
+	domain: string | null;
+	purpose: string | null;
+	snippet: string | null;
+	/** best reciprocal-rank-fusion score across the derived queries */
+	rrf: number;
+	/** best cross-encoder relevance score (0–1), null when rerank skipped it */
+	rerankScore: number | null;
+	/** best embedding distance (lower = closer to a query) */
+	vecDistance: number | null;
+	/** how many of the derived queries surfaced this item — agreement signal */
+	queryHits: number;
+}
+
+interface PickResult {
+	listing_id: number;
+	title: string;
+	url: string;
+	domain: string | null;
+	note: string;
+}
+
+interface SelectionResult {
+	picked: CandidatePick[];
+	alternates: CandidatePick[];
+	frame: CaseFrame;
+	summary: string;
+	trail: ReasoningEntry[];
+}
+
+/** Stage 1 — recall. Derive queries, run hybrid search (embeddings + full-text
+ * + rank fusion + cross-encoder rerank) per query, and merge the hits into one
+ * scored candidate pool. Every ranking signal is kept: the analysis stage
+ * reads them as evidence, not as the decision. */
+async function searchCorpusPool(
 	problemTitle: string,
 	problemSynopsis: string
-): Promise<{ picks: Array<{ listing_id: number; title: string; url: string; domain: string | null; note: string }>; trail: ReasoningEntry[] }> {
+): Promise<{ pool: PoolCandidate[]; trail: ReasoningEntry[]; queryCount: number }> {
 	const trail: ReasoningEntry[] = [];
 	let queries: string[] = [];
 	try {
-		const { data: res } = await draftJson<{ queries: string[] }>(
-			`A weekly resolve article needs 3 solution-path items: concrete packages/tools/articles FROM a developer-tools corpus that help with the stated problem.
+		// plain-text derivation: JSON mode has been flaky on the providers —
+		// one query per line parses tolerantly
+		const { text } = await draftText(
+			`A weekly resolve article needs solution-path items from a developer-tools corpus.
 Problem: "${problemTitle}"
 Synopsis: "${problemSynopsis}"
-Derive 3 diverse corpus-search queries (natural language, the words a developer would search for).`,
-			'Return JSON: {"queries":["...","...","..."]}',
-			300
+Write 4 diverse corpus-search queries (natural language, developer wording, different solution angles). One query per line, no numbering, no commentary.`,
+			'4 queries, one per line:',
+			250
 		);
-		queries = (res.queries ?? []).slice(0, 3);
+		queries = text
+			.split('\n')
+			.map((l) => l.replace(/^[\s\d.*\-)]+/, '').trim())
+			.filter((l) => l.length >= 8 && l.length <= 120)
+			.slice(0, 4);
 	} catch (e) {
-		log('query derivation failed, falling back to title search:', e);
+		log('query derivation failed:', e);
 	}
-	if (queries.length === 0) queries = [problemTitle];
+	if (queries.length === 0) {
+		// keyword fallback: distinctive words from the problem + the plain title
+		const words = problemTitle.split(/\s+/).filter((w) => w.length > 4);
+		queries = [problemTitle, words.slice(0, 4).join(' '), words.slice(-3).join(' ')].filter((q) => q.length >= 8);
+	}
+	if (queries.length < 2) queries.push(`${problemTitle} tools`);
 
-	const picked: Array<{ listing_id: number; title: string; url: string; domain: string | null; note: string }> = [];
-	const seen = new Set<number>();
+	const byId = new Map<number, PoolCandidate>();
 	for (const query of queries) {
-		let candidates: Array<{ title: string; listing_id: number }> = [];
+		let hits: Array<{ id: number; title: string; url: string; domain: string | null; purpose: string | null; snippet: string; rrf: number; rerankScore: number | null; vecDistance: number }> = [];
 		try {
-			const res = await hybridSearch(query, 1, 8);
-			candidates = (res.results ?? []).slice(0, 5).map((r: { id: number; title: string }) => ({ listing_id: r.id, title: r.title }));
+			const res = await hybridSearch(query, 1, 8, 0.2);
+			hits = (res.results ?? []).map((r) => ({
+				id: r.id,
+				title: r.title,
+				url: r.url,
+				domain: r.domain,
+				purpose: r.purpose,
+				snippet: r.snippet,
+				rrf: r.rrf,
+				rerankScore: r.rerankScore,
+				vecDistance: r.vecDistance
+			}));
 		} catch (e) {
 			log(`hybrid search failed for "${query}":`, e);
 		}
-		const fresh = candidates.filter((c) => !seen.has(c.listing_id)).slice(0, 2);
-		for (const c of fresh) seen.add(c.listing_id);
-		trail.push({ step: `corpus search: ${query}`, query, candidates, rationale: `${candidates.length} candidates, ${fresh.length} carried forward` });
-		if (picked.length >= 3) break;
-		for (const c of fresh) {
-			if (picked.length >= 3) break;
-			// note drafted below with full context — placeholder here
-			picked.push({ ...c, url: '', domain: null, note: '' });
+		for (const h of hits) {
+			const existing = byId.get(h.id);
+			if (existing) {
+				existing.queryHits += 1;
+				existing.rrf = Math.max(existing.rrf, h.rrf);
+				if (h.rerankScore !== null) existing.rerankScore = Math.max(existing.rerankScore ?? -1, h.rerankScore);
+				if (h.vecDistance !== null) existing.vecDistance = Math.min(existing.vecDistance ?? 2, h.vecDistance);
+			} else {
+				byId.set(h.id, {
+					listing_id: h.id,
+					title: h.title,
+					url: h.url,
+					domain: h.domain,
+					purpose: h.purpose,
+					snippet: h.snippet?.slice(0, 220) ?? null,
+					rrf: h.rrf,
+					rerankScore: h.rerankScore,
+					vecDistance: h.vecDistance,
+					queryHits: 1
+				});
+			}
 		}
+		trail.push({
+			step: `corpus search: ${query}`,
+			query,
+			candidates: hits.slice(0, 5).map((h) => ({ listing_id: h.id, title: h.title })),
+			rationale: `${hits.length} ranked hits`
+		});
 	}
 
-	// resolve full listing rows (url/domain) for the picked ids
-	if (picked.length > 0) {
-		const { db } = await import('../db');
-		const { sql } = await import('drizzle-orm');
-		const ids = picked.map((p) => p.listing_id);
-		const rows = await db.execute<{ id: number; title: string; url: string; domain: string | null; purpose: string | null }>(sql`
-			SELECT id, title, url, domain, a.purpose
-			FROM te9_dev.bookmarks b
-			LEFT JOIN te9_dev.bookmark_analysis a ON a.bookmark_id = b.id
-			WHERE id = ANY(${sql.raw(`ARRAY[${ids.join(',')}]::int[]`)})`);
-		const byId = new Map(rows.map((r) => [r.id, r]));
-		for (const p of picked) {
-			const row = byId.get(p.listing_id);
-			p.url = row?.url ?? '';
-			p.domain = row?.domain ?? null;
-			p.note = row?.purpose ? String(row.purpose).slice(0, 200) : p.title;
-		}
-	}
-	return { picks: picked.filter((p) => p.url), trail };
+	// composite order: cross-encoder relevance first, then cross-query
+	// agreement, then fusion score — the pool the analysis stage receives
+	const pool = [...byId.values()]
+		.sort((a, b) => (b.rerankScore ?? -1) - (a.rerankScore ?? -1) || b.queryHits - a.queryHits || b.rrf - a.rrf)
+		.slice(0, 15);
+	return { pool, trail, queryCount: queries.length };
 }
 
-/** The full drafting run: skills → searches → all four content tabs. Runs in
- * the background after a synopsis choice; ends with the draft-ready email. */
+/** Stage 2 — case frame. Before any candidate is judged, state what "solving
+ * this problem" even means: the goal, the acceptance criteria, and the hard
+ * requirements. Reused by the analysis AND the spec + prompt tabs. */
+async function deriveCaseFrame(problemTitle: string, problemSynopsis: string): Promise<{ frame: CaseFrame; trail: ReasoningEntry[] }> {
+	let frame: CaseFrame = {
+		goal: `Give the reader a working path to: ${problemTitle}`,
+		acceptance_criteria: [
+			'The reader ends up with something concrete they could use this week',
+			'Every recommended item is reachable and genuinely relevant to the problem'
+		],
+		requirements: ['Works without exotic paid tooling unless unavoidable', 'Fits a time-starved, solo-operator situation']
+	};
+	const trail: ReasoningEntry[] = [];
+	try {
+		const { data: res } = await draftJson<CaseFrame>(
+			`A weekly resolve article covers ONE real problem. Before we pick solution candidates from a corpus, state the case frame:
+Problem: "${problemTitle}"
+Synopsis: "${problemSynopsis}"
+goal — one sentence: what would "solved" look like for the reader.
+acceptance_criteria — 3-4 checkable statements a solution must satisfy to count as solving it.
+requirements — 2-4 hard constraints most readers of this problem would have (time, cost, skill, existing stack).`,
+			'Return JSON: {"goal":"...","acceptance_criteria":["..."],"requirements":["..."]}',
+			500
+		);
+		if (res.goal) {
+			frame = {
+				goal: res.goal,
+				acceptance_criteria: res.acceptance_criteria?.slice(0, 5) ?? frame.acceptance_criteria,
+				requirements: res.requirements?.slice(0, 5) ?? frame.requirements
+			};
+		}
+	} catch (e) {
+		log('case-frame derivation failed, using defaults:', e);
+	}
+	trail.push({
+		step: 'case frame — goal, acceptance criteria, requirements',
+		goal: frame.goal,
+		criteria: [...frame.acceptance_criteria, ...frame.requirements],
+		rationale: 'every candidate is judged against this frame'
+	});
+	return { frame, trail };
+}
+
+/** Stage 3 — analysis. The LLM reads the WHOLE pool with its ranking signals
+ * and judges every candidate against the case frame. Output: up to 4 picks +
+ * up to 10 ranked alternates, every verdict with fit + reason. A weak pool
+ * must not be padded — fewer picks beats weak picks. */
+async function analyzeCandidates(
+	pool: PoolCandidate[],
+	frame: CaseFrame,
+	problemTitle: string,
+	queryCount: number
+): Promise<{ picked: CandidatePick[]; alternates: CandidatePick[]; trail: ReasoningEntry[]; summary: string }> {
+	const candidateTable = pool
+		.map(
+			(c, i) =>
+				`${i + 1}. id=${c.listing_id} — "${c.title}" (${c.domain ?? 'unknown source'})
+   purpose: ${c.purpose ?? '—'}
+   snippet: ${c.snippet ?? '—'}
+   ranking: rerank=${c.rerankScore?.toFixed(3) ?? 'n/a'} · rrf=${c.rrf.toFixed(4)} · vecDist=${c.vecDistance?.toFixed(3) ?? 'n/a'} · matched ${c.queryHits}/${queryCount} queries`
+		)
+		.join('\n');
+
+	let picked: CandidatePick[] = [];
+	let alternates: CandidatePick[] = [];
+	let summary = 'analysis unavailable — falling back to ranking order';
+	const trail: ReasoningEntry[] = [];
+	const byId = new Map(pool.map((c) => [c.listing_id, c]));
+	const brief = `You are the selection analyst for a resolve article: "${problemTitle}".
+CASE FRAME — the bar every candidate must clear:
+GOAL: ${frame.goal}
+ACCEPTANCE CRITERIA:
+${frame.acceptance_criteria.map((c) => `- ${c}`).join('\n')}
+REQUIREMENTS:
+${frame.requirements.map((r) => `- ${r}`).join('\n')}
+
+Below is the FULL candidate pool from corpus search (hybrid: embeddings + full-text + rank fusion + cross-encoder rerank). The ranking numbers tell you how well each item matched the derived search queries — they are EVIDENCE, not the decision. Judge EVERY candidate against the case frame:
+- fit: 0-10, how well it helps the reader reach the goal within the criteria and requirements.
+- verdict "picked": your 2-4 strongest candidates — what the article will actually recommend. Never pad a weak pool.
+- verdict "alternate": genuinely relevant but not top picks (up to 10 best of the rest) — the owner may swap them in.
+- verdict "dropped": fails the frame (off-topic, essay with no usable artifact, redundant, wrong audience, ...) — say why.
+- reason: ONE sentence, max 120 characters.
+- notes: for each "picked" id, a 1-2 sentence note for the article's Solution paths tab, written for the reader and tied to the goal.
+
+CANDIDATE POOL:
+${candidateTable}`;
+
+	try {
+		const { data: res } = await draftJson<{
+			analysis: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }>;
+			overall: string;
+			notes: Array<{ id: number; note: string }>;
+		}>(
+			brief,
+			'Return JSON: {"analysis":[{"id":123,"verdict":"picked","fit":8,"reason":"..."}],"overall":"2 sentences on the pool as a whole","notes":[{"id":123,"note":"..."}]} — EVERY pool id must appear exactly once in analysis.',
+			1800
+		);
+		const verdicts = res.analysis ?? [];
+		const noteById = new Map((res.notes ?? []).map((n) => [n.id, n.note]));
+		const toPick = (v: { id: number; fit: number; reason: string }, noteOverride?: string): CandidatePick | null => {
+			const c = byId.get(v.id);
+			if (!c) return null;
+			return {
+				listing_id: c.listing_id,
+				title: c.title,
+				url: c.url,
+				domain: c.domain,
+				note: noteOverride ?? c.purpose?.slice(0, 200) ?? c.title,
+				fit: v.fit,
+				reason: v.reason?.slice(0, 400) ?? ''
+			};
+		};
+		picked = verdicts
+			.filter((v) => v.verdict === 'picked')
+			.slice(0, 4)
+			.map((v) => toPick(v, noteById.get(v.id)))
+			.filter((x): x is CandidatePick => x !== null);
+		alternates = verdicts
+			.filter((v) => v.verdict === 'alternate')
+			.sort((a, b) => b.fit - a.fit)
+			.slice(0, 10)
+			.map((v) => toPick(v))
+			.filter((x): x is CandidatePick => x !== null);
+		summary = res.overall ?? summary;
+	} catch (e) {
+		// JSON mode failed — plain-text fallback: "id | verdict | fit | reason"
+		log('candidate analysis JSON failed — trying plain-text analysis:', e);
+		try {
+			const { text } = await draftText(
+				`${brief}
+
+OUTPUT FORMAT (strict, one line per candidate, no other text):
+id | picked | fit | reason
+id | alternate | fit | reason
+id | dropped | fit | reason
+Every pool id must appear exactly once.`,
+				'Analyze:',
+				1600
+			);
+			const verdicts: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }> = [];
+			const seenIds = new Set<number>();
+			for (const line of text.split('\n')) {
+				// tolerant: the verdict line may carry markdown, headers, extra pipes
+				const m = line.match(/(?:^|[\s*#>-])(\d{1,7})\s*[|:]\s*(picked?|alternate?|dropped?|rejected)\s*[|:]\s*(\d{1,2})\s*[|:]\s*(.+)/i);
+				if (!m) continue;
+				const id = Number(m[1]);
+				if (seenIds.has(id)) continue;
+				seenIds.add(id);
+				const verdictWord = m[2].toLowerCase();
+				const verdict = verdictWord.startsWith('pick') || verdictWord.startsWith('select') ? 'picked' : verdictWord.startsWith('alt') ? 'alternate' : 'dropped';
+				verdicts.push({ id, verdict, fit: Number(m[3]), reason: m[4].trim().slice(0, 240) });
+			}
+			const noteMatch = text.match(/notes?:([\s\S]*)$/i);
+			const noteText = noteMatch ? noteMatch[1] : '';
+			const toPick = (v: { id: number; fit: number; reason: string }): CandidatePick | null => {
+				const c = byId.get(v.id);
+				if (!c) return null;
+				return { listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: v.fit, reason: v.reason };
+			};
+			picked = verdicts
+				.filter((v) => v.verdict === 'picked')
+				.sort((a, b) => b.fit - a.fit)
+				.slice(0, 4)
+				.map(toPick)
+				.filter((x): x is CandidatePick => x !== null);
+			alternates = verdicts
+				.filter((v) => v.verdict === 'alternate')
+				.sort((a, b) => b.fit - a.fit)
+				.slice(0, 10)
+				.map(toPick)
+				.filter((x): x is CandidatePick => x !== null);
+			summary = `plain-text analysis: ${verdicts.length} candidates judged`;
+		} catch (e2) {
+			log('plain-text analysis failed, falling back to ranking order:', e2);
+			picked = pool
+				.slice(0, 3)
+				.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 5, reason: 'fallback: top-ranked by search (analysis unavailable)' }));
+			alternates = pool
+				.slice(3, 13)
+				.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 4, reason: 'fallback: ranked lower by search' }));
+		}
+	}
+	return { picked, alternates, trail, summary };	return { picked, alternates, trail, summary };
+}
+
+/** The full selection funnel: recall → case frame → analysis. */
+export async function selectSolutionPaths(problemTitle: string, problemSynopsis: string): Promise<SelectionResult> {
+	const { pool, trail: searchTrail, queryCount } = await searchCorpusPool(problemTitle, problemSynopsis);
+	const { frame, trail: frameTrail } = await deriveCaseFrame(problemTitle, problemSynopsis);
+	const { picked, alternates, trail: analysisTrail, summary } = await analyzeCandidates(pool, frame, problemTitle, queryCount);
+	return { picked, alternates, frame, summary, trail: [...searchTrail, ...frameTrail, ...analysisTrail] };
+}
+
+/** Selection stage — runs right after a synopsis choice. Stores the case
+ * frame, the LLM's picks and the ranked alternates on the post, and moves it
+ * to 'shortlist' so the owner can choose/edit/swap before drafting. */
+export async function runSelection(postId: string): Promise<boolean> {
+	const post = await getPostById(postId);
+	if (!post || post.status !== 'shortlisting') return false;
+	const synopsis = post.tabs.problem?.synopsis ?? post.title;
+	log(`selecting candidates for ${postId} ("${post.title}")`);
+	const { picked, alternates, frame, summary, trail } = await selectSolutionPaths(post.title, synopsis);
+	const candidates: CandidateSet = { frame, summary, picked, alternates };
+	await updatePostCandidates(postId, candidates, trail);
+	await setPostStatus(postId, 'shortlist');
+	const mail = await sendResolveEmail(
+		`Resolve shortlist ready — "${post.title}"`,
+		buildShortlistHtml({ id: post.id, title: post.title, pickedCount: picked.length, alternateCount: alternates.length, frame, summary })
+	);
+	log(`shortlist ${postId}: ${picked.length} picks + ${alternates.length} alternates — email ${mail.sent ? 'sent' : `NOT sent (${mail.reason})`}`);
+	return true;
+}
+
+/** The drafting run — consumes the OWNER-CONFIRMED picks from the shortlist
+ * stage (never re-selects). Runs in the background after "write the
+ * article"; ends with the draft-ready email. */
 export async function draftArticle(postId: string): Promise<void> {
 	const post = await getPostById(postId);
-	if (!post || post.status !== 'drafting') return;
+	if (!post || post.status !== 'shortlist') return;
+	const candidates = post.candidates;
+	const picks: PickResult[] = (candidates?.picked ?? []).map((p) => ({
+		listing_id: p.listing_id,
+		title: p.title,
+		url: p.url,
+		domain: p.domain,
+		note: p.note
+	}));
+	if (picks.length === 0) {
+		log(`no confirmed candidates on ${postId} — run selection first`);
+		return;
+	}
+	const frame: CaseFrame = candidates?.frame ?? {
+		goal: `Give the reader a working path to: ${post.title}`,
+		acceptance_criteria: [],
+		requirements: []
+	};
+	const frameContext = `CASE FRAME — goal: ${frame.goal} · acceptance criteria: ${frame.acceptance_criteria.join('; ')} · requirements: ${frame.requirements.join('; ')}`;
+
 	const { system: skillGuidance, warnings } = await loadSkillGuidance();
 	for (const w of warnings) log(w);
-	const trail: ReasoningEntry[] = [];
+	const trail: ReasoningEntry[] = [...(post.reasoningTrail ?? [])];
 	if (warnings.length > 0) trail.push({ step: 'skills', rationale: warnings.join('; ') });
+	trail.push({ step: 'drafting from confirmed picks', rationale: `${picks.length} picks confirmed by the owner on the draft surface` });
 
 	const synopsis = post.tabs.problem?.synopsis ?? post.title;
-	log(`drafting ${post.id} ("${post.title}")`);
+	log(`drafting ${post.id} ("${post.title}") from ${picks.length} confirmed picks`);
 
-	// 1. tab-2 candidates via corpus search
-	const { picks, trail: searchTrail } = await searchCorpusForPicks(post.title, synopsis);
-	trail.push(...searchTrail);
-
-	// 2. tab 1 — problem intro + synopsis
+	// 1. tab 1 — problem intro + synopsis
 	try {
 		const { data: t1 } = await draftJson<{ intro: string; synopsis: string }>(
 			`${skillGuidance}\n\nYou are writing tab 1 (the Problem) of a weekly resolve article. Problem title: "${post.title}". Working synopsis: "${synopsis}".${post.readerSourced ? '\nIMPORTANT: this topic was suggested by a reader — explicitly credit the reader community in the intro (no names; "a reader suggestion" is enough).' : ''}`,
@@ -289,31 +588,28 @@ export async function draftArticle(postId: string): Promise<void> {
 		log('tab 1 drafting failed:', e);
 	}
 
-	// 3. tab 2 — solution paths around the searched picks
-	if (picks.length > 0) {
-		try {
-			const { data: t2 } = await draftJson<{ intro: string; notes: string[] }>(
-				`${skillGuidance}\n\nYou are writing tab 2 (Solution paths) of the resolve article "${post.title}". These corpus items were selected by search (queries recorded in the reasoning trail):\n${picks.map((p, i) => `${i + 1}. ${p.title} (${p.url}) — corpus purpose: ${p.note}`).join('\n')}`,
-				'Return JSON: {"intro":"2 short paragraphs on the solution landscape for this problem","notes":["one 1-2 sentence note per picked item, IN ORDER, on how it helps with the problem"]}.',
-				700
-			);
-			const items = picks.map((p, i) => ({ ...p, note: t2.notes?.[i] ?? p.note }));
-			trail.push({ step: 'tab 2 — solution paths', picked: picks.map((p) => ({ listing_id: p.listing_id, title: p.title })), rationale: `${picks.length} corpus items carried into the draft` });
-			await mergeTabs(postId, {
-				solutions: {
-					intro: t2.intro,
-					items
-				}
-			});
-		} catch (e) {
-			log('tab 2 drafting failed:', e);
-		}
+	// 2. tab 2 — solution paths; notes come from the selection analysis
+	try {
+		const { data: t2 } = await draftJson<{ intro: string }>(
+			`${skillGuidance}\n\nYou are writing tab 2 (Solution paths) of the resolve article "${post.title}". ${frameContext}\nSelection analysis: ${candidates?.summary ?? ''}\nPicked items (notes already written by the analyst):\n${picks.map((p, i) => `${i + 1}. ${p.title} (${p.url}) — ${p.note}`).join('\n')}`,
+			'Return JSON: {"intro":"2 short paragraphs on the solution landscape for this problem, framing why these paths work"}.',
+			700
+		);
+		trail.push({ step: 'tab 2 — solution paths', picked: picks.map((p) => ({ listing_id: p.listing_id, title: p.title })), rationale: `${picks.length} owner-confirmed picks carried into the draft` });
+		await mergeTabs(postId, {
+			solutions: {
+				intro: t2.intro,
+				items: picks
+			}
+		});
+	} catch (e) {
+		log('tab 2 drafting failed:', e);
 	}
 
-	// 4. tab 3 — the copy-feedable spec
+	// 3. tab 3 — the copy-feedable spec
 	try {
 		const { text: t3 } = await draftText(
-			`${skillGuidance}\n\nYou are writing tab 3 (The spec) of the resolve article "${post.title}". It must be a HIGH-LEVEL SPEC the reader can copy and feed to ANY LLM so the LLM can get started solving this problem in the reader's own context. Include: goal, constraints to state, inputs the LLM should ask for, step shape, references/shape/patterns that help (mention the corpus items by name where they fit), and a short "how to adapt" note. Markdown, no preamble.`,
+			`${skillGuidance}\n\nYou are writing tab 3 (The spec) of the resolve article "${post.title}". It must be a HIGH-LEVEL SPEC the reader can copy and feed to ANY LLM so the LLM can get started solving this problem in the reader's own context. ${frameContext}\nInclude: goal, constraints to state, inputs the LLM should ask for, step shape, acceptance criteria to check against, references/shape/patterns that help (mention the corpus items by name where they fit), and a short "how to adapt" note. Markdown, no preamble.`,
 			`Problem: ${post.title}. Synopsis: ${synopsis}. Solution items: ${picks.map((p) => `${p.title} — ${p.note}`).join('; ')}.`,
 			900
 		);
@@ -323,15 +619,15 @@ export async function draftArticle(postId: string): Promise<void> {
 		log('tab 3 drafting failed:', e);
 	}
 
-	// 5. tab 4 — the "your take" grilling prompt (publish-time, stored, self-contained)
+	// 4. tab 4 — the "your take" grilling prompt (publish-time, stored, self-contained)
 	try {
 		const { text: t4 } = await draftText(
 			`You are writing tab 4 ("your take") of the resolve article "${post.title}". It is a PROMPT the reader copies into THEIR OWN LLM. The prompt must be self-contained (works with zero external fetches) and must:
 1. Tell the reader's LLM to run a relentless one-question-at-a-time interview (a grilling protocol, condensed from the grill-with-docs methodology: sharpen a vague plan into a spec, one question per turn, lettered options where possible, update a running glossary of decisions, never move on until the current question is answered).
 2. Embed the reader's situation discovery: the LLM must ask about the reader's own context, constraints, stack, and expertise, then produce a spec with those wired in.
-3. Carry the article's context inline: the problem ("${post.title}"), its synopsis, and the solution paths (item names + one-line notes).
+3. Carry the article's context inline: the problem ("${post.title}"), its synopsis, the case frame (goal, acceptance criteria, requirements), and the solution paths (item names + one-line notes).
 Markdown. Address the reader ("your"). No preamble before the prompt itself.`,
-			`Problem: ${post.title}. Synopsis: ${synopsis}. Solution items: ${picks.map((p) => `${p.title} — ${p.note}`).join('; ')}.`,
+			`Problem: ${post.title}. Synopsis: ${synopsis}. ${frameContext} Solution items: ${picks.map((p) => `${p.title} — ${p.note}`).join('; ')}.`,
 			900
 		);
 		trail.push({ step: 'tab 4 — your take', rationale: 'grilling prompt derived and stored (publish-time)' });

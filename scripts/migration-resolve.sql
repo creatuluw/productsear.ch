@@ -55,3 +55,8 @@ CREATE TABLE IF NOT EXISTS te9_dev.resolve_digest_log (
 	week text PRIMARY KEY, -- ISO week key of the Friday send
 	sent_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- shortlist stage: the selection funnel's output (case frame + picks +
+-- ranked alternates) awaiting owner review before drafting
+ALTER TABLE te9_dev.resolve_posts
+	ADD COLUMN IF NOT EXISTS candidates jsonb NOT NULL DEFAULT '{}'::jsonb;

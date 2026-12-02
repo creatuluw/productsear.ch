@@ -60,7 +60,10 @@ function rerankText(r: {
 export async function hybridSearch(
 	query: string,
 	page = 1,
-	pageSize = 20
+	pageSize = 20,
+	/** relevance-floor override — the resolve recall stage casts a wider net
+	 * (analysis filters quality, not the floor) */
+	floor = RELEVANCE_FLOOR
 ): Promise<SearchResponse> {
 	const poolSize = Math.max(pageSize, RERANK_POOL);
 	const queryVec = await embedQuery(query);
@@ -142,7 +145,7 @@ export async function hybridSearch(
 		);
 		for (const h of hits) mapped[h.index].rerankScore = h.score;
 
-		const strong = hits.filter((h) => h.score >= RELEVANCE_FLOOR).map((h) => mapped[h.index]);
+		const strong = hits.filter((h) => h.score >= floor).map((h) => mapped[h.index]);
 		const poolLimited = strong.length === hits.length; // floor never kicked in
 		const start = (page - 1) * pageSize;
 		return {

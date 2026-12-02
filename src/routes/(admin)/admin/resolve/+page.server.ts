@@ -3,22 +3,27 @@ import { requireAdmin } from '$lib/server/admin-guard';
 import {
 	deletePost,
 	getLatestBallot,
+	getPostById,
 	listPostsByStatus,
 	listSuggestionsByStatus,
 	metricsForAllPublished,
 	setSuggestionStatus,
+	updatePostCandidates,
 	updatePostDraft
 } from '$lib/server/resolve/queries';
-import { approvePostById, ensureWeeklyBallot, rejectPostById, sendWeeklyDigest } from '$lib/server/resolve/pipeline';
+import { approvePostById, draftArticle, ensureWeeklyBallot, rejectPostById, sendWeeklyDigest } from '$lib/server/resolve/pipeline';
 import { hybridSearch } from '$lib/server/search';
+import type { CandidateSet } from '$lib/server/resolve/types';
 import type { Actions, PageServerLoad } from './$types';
 
 // Resolve admin — the owner's draft management surface (spec: "an easy surface
-// to manage and contribute to an article in the making"): tab text editing,
-// pick management, reasoning trail visibility, approve/reject, ballots,
-// suggestion moderation, metrics.
+// to manage and contribute to an article in the making"): shortlist review
+// (choose/edit/swap the analyst's candidates before drafting), tab text
+// editing, pick management, reasoning trail visibility, approve/reject,
+// ballots, suggestion moderation, metrics.
 
 export const load: PageServerLoad = async () => {
+	const shortlists = await listPostsByStatus(['shortlisting', 'shortlist']);
 	const drafts = await listPostsByStatus(['drafting', 'draft']);
 	const scheduled = await listPostsByStatus(['approved']);
 	const published = await listPostsByStatus(['published']);
@@ -29,6 +34,7 @@ export const load: PageServerLoad = async () => {
 	const rejected = await listSuggestionsByStatus(['rejected'], 20);
 
 	return {
+		shortlists,
 		drafts,
 		scheduled,
 		metrics,
@@ -38,6 +44,16 @@ export const load: PageServerLoad = async () => {
 		rejectedCount: rejected.length
 	};
 };
+
+/** Mutate the stored candidate set (promote/demote/edit-note). */
+async function withCandidates(id: string, fn: (c: CandidateSet) => CandidateSet | null): Promise<{ ok: true } | ReturnType<typeof fail>> {
+	const post = await getPostById(id);
+	if (!post || !post.candidates) return fail(400, { error: 'post has no candidate set' });
+	const next = fn(post.candidates);
+	if (!next) return fail(400, { error: 'candidate not found' });
+	await updatePostCandidates(id, next, post.reasoningTrail);
+	return { ok: true };
+}
 
 export const actions: Actions = {
 	approve: async ({ request }) => {
@@ -65,13 +81,72 @@ export const actions: Actions = {
 		return { ok: true, deleted: id };
 	},
 
+	/** Kick off drafting from the owner-confirmed picks (shortlist state). */
+	startdraft: async ({ request }) => {
+		await requireAdmin(request.headers);
+		const id = String((await request.formData()).get('id') ?? '');
+		const post = id ? await getPostById(id) : null;
+		if (!post || post.status !== 'shortlist') return fail(400, { error: 'post is not in shortlist state' });
+		if ((post.candidates?.picked?.length ?? 0) === 0) return fail(400, { error: 'no confirmed picks' });
+		void draftArticle(id).catch((e) => console.error('[resolve] background draft failed:', e));
+		return { ok: true, drafting: id };
+	},
+
+	/** Move an alternate into the confirmed picks. */
+	promote: async ({ request }) => {
+		await requireAdmin(request.headers);
+		const fd = await request.formData();
+		const id = String(fd.get('id') ?? '');
+		const listingId = Number(fd.get('listing_id') ?? 0);
+		if (!id || !listingId) return fail(400, { error: 'missing id' });
+		return withCandidates(id, (c) => {
+			const i = c.alternates.findIndex((a) => a.listing_id === listingId);
+			if (i === -1) return null;
+			const alternates = c.alternates.filter((a) => a.listing_id !== listingId);
+			const promoted = { ...c.alternates[i] };
+			const picked = [...c.picked, promoted];
+			return { ...c, picked, alternates };
+		});
+	},
+
+	/** Move a confirmed pick back to the alternates. */
+	demote: async ({ request }) => {
+		await requireAdmin(request.headers);
+		const fd = await request.formData();
+		const id = String(fd.get('id') ?? '');
+		const listingId = Number(fd.get('listing_id') ?? 0);
+		if (!id || !listingId) return fail(400, { error: 'missing id' });
+		return withCandidates(id, (c) => {
+			const i = c.picked.findIndex((a) => a.listing_id === listingId);
+			if (i === -1) return null;
+			const picked = c.picked.filter((a) => a.listing_id !== listingId);
+			const demoted = { ...c.picked[i] };
+			const alternates = [...c.alternates, demoted].sort((a, b) => b.fit - a.fit);
+			return { ...c, picked, alternates };
+		});
+	},
+
+	/** Edit a candidate's solution-path note. */
+	editnote: async ({ request }) => {
+		await requireAdmin(request.headers);
+		const fd = await request.formData();
+		const id = String(fd.get('id') ?? '');
+		const listingId = Number(fd.get('listing_id') ?? 0);
+		const note = String(fd.get('note') ?? '').trim();
+		if (!id || !listingId) return fail(400, { error: 'missing id' });
+		return withCandidates(id, (c) => ({
+			...c,
+			picked: c.picked.map((a) => (a.listing_id === listingId ? { ...a, note } : a)),
+			alternates: c.alternates.map((a) => (a.listing_id === listingId ? { ...a, note } : a))
+		}));
+	},
+
 	/** Tab text editing — the owner contributes/rewrites any part in place. */
 	savetabs: async ({ request }) => {
 		await requireAdmin(request.headers);
 		const fd = await request.formData();
 		const id = String(fd.get('id') ?? '');
 		if (!id) return fail(400, { error: 'missing id' });
-		const { getPostById } = await import('$lib/server/resolve/queries');
 		const post = await getPostById(id);
 		if (!post) return fail(400, { error: 'post not found' });
 		const grab = (k: string) => String(fd.get(k) ?? '').trim();
@@ -93,57 +168,6 @@ export const actions: Actions = {
 			}
 		});
 		return { ok: true, saved: id };
-	},
-
-	/** Pick management: search the corpus, swap a pick in. */
-	addpick: async ({ request }) => {
-		await requireAdmin(request.headers);
-		const fd = await request.formData();
-		const id = String(fd.get('id') ?? '');
-		const query = String(fd.get('query') ?? '').trim();
-		const listingId = Number(fd.get('listing_id') ?? 0);
-		if (!id) return fail(400, { error: 'missing id' });
-		const { getPostById, updatePostDraft } = await import('$lib/server/resolve/queries');
-		const post = await getPostById(id);
-		if (!post) return fail(400, { error: 'post not found' });
-		const tabs = { ...post.tabs, solutions: { intro: post.tabs.solutions?.intro ?? '', items: [...(post.tabs.solutions?.items ?? [])] } };
-		if (listingId && query === '__direct__') {
-			if (tabs.solutions!.items.some((i) => i.listing_id === listingId)) return { ok: true, added: listingId };
-			const { db } = await import('$lib/server/db');
-			const { sql } = await import('drizzle-orm');
-			const rows = await db.execute<{ id: number; title: string; url: string; domain: string | null; purpose: string | null }>(sql`
-				SELECT b.id, b.title, b.url, b.domain, a.purpose
-				FROM te9_dev.bookmarks b LEFT JOIN te9_dev.bookmark_analysis a ON a.bookmark_id = b.id
-				WHERE b.id = ${listingId}`);
-			if (rows[0])
-				tabs.solutions!.items.push({ listing_id: rows[0].id, title: rows[0].title, url: rows[0].url, domain: rows[0].domain, note: rows[0].purpose?.slice(0, 200) ?? rows[0].title });
-		} else if (query && query !== '__direct__') {
-			// no-op probe: the load-time search powers the picker UI instead
-			return { ok: true, searched: query };
-		}
-		await updatePostDraft(id, { tabs });
-		return { ok: true, added: listingId };
-	},
-
-	removepick: async ({ request }) => {
-		await requireAdmin(request.headers);
-		const fd = await request.formData();
-		const id = String(fd.get('id') ?? '');
-		const listingId = Number(fd.get('listing_id') ?? 0);
-		if (!id || !listingId) return fail(400, { error: 'missing id' });
-		const { getPostById, updatePostDraft } = await import('$lib/server/resolve/queries');
-		const post = await getPostById(id);
-		if (!post) return fail(400, { error: 'post not found' });
-		await updatePostDraft(id, {
-			tabs: {
-				...post.tabs,
-				solutions: {
-					intro: post.tabs.solutions?.intro ?? '',
-					items: (post.tabs.solutions?.items ?? []).filter((i) => i.listing_id !== listingId)
-				}
-			}
-		});
-		return { ok: true, removed: listingId };
 	},
 
 	sendballot: async ({ request }) => {
