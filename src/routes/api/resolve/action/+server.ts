@@ -19,8 +19,10 @@ export const GET: RequestHandler = async ({ url }) => {
 	const key = url.searchParams.get('key') ?? '';
 	const token = url.searchParams.get('token') ?? '';
 
-	const tokenId = purpose === 'choose_synopsis' ? `${id}:${key}` : id;
-	if (!id || !verifyResolveToken(purpose, tokenId, token)) return done('invalid or expired link', false);
+	// token forms accepted: per-option (id:key, the future standard) and plain id
+	// (what the current ballot emails carry)
+	const tokenForms = purpose === 'choose_synopsis' ? [`${id}:${key}`, id] : [id];
+	if (!id || !tokenForms.some((tid) => verifyResolveToken(purpose, tid, token))) return done('invalid or expired link', false);
 
 	switch (purpose) {
 		case 'choose_synopsis': {
