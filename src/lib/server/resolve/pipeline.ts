@@ -278,7 +278,7 @@ async function searchCorpusPool(
 			`A weekly resolve article needs solution-path items from a developer-tools corpus.
 Problem: "${problemTitle}"
 Synopsis: "${problemSynopsis}"
-Write 4 diverse corpus-search queries (natural language, developer wording, different solution angles). One query per line, no numbering, no commentary.`,
+Write 4 diverse corpus-search queries (natural language, developer wording, different solution angles). The queries must look for TOOLS, LIBRARIES, PACKAGES or ARTICLES that SOLVE the problem — not management or process questions about it. One query per line, no numbering, no commentary.`,
 			'4 queries, one per line:',
 			250
 		);
@@ -436,6 +436,7 @@ Below is the FULL candidate pool from corpus search (hybrid: embeddings + full-t
 - verdict "alternate": genuinely relevant but not top picks (up to 10 best of the rest) — the owner may swap them in.
 - verdict "dropped": fails the frame (off-topic, essay with no usable artifact, redundant, wrong audience, ...) — say why.
 - reason: ONE sentence, max 120 characters.
+- ids: copy the candidate ids EXACTLY as shown after id= — they are large integers, not positions.
 - notes: for each "picked" id, a 1-2 sentence note for the article's Solution paths tab, written for the reader and tied to the goal.
 
 CANDIDATE POOL:
@@ -452,9 +453,11 @@ ${candidateTable}`;
 			1800
 		);
 		const verdicts = res.analysis ?? [];
+		if (verdicts.length === 0) throw new Error('analysis returned no verdicts');
 		const noteById = new Map((res.notes ?? []).map((n) => [n.id, n.note]));
+		// LLMs sometimes echo the pool POSITION instead of the listing id — accept both
 		const toPick = (v: { id: number; fit: number; reason: string }, noteOverride?: string): CandidatePick | null => {
-			const c = byId.get(v.id);
+			const c = byId.get(v.id) ?? (Number.isInteger(v.id) && v.id >= 1 && v.id <= pool.length ? pool[v.id - 1] : null);
 			if (!c) return null;
 			return {
 				listing_id: c.listing_id,
@@ -509,7 +512,7 @@ Every pool id must appear exactly once.`,
 			const noteMatch = text.match(/notes?:([\s\S]*)$/i);
 			const noteText = noteMatch ? noteMatch[1] : '';
 			const toPick = (v: { id: number; fit: number; reason: string }): CandidatePick | null => {
-				const c = byId.get(v.id);
+				const c = byId.get(v.id) ?? (Number.isInteger(v.id) && v.id >= 1 && v.id <= pool.length ? pool[v.id - 1] : null);
 				if (!c) return null;
 				return { listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: v.fit, reason: v.reason };
 			};
@@ -536,7 +539,7 @@ Every pool id must appear exactly once.`,
 				.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 4, reason: 'fallback: ranked lower by search' }));
 		}
 	}
-	return { picked, alternates, trail, summary };	return { picked, alternates, trail, summary };
+	return { picked, alternates, trail, summary };
 }
 
 /** The full selection funnel: recall → case frame → analysis. */
