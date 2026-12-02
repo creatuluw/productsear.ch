@@ -1,7 +1,7 @@
 ---
 type: Entity
 title: The Drum feed
-description: **The Drum** is productsear.ch's corpus-narrated magazine feed — a machine-drafted, human-gated stream of 11 item types — 10 drawing today — published on a **da
+description: "The Drum — productsear.ch's corpus-narrated magazine feed of 11 machine-drafted, email-gated item types — is fully deactivated since 2026-12-02 (master switch + disabled cron, data intact); see the deactivation ADR for re-arming."
 tags: [feed, the-drum, listings, editorial-workflow, slices-a-b-c-live, cron, email-approval, daily-cadence]
 timestamp: "2026-12-02T09:20:00.000Z"
 ---

@@ -2,6 +2,7 @@
 type: Decision
 title: "Drum draw retimed to 06:00 Amsterdam (cron 05:03 UTC, DST drift accepted)"
 description: Context
+resource: .github/workflows/feed-draw.yml
 tags: [feed, the-drum, cron, cadence, timezone, github-actions, railway]
 status: accepted
 supersedes: decisions/drum-draw-cadence-once-daily-at-07-00-amsterdam

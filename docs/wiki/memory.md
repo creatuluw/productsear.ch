@@ -8,28 +8,31 @@ okf_version: "0.2"
 Auto-generated digest of the most recent conventions, decisions, rules and
 development patterns, plus architecture and global patterns — newest first.
 The actual files live in the wiki subfolders; follow the links (clickable in /wiki).
-Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T09:29:19.271Z.
+Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T11:31:16.717Z.
 
 ## Recent Decisions
 
-- [The Drum fully deactivated — master switch + disabled cron](decisions/the-drum-deactivated.md) — Context (2026-12-02)
-- [The Pulse demoted to monthly — opens each month covering the last month](decisions/the-pulse-demoted-to-monthly.md) — Context (2026-11-25)
-- [Drum rotation never draws the same type twice in a row](decisions/drum-rotation-never-draws-the-same-type-twice.md) — Context (2026-11-20)
-- [The Walk demoted to half frequency (20-day minimum gap) and its trail items made clickable](decisions/the-walk-demoted-to-half-frequency-20-day-minimum.md) — Context (2026-11-18)
-- [Drum draw schedule made miss-proof (cron redundancy)](decisions/drum-draw-schedule-made-miss-proof-cron-redundancy.md) — Context (2026-11-13)
-- [Drum draw retimed to 06:00 Amsterdam (cron 05:03 UTC, DST drift accepted)](decisions/drum-draw-retimed-to-06-00-amsterdam-cron-05-03.md) — Context (2026-11-12)
-- [Drum draw cadence: once daily at 07:00 Amsterdam time](decisions/drum-draw-cadence-once-daily-at-07-00-amsterdam.md) — Context (2026-11-12)
-- [Drum items gate on email approval — preview + Approve / Generate new / Skip mailed to the owner before anything publishes](decisions/drum-items-gate-on-email-approval-preview-approve.md) — Context (2026-11-12)
-- [Trim sitemap.xml to hub surfaces only — no individual listing URLs](decisions/trim-sitemap-xml-to-hub-surfaces-only.md) — Context (2026-11-10)
-- [Adopt full search-engine and LLM discovery infrastructure](decisions/adopt-full-search-engine-and-llm-discovery.md) — Context (2026-11-10)
-- [Elegant shared OG cards: one card builder in $lib/server/og plus a dedicated Drum OG endpoint](decisions/elegant-shared-og-cards-one-card-builder-in-lib.md) — Context (2026-11-07)
-- [Homepage content/system-metadata split: auto-opening search drawer](decisions/homepage-content-system-metadata-split-auto.md) — **Context.** The homepage carried two system-metadata blocks inline in the page flow — the retrieval-methodology line (semantic + full-text … (2026-11-07)
-- [Adapt every public surface for touch/mobile — rethink, don't scale](decisions/adapt-every-public-surface-for-touch-mobile.md) — **Context.** The site was desktop-first. A diagnosis pass (impeccable adapt skill, run through the [[rules/redesign-surfaces-via-the-gestalt… (2026-11-06)
-- [Redesign The Drum /feed around the nine Gestalt principles](decisions/redesign-the-drum-feed-around-the-nine-gestalt.md) — **Context.** The `/feed` page (The Drum, [[pages/entities/the-drum-feed]]) had shipped as a functional column of hairline-separated rows: un… (2026-11-06)
-- [Receipt-card OG images: hand-built SVG + @resvg/resvg-js (replaces broken-outside-Vercel @vercel/og)](decisions/receipt-card-og-images-hand-built-svg-resvg-resvg.md) — Context (2026-11-06)
+- [Resolve visual identity — distinct editorial target, reached via a design-variant pass](decisions/resolve-visual-identity-variant-pass.md) — Resolve targets a distinct editorial identity (magazine/blog reading experience) inside the site's token system, but the base build ships on… (2026-12-02)
+- [Suggest intake is defended twice — mechanical intake defenses + owner approval via the digest; suggestions carry archetypes](decisions/resolve-suggest-defended-twice.md) — Reader suggestions are gated by mechanical intake defenses (rate limiting, honeypot, length caps, filtering) plus owner approval before they… (2026-12-02)
+- [Digest lands Friday; approved articles publish Mondays — approval gates, schedule preferred](decisions/resolve-digest-friday-publish-mondays.md) — The weekly digest cockpit lands Friday afternoon; the owner's approve click is the only publish gate, and approved-and-waiting fresh article… (2026-12-02)
+- [Synopsis ballot is reader-driven with machine top-up; reader-sourced topics are credited in the article](decisions/resolve-ballot-reader-driven.md) — Suggest submissions auto-become synopsis-ballot candidates (deduped against past articles); the LLM tops up from corpus signals only when su… (2026-12-02)
+- [Structure confirmed at five tabs — your take is the grilling prompt tab, Suggest is the single reader webform](decisions/resolve-five-tabs-confirmed.md) — Owner retracts the turn-8 "your take = webform" reading; the original five-tab structure stands. Your take is the copy-paste grilling prompt… (2026-12-02)
+- [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](decisions/old-styling-kept-home-page-is-two-state-catalog-hero-morphs-.md) — **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **… (2026-12-02)
+- [Your take prompt embeds a self-contained grilling protocol](decisions/resolve-your-take-protocol-embedded.md) — The stored "your take" prompt carries a condensed interview/spec protocol inline, self-contained and fetch-free, condensed from the grill-wi… (2026-12-02)
+- [Reader-driven topic sourcing with explicit reader credit](decisions/reader-driven-topic-sourcing.md) — Weekly ballot topics are sourced from readers (with machine top-up), rather than being generated purely by the owner or algorithm. Reader-so… (2026-12-02)
+- [Your take prompt derived at publish time and stored with the article](decisions/resolve-your-take-stored.md) — The drafting LLM derives the "your take" grilling prompt during drafting; the owner reviews and edits it on the draft surface before approva… (2026-12-02)
+- [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](decisions/home-search-redesigned-to-the-catalog-on-the-drafting-table-.md) — **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on `src/ro… (2026-12-02)
+- [Resolve launches as a standalone soft-launch surface — /resolve + /resolve.xml, nav-hidden](decisions/resolve-launches-as-soft-launch-surface-nav-hidden.md) — Resolve ships at a standalone /resolve hub with its own RSS feed, included in sitemap and llms.txt but without a nav entry until the format … (2026-12-02)
+- [Your take collapses into reader webform; article Suggestions absorbed](decisions/your-take-webform-retracted.md) — User redefined "your take" as a reader-facing webform (solution ideas + future-article problems). This collides with the settled tab structu… (2026-12-02)
+- [Tab-2 picks are search-proposed with owner veto; the draft records a reasoning trail on a management surface](decisions/resolve-tab2-hybrid-picks.md) — Solution-path picks are proposed by corpus searches the drafting agent runs, the owner edits them on a draft page, and the draft stores a re… (2026-12-02)
+- [Resolve gets fresh dedicated tables, not feed_items reuse](decisions/resolve-fresh-tables-not-feed-items.md) — Context (2026-12-02)
+- [Resolve drafting runs in the Railway deployment; skills ride a Railway volume, never the public repo](decisions/resolve-drafting-runs-in-railway-volume.md) — Resolve drafting runs inside the Railway deployment; the te9-writing/unslop/grill-with-docs skills ride a Railway volume synced from the own… (2026-12-02)
 
 ## Active Rules
 
+- [Visually verify every variate position](rules/visually-verify-every-variate-position.md) — svelte-check doesn't cover `.variate/` (outside `src/`), so typecheck is not enough. Always switch each position in, watch the dev server, a… (2026-12-02)
+- [Check license before moving private assets into a public repo](rules/check-license-before-moving-private-assets.md) — Before committing any skill or profile file into this public repo, verify its license. Anything Proprietary (e.g. `te9-writing` / `my-writin… (2026-12-02)
+- [Verify feature-flag flips in both states on a test port before deploy](rules/verify-feature-flag-flips-in-both-states.md) — When flipping a feature off/on via settings flag, run a prod build on a local test port and verify the ON state renders fully and the OFF st… (2026-12-02)
 - [Commit with explicit pathspec when unrelated staged files exist](rules/commit-with-explicit-pathspec-when-unrelated.md) — When the worktree holds staged files from earlier sessions (here, 69 wiki renames), always pass an explicit pathspec to `git commit` — a bar… (2026-11-25)
 - [Verify production runtime env vars before declaring a send pipeline armed](rules/verify-production-runtime-env-vars-before.md) — **Guideline:** Before declaring any external-send or API-integration pipeline operational (utobo email, Drum approval mails, The Digest send… (2026-11-12)
 - [Back up and dry-run the restore before any destructive bulk delete](rules/back-up-and-dry-run-the-restore-before-any.md) — **Guideline:** Before a destructive bulk DELETE against `te9_dev` (e.g. wiping a table like `feed_items`), run the three-step interlock — an… (2026-11-07)
@@ -52,9 +55,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T09
 - [Rewrite delimiter-dense code blocks wholesale via the write path](rules/rewrite-delimiter-dense-code-blocks-wholesale-via.md) — Guideline (2026-11-01)
 - [Guard min-content width on wrapping-sensitive text](rules/guard-min-content-width-on-wrapping-sensitive-text.md) — **Guideline**: wide monospace faces (Martian Mono is ~15px/char at 18px) and unbreakable tokens (repo-style titles like `owner/deepseek_ocr_… (2026-11-01)
 - [Diagnose search misses stage-by-stage before tuning](rules/diagnose-search-misses-stage-by-stage-before.md) — Guideline (2026-11-01)
-- [Instrument-grade design principles; avoid banned tells](rules/instrument-grade-design-principles-avoid-banned.md) — Guideline (2026-08-06)
-- [Skip HTML sanitizer for server-owned LLM output; add one if untrusted input flows in](rules/skip-html-sanitizer-for-server-owned-llm-output.md) — When rendering model output as HTML on the client (e.g. ask-mode answers parsed (2026-07-04)
-- [Pool-then-rerank with graceful fallback for retrieval](rules/pool-then-rerank-with-graceful-fallback-for.md) — Guideline (2026-07-04)
 
 ## Preferences & Conventions
 
@@ -62,26 +62,26 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T09
 
 ## Recent Learnings — development patterns
 
+- [Repo carries dirty files from other parallel sessions](learnings/repo-dirty-files-parallel-sessions.md) — The working tree contains changes from multiple concurrent sessions: `src/app.css` and the layout were reverted to git HEAD to restore the o… (2026-12-02)
+- [Home page is a two-state design: hero init morphing to classic search results](learnings/home-page-is-a-two-state-design-hero-init-morphing-to-classi.md) — `src/routes/+page.svelte` keeps the catalog hero (promise headline, centered boxed search, example pills) as the init state. The *same* inpu… (2026-12-02)
+- [Resolve publishing model: approvals gate, Monday preferred](learnings/resolve-publish-monday-preferred.md) — Publishing of `/resolve` articles is governed by the owner's approvals process: an article cannot be published until its approvals are met. … (2026-12-02)
+- [Weekly digest doubles as moderation approval cockpit](learnings/digest-doubles-as-moderation-cockpit.md) — The digest now serves two roles: metrics/report plus moderation queue. Pending suggestions appear in the digest for approval, with signed ap… (2026-12-02)
+- [Spam intake now gates article content, not just the digest](learnings/spam-intake-gates-articles-now.md) — Because reader submissions feed the weekly ballot directly, a spam wave pollutes both the ballot and the published digest/articles. This was… (2026-12-02)
+- [--header-bg semantic token for themable header](learnings/header-bg-semantic-token-for-themable-header.md) — The sticky header in `+layout.svelte` consumes a new semantic token `--header-bg` as `bg-header-bg/90` with backdrop blur — never a hardcode… (2026-12-02)
+- [Tab structure decision blocks submissions schema design](learnings/tab-structure-blocks-schema.md) — The `article_suggestions` schema (one table vs. two, `kind` field), reader surfaces, and digest surfacing logic all remain blocked until the… (2026-12-02)
+- [Browser defaults to dark color-scheme preference](learnings/browser-defaults-to-dark-color-scheme-preference.md) — The browser skill emulates a dark preferred color scheme by default, so screenshots render the dark theme unless light preference is explici… (2026-12-02)
+- [Heredocs truncate when writing variant bodies](learnings/heredocs-truncate-when-writing-variant-bodies.md) — Large heredoc writes to `.variate/` variant bodies got mangled/truncated mid-content. Reliable pattern: write the body with the write tool, … (2026-12-02)
+- [Variate card sidecar fails in sandbox (exit 3)](learnings/variate-card-sidecar-fails-in-sandbox-exit-3.md) — The `.variate` flip-card sidecar cannot start in this environment (exit 3, sandbox-blocked). Variant switching still works fully — the user … (2026-12-02)
+- [resolve public-surface decision pending: soft launch recommended](learnings/resolve-soft-launch-posture-pending.md) — The Griller recommendation for resolve's launch posture is option (b): standalone `/resolve` route with its own RSS, sitemap, and llms.txt d… (2026-12-02)
+- [Public repo blocks committing proprietary te9-writing skill](learnings/public-repo-blocks-proprietary-writing-skills.md) — The repo is **public**, and the `te9-writing` skill carries a Proprietary license containing the user's full personal style profile (`my-wri… (2026-12-02)
+- [Local-only skills block CI-based generation](learnings/local-only-skills-block-ci-based-generation.md) — `te9-writing` (voice profile + deterministic `lint.mjs` linter requiring Node 20+) and `unslop` live only on `E:\skills.te9.dev\` — unreadab… (2026-12-02)
+- [Drum's deactivation shapes resolve's ops model](learnings/drum-s-deactivation-shapes-resolve-s-ops-model.md) — The Drum (previous daily generation pipeline) was deactivated because daily generation plus approval email gates were too much maintenance. … (2026-12-02)
+- [grill-with-docs skill is a thin dispatcher](learnings/grill-with-docs-skill-is-a-thin-dispatcher.md) — `E:\skills.te9.dev\grill-with-docs\SKILL.md` is not a monolithic prompt: it dispatches by calling the Skill tool twice, once for 'grilling' … (2026-12-02)
+- [Two-layer deactivation pattern for periodic features](learnings/two-layer-deactivation-pattern.md) — House precedent (Digest, then Drum): layer 1 is a master settings gate in the DB (`feed_settings.enabled`) so code stays deployed and revers… (2026-12-02)
+- [Deactivating a feature touches agent-facing surfaces too](learnings/deactivating-a-feature-touches-agent-surfaces.md) — The llms.ts markdown dispatcher serves hook content *before* routes run, so any feature gate on routes must also be applied there, plus llms… (2026-12-02)
 - [Deploy verification via unique copy as probe](learnings/deploy-verification-via-unique-copy-as-probe.md) — To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. `/feed/methodology?view=llm` … (2026-11-25)
 - [W2 rename playbook: 92-slug sweep touched 5 surfaces](learnings/w2-rename-playbook-92-slug-sweep.md) — Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links sil… (2026-11-25)
 - [Rename passes must update inbound links](learnings/rename-passes-must-update-inbound-links.md) — A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus … (2026-11-25)
-- [Wiki validator validates against HEAD, not the worktree](learnings/wiki-validator-validates-against-head.md) — The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors … (2026-11-25)
-- [Covered-month guard uses signals.month on the last published pulse](learnings/covered-month-guard-uses-signals-month-on-the-last.md) — Idempotency of the monthly slot required a third gate: the last published Pulse's `signals.month` must differ from the label of the month be… (2026-11-25)
-- [Generator gates can't guarantee calendar cadence — rotation must cooperate](learnings/generator-gates-can-t-guarantee-calendar-cadence.md) — A generator-level gate (the Walk pattern) alone can't make an item appear at a calendar boundary: `pulse` is slot 0 in `DEFAULT_TYPE_ORDER`,… (2026-11-25)
-- [Drum prefers empty day over duplicate](learnings/drum-prefers-empty-day-over-duplicate.md) — When the no-repeat rule skips the reader's last-seen type and no other generator succeeds, the drum deliberately publishes nothing that day … (2026-11-20)
-- [docs/write-up-examples/ folder structure and standalone rendering](learnings/docs-write-up-examples-folder-structure.md) — The `docs/write-up-examples/` folder contains 18 files: `index.html` (directory of all 16 format examples grouped into families A single-lis… (2026-11-19)
-- [Write-up example corpus data](learnings/write-up-example-corpus-data.md) — Real database data grounds the 16 format examples: n8n saved July 2023 (comeback), Perplexica saved twice, ai-coding-agent saves grew 3 (202… (2026-11-19)
-- [Site styling tokens live in src/app.css](learnings/site-styling-tokens-live-in-src-app-css.md) — The canonical design system for productsear.ch pages is extracted from `src/app.css`: Hanken Grotesk + Martian Mono fonts, OKLCH warm-paper … (2026-11-19)
-- [Spotlight pipeline maps to existing stored fields](learnings/spotlight-pipeline-maps-to-existing-stored-fields.md) — Every spotlight structure can be drafted by an LLM from fields the corpus already stores (purpose/howToUse/whenToUse/analysis, embeddings, f… (2026-11-19)
-- [Search Demand Memo is the unique differentiator](learnings/search-demand-memo-is-the-unique-differentiator.md) — Of the 16 spotlight formats, only the Search Demand Memo (C3) can't be replicated by competitors — it's built from the `search_logs` table, … (2026-11-19)
-- [Search logging must be fire-and-forget](learnings/search-logging-must-be-fire-and-forget.md) — Logging inserts into the search path follow the same contract as the existing `search_misses` insert: never awaited, never thrown into the c… (2026-11-18)
-- [All human searches flow through /api/search](learnings/all-human-searches-flow-through-api-search.md) — The homepage search is a client-side fetch to `GET /api/search` (not a server load), so instrumenting that one endpoint covers all human sea… (2026-11-18)
-- [Feed generators self-gate by returning null; rotation falls through](learnings/feed-generators-self-gate-by-returning-null.md) — Frequency control is implemented inside each generator: `walk.ts` returns `null` when <20 days since the last *published* walk, and the rota… (2026-11-18)
-- [Walk item URLs were already stored, only human renderer ignored them](learnings/walk-item-urls-were-already-stored-only-human.md) — Walk body items have carried `body.items[].url` in the DB all along (including the three live rows), but `+page.svelte` rendered `li.label` … (2026-11-18)
-- [The Walk is the only failure-proof drum type; The Floor starves silently](learnings/the-walk-is-the-only-failure-proof-drum-type.md) — Of the drum's 10 types, The Walk is the only generator with no LLM/external dependency — it's pure pgvector nearest-neighbor SQL, so it can … (2026-11-18)
-- [When LLM providers are down, the drum degenerates into consecutive Walk items](learnings/when-llm-providers-are-down-the-drum-degenerates.md) — **The fact (established 2026-11-18):** when the LLM drafting chain is down, The Drum's round-robin degenerates into **consecutive Walk items… (2026-11-18)
-- [Drum 24h cadence clock runs from the last draw — a manual redraw legitimately skips the next morning email](learnings/drum-24h-cadence-clock-runs-from-the-last-draw.md) — **The fact (established 2026-11-13 while answering "should I have gotten an email already?"):** the Drum approval-email cadence is a **24h c… (2026-11-13)
-- [UTOBO_EMAIL_API_KEY was missing from the Railway runtime — local-send success masked the prod gap](learnings/utobo-email-api-key-was-missing-from-the-railway.md) — **The incident (2026-11-12, "Generate new produced no new approval email"):** The Drum approval send failed silently in production — Railway… (2026-11-12)
 
 ## Architecture
 
@@ -89,6 +89,8 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T09
 
 ## Global Patterns
 
+- [Resolve weekly publishing rhythm](pages/concepts/resolve-weekly-publishing-rhythm.md) — The content pipeline follows a fixed weekly cycle: ballots open early in the week, drafting happens midweek, the Friday digest is where revi… (2026-12-02)
+- [Resolve weekly post format](pages/concepts/resolve-weekly-post-format.md) — Resolve is a weekly article structured as five tabs: (1) intro + synopsis of a problem, (2) solution paths drawing on packages/articles from… (2026-12-02)
 - [Spotlight write-up format taxonomy](pages/concepts/spotlight-write-up-format-taxonomy.md) — Editorial catalog of 16 write-up structures in 4 families for promoting database listings: A) single-listing (Teardown, First-Run Guide, Cur… (2026-11-19)
 - [Search and LLM discovery layer](pages/concepts/search-and-llm-discovery-layer.md) — The site-wide layer that makes productsear.ch findable and legible to three machine audiences — search-engine crawlers, AI answer-engine cra… (2026-11-10)
 - [LLM content negotiation](pages/concepts/llm-content-negotiation.md) — What is it? (2026-11-06)

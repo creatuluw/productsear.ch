@@ -2,6 +2,10 @@
 
 _Major decisions and direction shifts (ADRs) will be listed here._
 
+- [Resolve visual identity — distinct editorial target, reached via a design-variant pass](./resolve-visual-identity-variant-pass.md) - Context
+- [Resolve drafting runs in the Railway deployment; skills ride a Railway volume, never the public repo](./resolve-drafting-runs-in-railway-volume.md) - Context
+- [Resolve production pipeline is machine-drafted end-to-end with three human touchpoints (synopsis choice, draft approval, weekly digest)](./resolve-pipeline-three-touchpoints.md) - Context
+- [Resolve post is a four-tab structured article, not a living update or plain essay](./resolve-post-five-tab-structured-article.md) - Context
 - [Repo-scan pipeline: cheapest-first phases; npm/PyPI registry lookups replace GitHub slug-guessing](./repo-scan-pipeline-cheapest-first-phases-npm-pypi.md) - Context
 - [Machine-readout console identity for ?view=llm surfaces](./machine-readout-console-identity-for-view-llm.md) - Context
 - [User-facing vocabulary is "listings" — display-terms-only rename, URLs stay /archive](./user-facing-vocabulary-is-listings-display-terms.md) - Context
@@ -52,3 +56,8 @@ _Major decisions and direction shifts (ADRs) will be listed here._
 - [The Walk demoted to half frequency (20-day minimum gap) and its trail items made clickable](./the-walk-demoted-to-half-frequency-20-day-minimum.md) - Context
 - [Drum rotation never draws the same type twice in a row](./drum-rotation-never-draws-the-same-type-twice.md) - Context
 - [The Drum fully deactivated — master switch + disabled cron](./the-drum-deactivated.md) - Context
+- [Skills deployed via Railway volume, not repo](./skills-deployed-via-railway-volume-not-repo.md) - LLM skills are to be injected onto a Railway volume rather than stored in the repository, keeping the repo clean of skill artifacts. Recorded as an execution de
+- [Your take collapses into reader webform; article Suggestions absorbed](./your-take-webform-retracted.md) - User redefined "your take" as a reader-facing webform (solution ideas + future-article problems). This collides with the settled tab structure: the copy-paste L
+- [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](./home-search-redesigned-to-the-catalog-on-the-drafting-table-.md) - **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on `src/routes/+page.svelte` a
+- [Reader-driven topic sourcing with explicit reader credit](./reader-driven-topic-sourcing.md) - Weekly ballot topics are sourced from readers (with machine top-up), rather than being generated purely by the owner or algorithm. Reader-sourced topics must be
+- [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](./old-styling-kept-home-page-is-two-state-catalog-hero-morphs-.md) - **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa

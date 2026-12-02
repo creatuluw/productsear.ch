@@ -6,3 +6,5 @@
 - [The Drum feed](./the-drum-feed.md) - **The Drum** is productsear.ch's corpus-narrated magazine feed — a machine-drafted, human-gated stream of 11 item types — 10 drawing today — published on a **da
 - [Drum email approval pipeline](./drum-email-approval-pipeline.md) - **The Drum email approval pipeline** — the code path that turns every drum draw into a **draft first, decision second**: the drawn card is emailed to the owner
 - [Search logging (search_logs)](./search-logging-search-logs.md) - What it is
+- [Drum pipeline (deactivated)](./drum-pipeline-deactivated.md) - Prior content-generation infrastructure that ran generators in GitHub Actions / Railway cron. Its repo-obituaries feature was deferred because it couldn't read
+- [Variate gallery backup at .work/variate-2026-12-02/shots/](./variate-gallery-backup-at-work-variate-2026-12-02-shots.md) - All gallery screenshots plus shots of every round-A/B variant (including rejected ones: console, two-pane, phosphor console, print shop) are preserved at `.work

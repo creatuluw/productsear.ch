@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: The Drum fully deactivated — master switch + disabled cron
-description: Context
+description: "The Drum is fully dark: a `feed_settings.enabled` master switch gates every surface (routes, RSS, sitemap, llms, hooks, admin) and both draw crons are `disabled_manually` — data kept intact, fully reversible."
 tags: [the-drum, feature-flags, deactivation, feed, cron, devops]
 status: accepted
 timestamp: "2026-12-02T09:28:41.964Z"

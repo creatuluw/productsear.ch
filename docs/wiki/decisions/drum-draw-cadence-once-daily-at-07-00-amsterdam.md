@@ -2,6 +2,7 @@
 type: Decision
 title: "Drum draw cadence: once daily at 07:00 Amsterdam time"
 description: Context
+resource: .github/workflows/feed-draw.yml
 tags: [feed, the-drum, cron, cadence, timezone]
 status: accepted
 supersedes: decisions/feed-round-9-cadence-1-item-2-days-admin
