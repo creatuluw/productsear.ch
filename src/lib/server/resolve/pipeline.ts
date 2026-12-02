@@ -11,6 +11,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { sql } from 'drizzle-orm';
+import { db } from '../db';
 import { draftJson, draftText } from '../feed/llm';
 import { hybridSearch } from '../search';
 import { ARCHETYPES } from '../../archetypes';
@@ -267,6 +269,30 @@ function parseItemTags(raw: string | null | undefined): string[] {
 	}
 }
 
+/** Search through the PUBLIC API (the exact ranking users get). Falls back
+ * to in-process hybridSearch when the API is unreachable. */
+async function apiSearch(query: string): Promise<Array<{ id: number; title: string; url: string; domain: string | null; purpose: string | null; snippet: string; tags: string | null; rrf: number; rerankScore: number | null; vecDistance: number | null }>> {
+	const origin = process.env.RESOLVE_SEARCH_ORIGIN || 'https://productsear.ch';
+	const res = await fetch(`${origin}/api/search?q=${encodeURIComponent(query)}`, {
+		headers: { Accept: 'application/json' },
+		signal: AbortSignal.timeout(60_000)
+	});
+	if (!res.ok) throw new Error(`search API HTTP ${res.status}`);
+	const data = (await res.json()) as { results?: Array<Record<string, unknown>> };
+	return (data.results ?? []).map((r) => ({
+		id: Number(r.id),
+		title: String(r.title ?? ''),
+		url: String(r.url ?? ''),
+		domain: (r.domain as string | null) ?? null,
+		purpose: (r.purpose as string | null) ?? null,
+		snippet: String(r.snippet ?? ''),
+		tags: (r.tags as string | null) ?? null,
+		rrf: Number(r.rrf ?? 0),
+		rerankScore: r.rerankScore === null || r.rerankScore === undefined ? null : Number(r.rerankScore),
+		vecDistance: r.vecDistance === null || r.vecDistance === undefined ? null : Number(r.vecDistance)
+	}));
+}
+
 /** Extract meaningful keywords from the case frame (requirements + goal). */
 function frameKeywords(frame: CaseFrame): string[] {
 	const text = [frame.goal, ...frame.requirements].join(' ').toLowerCase();
@@ -325,11 +351,11 @@ Write ${queryCount} diverse corpus-search queries (natural language, developer w
 
 	const keywords = frame ? frameKeywords(frame) : [];
 	const byId = new Map<number, PoolCandidate>();
-	for (const query of queries) {
-		let hits: Array<{ id: number; title: string; url: string; domain: string | null; purpose: string | null; snippet: string; tags: string | null; rrf: number; rerankScore: number | null; vecDistance: number }> = [];
+	const searchAndMerge = async (query: string): Promise<number> => {
+		let hits: Array<{ id: number; title: string; url: string; domain: string | null; purpose: string | null; snippet: string; tags: string | null; rrf: number; rerankScore: number | null; vecDistance: number | null }> = [];
 		try {
-			const res = await hybridSearch(query, 1, pageSize, floor);
-			hits = (res.results ?? []).map((r) => ({
+			const results = await apiSearch(query).catch(() => hybridSearch(query, 1, pageSize, floor).then((r) => r.results ?? []));
+			hits = results.map((r) => ({
 				id: r.id,
 				title: r.title,
 				url: r.url,
@@ -342,7 +368,8 @@ Write ${queryCount} diverse corpus-search queries (natural language, developer w
 				vecDistance: r.vecDistance
 			}));
 		} catch (e) {
-			log(`hybrid search failed for "${query}":`, e);
+			log(`search failed for "${query}":`, e);
+			return 0;
 		}
 		for (const h of hits) {
 			const existing = byId.get(h.id);
@@ -368,12 +395,28 @@ Write ${queryCount} diverse corpus-search queries (natural language, developer w
 				});
 			}
 		}
-		trail.push({
-			step: `corpus search: ${query}`,
-			query,
-			candidates: hits.slice(0, 5).map((h) => ({ listing_id: h.id, title: h.title })),
-			rationale: `${hits.length} ranked hits`
-		});
+		if (hits.length > 0) {
+			trail.push({
+				step: `corpus search: ${query}`,
+				query,
+				candidates: hits.slice(0, 5).map((h) => ({ listing_id: h.id, title: h.title })),
+				rationale: `${hits.length} ranked hits`
+			});
+		}
+		return hits.length;
+	};
+
+	for (const query of queries) {
+		let n = await searchAndMerge(query);
+		// the lexical half of search breaks on sentence-shaped queries - shorten
+		// and retry once when a query lands zero hits
+		if (n === 0) {
+			const short = query.replace(/['"]/g, '').split(/\s+/).slice(0, 4).join(' ');
+			if (short.length >= 8 && short !== query) {
+				n = await searchAndMerge(short);
+				if (n > 0) log(`0 hits for the full query - shortened to "${short}" (${n} hits)`);
+			}
+		}
 	}
 
 	// tag anchoring: corpus tags aligned with the frame keywords pull extra
@@ -394,8 +437,10 @@ Write ${queryCount} diverse corpus-search queries (natural language, developer w
 		for (const tag of anchorTags) {
 			const tagQuery = `${tag} tools`;
 			try {
-				const res = await hybridSearch(tagQuery, 1, 8, floor);
-				const hits = (res.results ?? []).map((r) => ({
+				const tagHits = await apiSearch(tagQuery).catch(() =>
+					hybridSearch(tagQuery, 1, 8, floor).then((r) => r.results ?? [])
+				);
+				const hits = tagHits.map((r) => ({
 					id: r.id,
 					title: r.title,
 					url: r.url,
@@ -735,6 +780,31 @@ Every pool id must appear exactly once.`,
 		})),
 		rationale: summary
 	});
+	// collection tags: ground in the pool item vocabulary, then the corpus's
+	// most-used tags overall - never invented
+	const vocabFreq = new Map<string, number>();
+	for (const c of pool) {
+		for (const t of parseItemTags(c.tags)) vocabFreq.set(t, (vocabFreq.get(t) ?? 0) + 1);
+	}
+	if (articleTags.length < 4) {
+		for (const [t] of [...vocabFreq.entries()].sort((a, b) => b[1] - a[1])) {
+			if (articleTags.length >= 4) break;
+			if (!articleTags.includes(t)) articleTags.push(t);
+		}
+	}
+	if (articleTags.length < 4) {
+		const corpusTags = await db.execute<{ tags: string | null }>(sql`
+			SELECT tags FROM te9_dev.bookmarks WHERE tags IS NOT NULL AND tags <> '' LIMIT 400`);
+		const freq = new Map<string, number>();
+		for (const r of corpusTags) {
+			for (const t of parseItemTags(r.tags)) freq.set(t, (freq.get(t) ?? 0) + 1);
+		}
+		for (const [t] of [...freq.entries()].sort((a, b) => b[1] - a[1])) {
+			if (articleTags.length >= 6) break;
+			if (!articleTags.includes(t)) articleTags.push(t);
+		}
+	}
+	articleTags = [...new Set(articleTags)].slice(0, 8);
 	return { picked, alternates, articleTags, trail, summary };
 }
 
