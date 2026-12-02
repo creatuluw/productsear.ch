@@ -304,7 +304,7 @@ export async function searchCorpusPool(
 Problem: "${problemTitle}"
 Synopsis: "${problemSynopsis}"
 ${frameHint}
-Write ${queryCount} diverse corpus-search queries (natural language, developer wording, different solution angles). The queries must look for TOOLS, LIBRARIES, PACKAGES or ARTICLES that SOLVE the problem — not management or process questions about it. One query per line, no numbering, no commentary.`,
+Write ${queryCount} diverse corpus-search queries (natural language, developer wording, different solution angles). The queries must look for CONCRETE TOOLING that SOLVES the problem — reporting tools, BI platforms, dashboard builders, data pipelines, automation — whatever the requirements demand. NEVER write queries about managing people, deadlines, communication, or process — only about technology that solves the need. One query per line, no numbering, no commentary.`,
 			`${queryCount} queries, one per line:`,
 			320
 		);
@@ -560,15 +560,13 @@ async function analyzeCandidates(
 		return 'dropped';
 	};
 
-	const brief = `You are the selection analyst for a resolve article: "${problemTitle}".
-CASE FRAME — the bar every candidate must clear:
+	const frameBlock = `CASE FRAME — the bar every candidate must clear:
 GOAL: ${frame.goal}
 ACCEPTANCE CRITERIA:
 ${frame.acceptance_criteria.map((c) => `- ${c}`).join('\n')}
 REQUIREMENTS:
-${frame.requirements.map((r) => `- ${r}`).join('\n')}
-
-Below is the FULL candidate pool from corpus search (hybrid: embeddings + full-text + rank fusion + cross-encoder rerank). The ranking numbers tell you how well each item matched the derived search queries — they are EVIDENCE, not the decision. Judge EVERY candidate against the case frame:
+${frame.requirements.map((r) => `- ${r}`).join('\n')}`;
+	const rulesBlock = `The ranking numbers tell you how well each item matched the derived search queries — they are EVIDENCE, not the decision. Judge EVERY candidate against the case frame:
 - fit: 0-10, how well it helps the reader reach the goal within the criteria and requirements.
 - verdict "picked": the 4 strongest candidates — the article REQUIRES at least 4 solutions with fit above 6/10 to be valid. Never pad a weak pool: if fewer than 4 candidates truly clear the bar, return only those that do and say so in overall.
 - verdict "alternate": genuinely relevant but not top picks (up to 10 best of the rest, fit at least 3) — the owner may swap them in.
@@ -576,13 +574,25 @@ Below is the FULL candidate pool from corpus search (hybrid: embeddings + full-t
 - ids: copy the candidate ids EXACTLY as shown after id= — they are large integers, not positions.
 - reason: ONE sentence, max 120 characters.
 - notes: for each "picked" id, a 1-2 sentence note for the article's Solution paths tab, written for the reader and tied to the goal.
-- tags: choose 4-8 COLLECTION TAGS for the article, ONLY from the vocabulary below (the tags its corpus items actually carry) — they become the linked collection between the article and the corpus items.
+- tags: choose 4-8 COLLECTION TAGS for the article, ONLY from the vocabulary below (the tags its corpus items actually carry) — they become the linked collection between the article and the corpus items.`;
+	const briefFor = (candidates: PoolCandidate[]) => `You are the selection analyst for a resolve article: "${problemTitle}".
+${frameBlock}
+
+Below is the candidate pool from corpus search (hybrid: embeddings + full-text + rank fusion + cross-encoder rerank).
+${rulesBlock}
 
 TAG VOCABULARY (tag — item count):
 ${tagVocabList}
 
 CANDIDATE POOL:
-${candidateTable}`;
+${candidates.map(
+		(c, i) =>
+			`${i + 1}. id=${c.listing_id} — "${c.title}" (${c.domain ?? 'unknown source'})
+   purpose: ${c.purpose ?? '—'}
+   tags: ${parseItemTags(c.tags).join(', ') || '—'}
+   ranking: rerank=${c.rerankScore?.toFixed(3) ?? 'n/a'} · rrf=${c.rrf.toFixed(4)} · matched ${c.queryHits}/${queryCount} queries`
+		)
+		.join('\n')}`;
 
 	const verdicts: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }> = [];
 	let picked: CandidatePick[] = [];
@@ -592,35 +602,53 @@ ${candidateTable}`;
 	let summary = 'analysis unavailable — falling back to ranking order';
 	const noteById = new Map<number, string>();
 
-	// attempt 1 — JSON mode
-	try {
-		const { data: res } = await draftJson<{
-			analysis: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }>;
-			overall: string;
-			notes: Array<{ id: number; note: string }>;
-			tags: string[];
-		}>(
-			brief,
-			'Return JSON: {"analysis":[{"id":123,"verdict":"picked","fit":8,"reason":"..."}],"overall":"2 sentences on the pool as a whole","notes":[{"id":123,"note":"..."}],"tags":["...","..."]} — EVERY pool id must appear exactly once in analysis; tags = 4-8 collection tags from the vocabulary only.',
-			1800
-		);
-		if (Array.isArray(res.analysis) && res.analysis.length > 0) {
-			verdicts.push(...res.analysis);
-			for (const n of Array.isArray(res.notes) ? res.notes : []) noteById.set(n.id, n.note);
-			if (Array.isArray(res.tags)) articleTags = res.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 8);
-			summary = res.overall ?? summary;
-		} else {
-			log('analysis JSON returned no verdicts — trying plain-text analysis');
+	// attempt 1 — JSON mode, full pool (wrapped for reuse at the top-8 rung)
+	const jsonPass = async (candidates: PoolCandidate[]): Promise<boolean> => {
+		try {
+			const { data: res } = await draftJson<{
+				analysis: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }>;
+				overall: string;
+				notes: Array<{ id: number; note: string }>;
+				tags: string[];
+			}>(
+				briefFor(candidates),
+				'Return JSON: {"analysis":[{"id":123,"verdict":"picked","fit":8,"reason":"..."}],"overall":"2 sentences on the pool as a whole","notes":[{"id":123,"note":"..."}],"tags":["...","..."]} — EVERY pool id must appear exactly once in analysis; tags = 4-8 collection tags from the vocabulary only.',
+				1800
+			);
+			if (Array.isArray(res.analysis) && res.analysis.length > 0) {
+				verdicts.push(...res.analysis);
+				for (const n of Array.isArray(res.notes) ? res.notes : []) noteById.set(n.id, n.note);
+				if (Array.isArray(res.tags)) articleTags = res.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 8);
+				summary = res.overall ?? summary;
+				return true;
+			}
+			return false;
+		} catch (e) {
+			log('analysis JSON pass failed:', e);
+			return false;
 		}
+	};
+
+	try {
+		await jsonPass(pool);
 	} catch (e) {
-		log('analysis JSON failed — trying plain-text analysis:', e);
+		log('analysis JSON (full pool) crashed:', e);
 	}
 
-	// attempt 2 — plain text: "id | verdict | fit | reason"
+	// attempt 2 — JSON mode, top-8 by rerank: shorter output defeats truncation
+	if (verdicts.length === 0) {
+		try {
+			await jsonPass([...pool].sort((a, b) => (b.rerankScore ?? -1) - (a.rerankScore ?? -1)).slice(0, 8));
+		} catch (e) {
+			log('analysis JSON (top-8) failed:', e);
+		}
+	}
+
+	// attempt 3 — plain text: "id | verdict | fit | reason"
 	if (verdicts.length === 0) {
 		try {
 			const { text } = await draftText(
-				`${brief}
+				`${briefFor(pool.slice(0, 10))}
 
 OUTPUT FORMAT (strict, one line per candidate, no other text):
 id | picked | fit | reason
