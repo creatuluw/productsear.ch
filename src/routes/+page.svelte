@@ -245,17 +245,33 @@
 		<LlmDoc md={data.llm} />
 	{:else}
 	<h1 class="sr-only">productsear.ch — semantic tool search</h1>
-	<main class="mx-auto max-w-[1400px] px-6 py-10 sm:px-10 lg:px-14">
-		<!-- the instrument's primary control -->
-		<form onsubmit={onSubmit} class="mb-6" role="search">
-			<div class="relative">
+	<!-- Two-state page: no query = the catalog hero (promise, boxed centered search,
+		pills, vitals, drum). Any query morphs the same input into the original
+		full-width underline and restores the original two-column result rows. -->
+	<main class="mx-auto w-full max-w-[1200px] px-6 pb-16 sm:px-10 lg:px-14">
+		<form onsubmit={onSubmit} role="search" class={query ? 'pt-10' : 'pt-14 sm:pt-20'}>
+			{#if !query}
+				<h2
+					class="mx-auto max-w-[19ch] text-balance text-center text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl"
+				>
+					Describe the problem. Get listings that solve it.
+				</h2>
+				<p class="mx-auto mt-4 max-w-[52ch] text-center text-[15px] leading-relaxed text-ink-soft">
+					Semantic search over {data.bookmarkCount.toLocaleString('en-US')} hand-picked developer tools, digital products and open-source projects.
+				</p>
+			{/if}
+			<!-- the morph: one element, two shapes. Hero = boxed, centered, 640px.
+				Searching = the original full-width blue underline. -->
+			<div class="morph-box relative mx-auto mt-8 {query ? 'max-w-none' : 'max-w-[640px]'}">
 				<input
 					bind:value={query}
 					oninput={onInput}
 					placeholder="search the listings — problem shape, not sentences"
 					autocomplete="off"
 					spellcheck="false"
-					class="w-full border-0 border-b-2 border-ink bg-transparent py-3 pr-10 text-2xl font-medium tracking-[-0.01em] text-ink outline-none transition-colors duration-200 placeholder:text-ink-faint/70 focus:border-accent"
+					class="morph-input w-full bg-transparent pr-10 font-medium tracking-[-0.01em] text-ink outline-none placeholder:text-ink-faint/70 {query
+						? 'rounded-none border-0 border-b-2 border-ink px-0 py-3 text-2xl focus:border-accent'
+						: 'rounded-[var(--radius)] border border-ink/25 px-5 py-3.5 text-lg focus:border-accent'}"
 					style="caret-color: var(--color-accent)"
 				/>
 				{#if query}
@@ -271,111 +287,140 @@
 					>×</button>
 				{/if}
 			</div>
+			{#if !query}
+				<div class="mx-auto mt-5 flex max-w-[640px] flex-wrap justify-center gap-2">
+					{#each examples as ex (ex)}
+						<button
+							onclick={() => pickExample(ex)}
+							class="hit rounded-full border border-ink/12 px-3 py-1.5 font-mono text-[13px] text-ink-soft transition-colors duration-150 hover:border-ink/35 hover:text-ink"
+						>
+							{ex}
+						</button>
+					{/each}
+				</div>
+			{/if}
 		</form>
 
-
 		{#if error_}
-			<div class="mb-5 rounded-[var(--radius)] border border-danger/25 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
+			<div class="mx-auto mt-8 max-w-[640px] rounded-[var(--radius)] border border-danger/25 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
 				{error_}
 			</div>
 		{/if}
 
-		<!-- the instrument narrates its own state (the busy signal lives in the latency gauge) -->
-		{#if query && tookMs !== null && !loading}
-			<p class="mb-3 break-words font-mono text-[11px] text-ink-soft">
-				{total === 0
+		<!-- searching state: the original instrument layout -->
+		{#if query}
+			{#if query && tookMs !== null && !loading}
+				<p class="mb-3 mt-2 break-words font-mono text-[11px] text-ink-soft">
+					{total === 0
 						? 'no strong matches'
 						: `${total} strong match${total === 1 ? '' : 'es'}${poolLimited ? ' · candidate pool exhausted' : ' · stopped at the quality floor'}`}
-				{#if tookMs !== null}<span class="text-ink-faint"> · {tookMs}ms</span>{/if}
-			</p>
-		{/if}
-
-		{#if results.length > 0}
-			<ul class="grid grid-cols-1 gap-x-12 xl:grid-cols-2">
-				{#each results as r, i (r.id)}
-					<li
-						transition:fly={rowIn(i)}
-						class="group grid grid-cols-[2rem_1fr_auto] gap-4 rounded-[var(--radius)] border-t border-ink/10 px-3 py-5 transition-colors duration-150 hover:bg-ink/[0.018]"
-					>
-						<span class="pt-1 font-mono text-[11px] text-ink-faint">
-							{String((pageNum - 1) * 20 + i + 1).padStart(2, '0')}
-						</span>
-						<div class="min-w-0">
-							<a href={r.url} target="_blank" rel="noopener" class="block">
-								<span class="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
-									{r.domain ?? host(r.url)}
-								</span>
-								<ExternalLink
-									size={10}
-									class="ml-1 inline-block opacity-0 transition-opacity duration-150 group-hover:opacity-60"
-								/>
-								<h3
-									class="mt-0.5 break-words font-semibold tracking-[-0.01em] text-ink transition-colors duration-150 group-hover:text-accent"
-								>
-									{r.title}
-								</h3>
-							</a>
-							{#if snippetOf(r)}
-								<p class="mt-1.5 break-words text-[15px] leading-relaxed text-ink-soft snippet">
-									{@html snippetOf(r)}
-								</p>
-							{/if}
-							{#if r.purpose}
-								<p class="mt-1 break-words text-[13px] italic text-ink-faint">{r.purpose}</p>
-							{/if}
-							{#if r.tags}
-								<div class="mt-2.5 flex flex-wrap gap-1.5">
-									{#each r.tags.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 6) as tag, ti (tag + ti)}
-										<span
-											class="rounded border border-ink/10 px-1.5 py-0.5 font-mono text-[10.5px] text-ink-faint"
-											>{tag}</span
-										>
-									{/each}
-								</div>
-							{/if}
-						</div>
-						<span class="pt-1.5 text-right font-mono text-[11px] text-ink-faint">
-							{r.rerankScore?.toFixed(2) ?? '—'}
-						</span>
-					</li>
-				{/each}
-			</ul>
-
-			{#if totalPages > 1}
-				<nav class="mt-8 flex items-center justify-center gap-3 font-mono text-xs" aria-label="pages">
-					{#if pageNum > 1}
-						<a
-							href={`/?q=${encodeURIComponent(query)}${pageNum - 1 > 1 ? `&page=${pageNum - 1}` : ''}`}
-							onclick={(e) => setPage(pageNum - 1, e)}
-							class="hit rounded border border-ink/15 px-2.5 py-1 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
-						>‹ prev</a>
-					{/if}
-					<span class="text-ink-faint">page {pageNum} / {totalPages}</span>
-					{#if pageNum < totalPages}
-						<a
-							href={`/?q=${encodeURIComponent(query)}&page=${pageNum + 1}`}
-							onclick={(e) => setPage(pageNum + 1, e)}
-							class="hit rounded border border-ink/15 px-2.5 py-1 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
-						>next ›</a>
-					{/if}
-				</nav>
+					{#if tookMs !== null}<span class="text-ink-faint"> · {tookMs}ms</span>{/if}
+				</p>
 			{/if}
-		{:else if !query && !loading && tookMs === null}
-			<p class="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">try</p>
-			<div class="flex flex-wrap gap-2">
-				{#each examples as ex (ex)}
-					<button
-						onclick={() => pickExample(ex)}
-						class="hit rounded-full border border-ink/12 px-3 py-1.5 font-mono text-[13px] text-ink-soft transition-colors duration-150 hover:border-ink/35 hover:text-ink"
-					>
-						{ex}
-					</button>
-				{/each}
-			</div>
 
+			{#if results.length > 0}
+				<ul class="grid grid-cols-1 gap-x-12 xl:grid-cols-2">
+					{#each results as r, i (r.id)}
+						<li
+							transition:fly={rowIn(i)}
+							class="group grid grid-cols-[2rem_1fr_auto] gap-4 rounded-[var(--radius)] border-t border-ink/10 px-3 py-5 transition-colors duration-150 hover:bg-ink/[0.018]"
+						>
+							<span class="pt-1 font-mono text-[11px] text-ink-faint">
+								{String((pageNum - 1) * 20 + i + 1).padStart(2, '0')}
+							</span>
+							<div class="min-w-0">
+								<a href={r.url} target="_blank" rel="noopener" class="block">
+									<span class="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+										{r.domain ?? host(r.url)}
+									</span>
+									<h3
+										class="mt-0.5 break-words font-semibold tracking-[-0.01em] text-ink transition-colors duration-150 group-hover:text-accent"
+									>
+										{r.title}
+									</h3>
+								</a>
+								{#if snippetOf(r)}
+									<p class="mt-1.5 break-words text-[15px] leading-relaxed text-ink-soft snippet">
+										{@html snippetOf(r)}
+									</p>
+								{/if}
+								{#if r.purpose}
+									<p class="mt-1 break-words text-[13px] italic text-ink-faint">{r.purpose}</p>
+								{/if}
+								{#if r.tags}
+									<div class="mt-2.5 flex flex-wrap gap-1.5">
+										{#each r.tags.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 6) as tag, ti (tag + ti)}
+											<span
+												class="rounded border border-ink/10 px-1.5 py-0.5 font-mono text-[10.5px] text-ink-faint"
+												>{tag}</span
+											>
+										{/each}
+									</div>
+								{/if}
+							</div>
+							<span class="pt-1.5 text-right font-mono text-[11px] text-ink-faint">
+								{r.rerankScore?.toFixed(2) ?? '—'}
+							</span>
+						</li>
+					{/each}
+				</ul>
+
+				{#if totalPages > 1}
+					<nav class="mt-8 flex items-center justify-center gap-3 font-mono text-xs" aria-label="pages">
+						{#if pageNum > 1}
+							<a
+								href={`/?q=${encodeURIComponent(query)}${pageNum - 1 > 1 ? `&page=${pageNum - 1}` : ''}`}
+								onclick={(e) => setPage(pageNum - 1, e)}
+								class="hit rounded border border-ink/15 px-2.5 py-1 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
+							>‹ prev</a>
+						{/if}
+						<span class="text-ink-faint">page {pageNum} / {totalPages}</span>
+						{#if pageNum < totalPages}
+							<a
+								href={`/?q=${encodeURIComponent(query)}&page=${pageNum + 1}`}
+								onclick={(e) => setPage(pageNum + 1, e)}
+								class="hit rounded border border-ink/15 px-2.5 py-1 text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
+							>next ›</a>
+						{/if}
+					</nav>
+				{/if}
+			{:else if !loading && total === 0 && tookMs !== null}
+				<div class="mt-4 rounded-[var(--radius)] border border-ink/10 bg-surface px-5 py-4">
+					<p class="text-[15px] text-ink-soft">
+						No strong matches. Rephrase as
+						<code class="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[13px] text-ink">[job-to-be-done] [tech/domain]</code>
+						— e.g. <button class="text-accent underline underline-offset-2" onclick={() => pickExample('url to markdown')}>url to markdown</button>
+						rather than a full sentence.
+					</p>
+				</div>
+			{/if}
+		{:else if !loading && tookMs === null}
+			<!-- landing vitals: one honest strip under the promise -->
+			<dl class="mx-auto mt-14 grid max-w-[900px] grid-cols-2 gap-px overflow-hidden rounded-[var(--radius)] border border-ink/10 bg-ink/10 sm:grid-cols-4">
+				<div class="bg-canvas px-4 py-4 text-center">
+					<dd class="font-mono text-xl text-ink">{data.bookmarkCount.toLocaleString()}</dd>
+					<dt class="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">listings</dt>
+				</div>
+				<div class="bg-canvas px-4 py-4 text-center">
+					<dd class="font-mono text-xl text-ink">
+						<a href="/archive?last=30" class="transition-colors hover:text-accent">+{data.recentCount.toLocaleString()}</a>
+					</dd>
+					<dt class="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">last 30 days</dt>
+				</div>
+				<div class="bg-canvas px-4 py-4 text-center">
+					<dd class="font-mono text-xl text-ink">{Math.round((data.analyzedCount / Math.max(1, data.bookmarkCount)) * 100)}%</dd>
+					<dt class="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">analyzed</dt>
+				</div>
+				<div class="bg-canvas px-4 py-4 text-center">
+					<dd class="font-mono text-xl text-ink">{fmtSynced(data.lastSynced)}</dd>
+					<dt class="mt-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">synced</dt>
+				</div>
+			</dl>
+
+			<!-- the drum: cards under the promise -->
 			{#if data.drum?.items?.length}
-				<section class="mt-12" in:fly={{ y: 8, duration: 240, delay: 120, easing: cubicOut }}>
-					<div class="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+				<section class="mt-14" in:fly={{ y: 8, duration: 240, delay: 120, easing: cubicOut }}>
+					<div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-4">
 						<p class="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">the drum — latest</p>
 						<a href="/feed" class="hit font-mono text-[11px] text-ink-faint transition-colors hover:text-accent">open the drum →</a>
 					</div>
@@ -403,15 +448,6 @@
 					</div>
 				</section>
 			{/if}
-		{:else if query && !loading && total === 0 && tookMs !== null}
-			<div class="rounded-[var(--radius)] border border-ink/10 bg-surface px-5 py-4">
-				<p class="text-[15px] text-ink-soft">
-					No strong matches. Rephrase as
-					<code class="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[13px] text-ink">[job-to-be-done] [tech/domain]</code>
-					— e.g. <button class="text-accent underline underline-offset-2" onclick={() => pickExample('url to markdown')}>url to markdown</button>
-					rather than a full sentence.
-				</p>
-			</div>
 		{/if}
 	</main>
 
@@ -426,7 +462,7 @@
 			transition:fly={{ y: reduceMotion ? 0 : 80, duration: reduceMotion ? 0 : 220, easing: cubicOut }}
 			class="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-canvas shadow-[0_-6px_24px_color-mix(in_oklab,var(--ink)_12%,transparent)]"
 		>
-			<div class="mx-auto max-w-[1400px] px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-10 lg:px-14">
+			<div class="mx-auto max-w-[1200px] px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:px-10 lg:px-14">
 				<div class="flex items-center justify-between">
 					<p class="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">system</p>
 					<button
@@ -437,55 +473,7 @@
 					>▾ close</button>
 				</div>
 
-				<dl class="mb-8 grid grid-cols-2 rounded-[var(--radius)] border border-ink/10 md:grid-cols-5">
-				<div class="border-b border-r border-ink/10 px-4 py-3 md:border-b-0">
-					<dt class="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">
-						<InfoTip text="Total searchable entries — every saved page with title, URL, and purpose/how/when metadata." align="left">listings</InfoTip>
-					</dt>
-					<dd class="mt-1.5 flex items-center gap-2 font-mono text-base text-ink lg:text-lg">
-						<span class="status-dot" aria-hidden="true"></span>{data.bookmarkCount.toLocaleString()}
-					</dd>
-				</div>
-				<div class="border-b border-ink/10 px-3 py-3 sm:px-4 md:border-b-0 md:border-r">
-					<dt class="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">
-						<InfoTip text="Listings created in Raindrop within the last 30 days — click to browse them with their creation dates.">last 30 days</InfoTip>
-					</dt>
-					<dd class="mt-1.5 font-mono text-base sm:text-lg">
-						<a href="/archive?last=30" class="group/tile inline-flex items-baseline gap-1 font-mono text-ink transition-colors duration-150 hover:text-accent">
-							+{data.recentCount.toLocaleString()}
-							<span aria-hidden="true" class="text-[11px] text-ink-faint transition-transform duration-150 group-hover/tile:translate-x-0.5">→</span>
-						</a>
-					</dd>
-				</div>
-				<div class="border-b border-r border-ink/10 px-3 py-3 sm:px-4 md:border-b-0">
-					<dt class="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">
-						<InfoTip text="When the collection was last synced into the search database.">synced</InfoTip>
-					</dt>
-					<dd class="mt-1.5 font-mono text-base text-ink lg:text-lg">{fmtSynced(data.lastSynced)}</dd>
-				</div>
-				<div class="border-b border-ink/10 px-3 py-3 sm:px-4 md:border-b-0 md:border-r">
-					<dt class="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">
-						<InfoTip text="Share of entries enriched with purpose / how / when metadata by the analysis pass.">analyzed</InfoTip>
-					</dt>
-					<dd class="mt-1.5 font-mono text-base text-ink lg:text-lg">
-						{Math.round((data.analyzedCount / Math.max(1, data.bookmarkCount)) * 100)}<span class="text-ink-faint">%</span>
-					</dd>
-				</div>
-				<div class="col-span-2 min-w-0 px-3 py-3 sm:px-4 md:col-span-1">
-					<dt class="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-faint">
-						<InfoTip text="Round-trip search time for your last query — retrieval, fusion, and rerank combined." align="right">latency</InfoTip>
-					</dt>
-					<dd class="mt-1.5 flex min-w-0 items-center font-mono text-base text-ink lg:text-lg">
-						{#if loading}
-							<WaveLoader />
-						{:else}
-							{tookMs !== null ? `${tookMs}ms` : '—'}
-						{/if}
-					</dd>
-				</div>
-			</dl>
-
-				<p class="mt-3 font-mono text-[11px] text-ink-faint">
+				<p class="mt-3 mb-6 font-mono text-[11px] text-ink-faint">
 					<InfoTip text="Hybrid retrieval: vector similarity over Voyage embeddings fused with Postgres full-text match — reciprocal rank fusion merges both rankings." align="left">semantic + full-text</InfoTip>
 					<span class="mx-1.5">·</span>
 					<InfoTip text="Top candidates are re-scored against your query by a cross-encoder (Voyage rerank-2.5-lite) for the final ordering.">cross-encoder reranked</InfoTip>
@@ -507,24 +495,22 @@
 	{/if}{/if}
 
 <style>
-	.status-dot {
-		display: inline-block;
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: var(--color-success);
-		box-shadow: 0 0 0 0 var(--color-success);
-		animation: ps-pulse 2.6s ease-out infinite;
+	/* the hero-to-instrument morph: width, size and padding ease; the underline
+		color keeps its own quicker ease. Motion is off entirely when the visitor
+		prefers reduced motion. */
+	.morph-box {
+		transition: max-width 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
-	@keyframes ps-pulse {
-		0% {
-			box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-success) 45%, transparent);
-		}
-		70% {
-			box-shadow: 0 0 0 7px transparent;
-		}
-		100% {
-			box-shadow: 0 0 0 0 transparent;
+	.morph-input {
+		transition:
+			padding 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+			font-size 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+			border-color 200ms ease;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.morph-box,
+		.morph-input {
+			transition: none;
 		}
 	}
 	.snippet :global(mark) {
@@ -532,10 +518,5 @@
 		color: var(--color-ink);
 		border-radius: 2px;
 		padding: 0 1px;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.status-dot {
-			animation: none;
-		}
 	}
 </style>
