@@ -1,9 +1,13 @@
 // Voyage AI rerank client. Re-scores candidate docs against a query with a
 // cross-encoder — far stronger relevance than bi-encoder cosine alone.
 // ponytail: raw fetch, no SDK. Shares VOYAGE_API_KEY with embeddings.
+// rerank-3-lite (Sep 2026): drop-in upgrade over rerank-2.5-lite — same API,
+// price and 32k context, +1.1% quality, and score distributions are calibrated
+// to rerank-2.5 so RELEVANCE_FLOOR carries over. Rollback: set
+// RERANK_MODEL=rerank-2.5-lite (env wins over this default), no code change.
 
 const RERANK_URL = 'https://api.voyageai.com/v1/rerank';
-const RERANK_MODEL = process.env.RERANK_MODEL ?? 'rerank-2.5-lite';
+const RERANK_MODEL = process.env.RERANK_MODEL ?? 'rerank-3-lite';
 
 export interface RerankHit {
 	index: number;

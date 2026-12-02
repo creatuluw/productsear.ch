@@ -1,0 +1,1697 @@
+{
+  "summary": {
+    "run": "2026-12-02T16:18:22.657Z",
+    "model": "rerank-3-lite",
+    "queries": 40,
+    "sentenceQueries": 1,
+    "all": {
+      "zeroStrong": "0%",
+      "thin1to2": "3%",
+      "withCloseMatches": "73%",
+      "medianStrong": 47,
+      "p50ms": 812,
+      "p95ms": 1433
+    },
+    "sentence": {
+      "zeroStrong": "0%",
+      "thin1to2": "100%",
+      "withCloseMatches": "2900%",
+      "medianStrong": 11
+    }
+  },
+  "results": [
+    {
+      "query": "ocr pdf",
+      "strong": 41,
+      "close": 8,
+      "topScore": 0.8566956520080566,
+      "poolLimited": false,
+      "ms": 1185,
+      "topStrong": [
+        {
+          "score": 0.8566956520080566,
+          "title": "rdumasia303/deepseek_ocr_app: A quick vibe coded app for deepseek OCR"
+        },
+        {
+          "score": 0.8321810364723206,
+          "title": "PyMuPDF 2.0: Turn PDF Documents into Structured Data"
+        },
+        {
+          "score": 0.8142104148864746,
+          "title": "fufankeji/DeepSeek-OCR-Web: Out-of-the-box DeepSeek OCR document parsing Web Studio"
+        },
+        {
+          "score": 0.7850415110588074,
+          "title": "datalab-to/chandra: OCR model that handles complex tables, forms, handwriting with full layout."
+        },
+        {
+          "score": 0.7760739922523499,
+          "title": "Upsonic/Upsonic"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4444453716278076,
+          "title": "google-research/cogentic_research_papers at master · google-research/google-research"
+        },
+        {
+          "score": 0.4354366064071655,
+          "title": "beltromatti/get-it: Read it. See it. Get it. Built at GDG AI Hack Milan 2026 for \"Learn Different\" track."
+        },
+        {
+          "score": 0.4332520067691803,
+          "title": "DocXter - Plus Exclusive"
+        },
+        {
+          "score": 0.4230967164039612,
+          "title": "piratuks/invoice-builder: Invoice and quotation builder desktop app with PDF export, designed for small businesses and freelancers. Create, manage, and export invoices and quotes easily using a local database in an Electron-based app."
+        },
+        {
+          "score": 0.4109235405921936,
+          "title": "Fanzines"
+        }
+      ]
+    },
+    {
+      "query": "url to markdown",
+      "strong": 49,
+      "close": 1,
+      "topScore": 0.9042537212371826,
+      "poolLimited": false,
+      "ms": 1319,
+      "topStrong": [
+        {
+          "score": 0.9042537212371826,
+          "title": "AeternaLabsHQ/pullmd: Self-hosted URL-to-Markdown service for humans and AI agents. PWA + REST + MCP + Claude Code skill, with Reddit support and refreshable share links."
+        },
+        {
+          "score": 0.8434303402900696,
+          "title": "supermemoryai/markdowner: A fast tool to convert any website into LLM-ready markdown data. Built by https://supermemory.ai"
+        },
+        {
+          "score": 0.8372220396995544,
+          "title": "kepano/defuddle: Get the main content of any page as Markdown."
+        },
+        {
+          "score": 0.8358715772628784,
+          "title": "DesignMD — Extract Design Tokens from Any URL into a DESIGN.md"
+        },
+        {
+          "score": 0.832060694694519,
+          "title": "Dhravya/webpull: instantly pull a website down as a clean directory locally"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.43776848912239075,
+          "title": "Hubble.md"
+        }
+      ]
+    },
+    {
+      "query": "video",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.8179306983947754,
+      "poolLimited": true,
+      "ms": 1282,
+      "topStrong": [
+        {
+          "score": 0.8179306983947754,
+          "title": "Video infrastructure for AI."
+        },
+        {
+          "score": 0.8116521239280701,
+          "title": "Wan 3.0 Video Generator — Native 30s AI Video with Sound"
+        },
+        {
+          "score": 0.7974272966384888,
+          "title": "Create Stunning Cinematic Videos with AI in Minutes!"
+        },
+        {
+          "score": 0.7887489199638367,
+          "title": "This Video Is a JavaScript Function. Unit-Tested. In 10 Languages. | David Pertiller"
+        },
+        {
+          "score": 0.7852662801742554,
+          "title": "Remocn Studio"
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "google maps",
+      "strong": 32,
+      "close": 18,
+      "topScore": 0.8350282907485962,
+      "poolLimited": false,
+      "ms": 846,
+      "topStrong": [
+        {
+          "score": 0.8350282907485962,
+          "title": "gosom/google-maps-scraper: scrape data from Google Maps. Extracts data such as the name, address, phone number, website URL, rating, reviews number, latitude and longitude, reviews,email and more for each place"
+        },
+        {
+          "score": 0.80130535364151,
+          "title": "zohaibbashir/Google-Maps-Scrapper: This code is used to perform web scraping and data extraction from Google Maps. It is particularly designed for obtaining information about businesses, including their name, address, website, phone number, reviews, and more."
+        },
+        {
+          "score": 0.792244553565979,
+          "title": "gmapsscraper/google-maps-agent-skills: Claude Code / OpenClaw skills for Google Maps lead generation. Scrape businesses, extract emails, analyze competitors, write cold outreach — powered by gmapsscraper.io API."
+        },
+        {
+          "score": 0.7733956575393677,
+          "title": "omkarcloud/google-maps-scraper: Google Maps Scraper & Lead Generation Tool. Extract 50+ data points including business emails, phone numbers, and social profiles. Includes enrichment features, API access, and no recurring fees"
+        },
+        {
+          "score": 0.7596395611763,
+          "title": "Madi-S/Lead-Generation: Python script, which empowers people with no programming background to generate robust leads on a mass scale. This repo will be compiled of various versatile techniques used in lead generation."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4489842355251312,
+          "title": "opengeos/GeoLibre: A lightweight, cloud-native GIS platform for visualizing, exploring, and analyzing geospatial data. It runs in the web browser, on the desktop, on mobile, and inside Jupyter notebooks."
+        },
+        {
+          "score": 0.4461873769760132,
+          "title": "Lionel-Lim/asciimap: asciimap is a browser-based ASCII cartography app that renders live map features"
+        },
+        {
+          "score": 0.44120094180107117,
+          "title": "Local Wikipedia: The Encyclopedia For Local People"
+        },
+        {
+          "score": 0.4340449571609497,
+          "title": "unicodeveloper/globalthreatmap: Global threat map. Learn wars, conflicts, military bases and history of nations."
+        },
+        {
+          "score": 0.4320463240146637,
+          "title": "apify/apify-mcp-server: The Apify MCP server enables your AI agents to extract data from social media, search engines, maps, e-commerce sites, or any other website using thousands of ready-made scrapers, crawlers, and automation tools available on the Apify Store."
+        }
+      ]
+    },
+    {
+      "query": "video edit",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.9036975502967834,
+      "poolLimited": true,
+      "ms": 1433,
+      "topStrong": [
+        {
+          "score": 0.9036975502967834,
+          "title": "Anjin Media"
+        },
+        {
+          "score": 0.8957610726356506,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.8939064145088196,
+          "title": "browser-use/video-use: Edit videos with coding agents"
+        },
+        {
+          "score": 0.8821644186973572,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.8697792887687683,
+          "title": "barefootford/buttercut: Edit Video with Claude Code"
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "video edit ai",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.9239694476127625,
+      "poolLimited": true,
+      "ms": 805,
+      "topStrong": [
+        {
+          "score": 0.9239694476127625,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.9212977886199951,
+          "title": "Anjin Media"
+        },
+        {
+          "score": 0.9059592485427856,
+          "title": "MartinDelophy/ai-video-editor: Open-source, local-first video editor where creators and AI agents edit the same real timeline."
+        },
+        {
+          "score": 0.9057872295379639,
+          "title": "OpenVids — You direct. Agents edit."
+        },
+        {
+          "score": 0.8989846110343933,
+          "title": "barefootford/buttercut: Edit Video with Claude Code"
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "video ed",
+      "strong": 49,
+      "close": 1,
+      "topScore": 0.8235449194908142,
+      "poolLimited": false,
+      "ms": 1166,
+      "topStrong": [
+        {
+          "score": 0.8235449194908142,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.8115631341934204,
+          "title": "VEED, VEED – AI Video Creation Platform | Idea to Video Workflow"
+        },
+        {
+          "score": 0.8050792217254639,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.7945646047592163,
+          "title": "browser-use/video-use: Edit videos with coding agents"
+        },
+        {
+          "score": 0.7883233428001404,
+          "title": "Anjin Media"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.43217933177948,
+          "title": "B16f00t/whapa: WhatsApp Parser Toolset v1.59"
+        }
+      ]
+    },
+    {
+      "query": "{search_term_string}",
+      "strong": 20,
+      "close": 30,
+      "topScore": 0.5845654010772705,
+      "poolLimited": false,
+      "ms": 1356,
+      "topStrong": [
+        {
+          "score": 0.5845654010772705,
+          "title": "timescale/pg_textsearch: PostgreSQL extension for BM25 relevance-ranked full-text search. Postgres OSS licensed."
+        },
+        {
+          "score": 0.5483596324920654,
+          "title": "JobsCollider/remote-jobs-api: Remote Jobs API - access tens of thousands of remote jobs, updated hourly"
+        },
+        {
+          "score": 0.5253733396530151,
+          "title": "GitHub - ythx-101/ask-search: Self-hosted web search skill for AI agents (OpenClaw/Claude Code/Antigravity) via SearxNG"
+        },
+        {
+          "score": 0.5250763297080994,
+          "title": "arnaudjnn/web-tools: Power your AI apps with the world's most accurate open source web search"
+        },
+        {
+          "score": 0.5206860303878784,
+          "title": "zohaibbashir/Google-Maps-Scrapper: This code is used to perform web scraping and data extraction from Google Maps. It is particularly designed for obtaining information about businesses, including their name, address, website, phone number, reviews, and more."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.449811190366745,
+          "title": "MemMachine/MemMachine: Universal memory layer for AI Agents. It provides scalable, extensible, and interoperable memory storage and retrieval to streamline AI agent state management for next-generation autonomous systems."
+        },
+        {
+          "score": 0.44907432794570923,
+          "title": "RAG Is Simpler Than You Think"
+        },
+        {
+          "score": 0.4490590989589691,
+          "title": "Memry - the long-term memory system for AI agents"
+        },
+        {
+          "score": 0.44711315631866455,
+          "title": "Build Your Own Private Search Engine With SearXNG"
+        },
+        {
+          "score": 0.4444233477115631,
+          "title": "google-research/rrsi"
+        }
+      ]
+    },
+    {
+      "query": "video editor",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.9138701558113098,
+      "poolLimited": true,
+      "ms": 1347,
+      "topStrong": [
+        {
+          "score": 0.9138701558113098,
+          "title": "GoZen - Video editor"
+        },
+        {
+          "score": 0.9101736545562744,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.9066656827926636,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.8912661075592041,
+          "title": "tejaswigowda/ffmpeg-webCLI: A browser-based video editor powered by ffmpeg.wasm. No uploads, no servers -- all processing happens locally in your browser using WebAssembly."
+        },
+        {
+          "score": 0.8813021183013916,
+          "title": "MartinDelophy/ai-video-editor: Open-source, local-first video editor where creators and AI agents edit the same real timeline."
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "video edi",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.827043890953064,
+      "poolLimited": true,
+      "ms": 1421,
+      "topStrong": [
+        {
+          "score": 0.827043890953064,
+          "title": "browser-use/video-use: Edit videos with coding agents"
+        },
+        {
+          "score": 0.8239204287528992,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.8170545697212219,
+          "title": "Anjin Media"
+        },
+        {
+          "score": 0.8163405060768127,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.8106688857078552,
+          "title": "barefootford/buttercut: Edit Video with Claude Code"
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "video e",
+      "strong": 49,
+      "close": 0,
+      "topScore": 0.717717170715332,
+      "poolLimited": false,
+      "ms": 798,
+      "topStrong": [
+        {
+          "score": 0.717717170715332,
+          "title": "browser-use/video-use: Edit videos with coding agents"
+        },
+        {
+          "score": 0.7143620848655701,
+          "title": "VEED, VEED – AI Video Creation Platform | Idea to Video Workflow"
+        },
+        {
+          "score": 0.6992363929748535,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.6863966584205627,
+          "title": "tejaswigowda/ffmpeg-webCLI: A browser-based video editor powered by ffmpeg.wasm. No uploads, no servers -- all processing happens locally in your browser using WebAssembly."
+        },
+        {
+          "score": 0.6709808111190796,
+          "title": "Wan 3.0 Video Generator — Native 30s AI Video with Sound"
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "ai video editor",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.9246674180030823,
+      "poolLimited": true,
+      "ms": 769,
+      "topStrong": [
+        {
+          "score": 0.9246674180030823,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.9240388870239258,
+          "title": "MartinDelophy/ai-video-editor: Open-source, local-first video editor where creators and AI agents edit the same real timeline."
+        },
+        {
+          "score": 0.9221744537353516,
+          "title": "OpenVids — You direct. Agents edit."
+        },
+        {
+          "score": 0.9207504987716675,
+          "title": "cartesiancs/cartcut"
+        },
+        {
+          "score": 0.9180022478103638,
+          "title": "danrublop/dreambyte: Cursor for video: an AI video editor that turns prompts into animated, editable multi-scene videos."
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "i need to de",
+      "strong": 13,
+      "close": 34,
+      "topScore": 0.6372997164726257,
+      "poolLimited": false,
+      "ms": 1095,
+      "topStrong": [
+        {
+          "score": 0.6372997164726257,
+          "title": "theclaymethod/unslop: An agent skill to de-AI your writing"
+        },
+        {
+          "score": 0.5880699157714844,
+          "title": "deveripon/clearSpace: Free up disk space on your Mac without the fear of deleting something you need. Clearspace finds build caches, node_modules, leftover AI-agent worktrees and app caches, explains every item in plain language, and cleans only what you approve."
+        },
+        {
+          "score": 0.5369900465011597,
+          "title": "DeepL/deepl-node: Official Node.js library for the DeepL language translation API."
+        },
+        {
+          "score": 0.5230376720428467,
+          "title": "Simon Späti on LinkedIn: Today, I'm sharing «The Data Engineering Toolkit», a set of tools and… | 19 comments"
+        },
+        {
+          "score": 0.5104097127914429,
+          "title": "Device — Your studio. No subscription."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4465912878513336,
+          "title": "ackkerman/DopeUI"
+        },
+        {
+          "score": 0.4353083074092865,
+          "title": "Using DuckDB WASM + Cloudflare R2 to host and query big data (for almost free)"
+        },
+        {
+          "score": 0.43526491522789,
+          "title": "replacements.fyi - performant, safer npm package alternatives"
+        },
+        {
+          "score": 0.43435582518577576,
+          "title": "Declare — a UI language for you and your AI"
+        },
+        {
+          "score": 0.43133294582366943,
+          "title": "ScalableCapital/scalable-cli: Scalable CLI"
+        }
+      ]
+    },
+    {
+      "query": "video edu",
+      "strong": 46,
+      "close": 3,
+      "topScore": 0.7612578868865967,
+      "poolLimited": false,
+      "ms": 880,
+      "topStrong": [
+        {
+          "score": 0.7612578868865967,
+          "title": "Academa"
+        },
+        {
+          "score": 0.7365425825119019,
+          "title": "3Blue1Brown"
+        },
+        {
+          "score": 0.7122567296028137,
+          "title": "showlab/Code2Video: [ICML 2026] Video generation via code"
+        },
+        {
+          "score": 0.6651419401168823,
+          "title": "Clueso - Create incredible product videos, documentation, and more – in minutes, with AI."
+        },
+        {
+          "score": 0.6162456274032593,
+          "title": "OpenFilm | The open source AI video agent"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4436247646808624,
+          "title": "OpenCode Tools (A Simpler Alternative To MCP Servers)"
+        },
+        {
+          "score": 0.4368176758289337,
+          "title": "k4yt3x/video2x: A machine learning-based video super resolution and frame interpolation framework. Est. Hack the Valley II, 2018."
+        },
+        {
+          "score": 0.4083312153816223,
+          "title": ""
+        }
+      ]
+    },
+    {
+      "query": "u003cproblem-shape",
+      "strong": 11,
+      "close": 26,
+      "topScore": 0.5961863398551941,
+      "poolLimited": false,
+      "ms": 690,
+      "topStrong": [
+        {
+          "score": 0.5961863398551941,
+          "title": "Shape"
+        },
+        {
+          "score": 0.5586376786231995,
+          "title": "Three Shape Variations using border-shape"
+        },
+        {
+          "score": 0.5382624268531799,
+          "title": "One interface, every protocol"
+        },
+        {
+          "score": 0.5174840092658997,
+          "title": "Kenney Shape by Kenney"
+        },
+        {
+          "score": 0.5115293264389038,
+          "title": "PKU-YuanGroup/UltraShape-1.0: High-Fidelity 3D Shape Generation via Scalable Geometric Refinement"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.44578343629837036,
+          "title": "Halfspace"
+        },
+        {
+          "score": 0.44153618812561035,
+          "title": "heerich.js"
+        },
+        {
+          "score": 0.4400178790092468,
+          "title": "rohitg00/ai-engineering-from-scratch"
+        },
+        {
+          "score": 0.4389503598213196,
+          "title": "Introducing spatial CSS: A developer preview"
+        },
+        {
+          "score": 0.4360526502132416,
+          "title": "test-driven-development by obra/superpowers"
+        }
+      ]
+    },
+    {
+      "query": "u003c2-4",
+      "strong": 7,
+      "close": 35,
+      "topScore": 0.5093801021575928,
+      "poolLimited": false,
+      "ms": 709,
+      "topStrong": [
+        {
+          "score": 0.5093801021575928,
+          "title": "htmx 4.0.0 has been released!"
+        },
+        {
+          "score": 0.472356915473938,
+          "title": "WASM-4"
+        },
+        {
+          "score": 0.4653380513191223,
+          "title": "Usage - htpy - HTML in Python"
+        },
+        {
+          "score": 0.46421441435813904,
+          "title": "DwarfStar 4 (ds4)"
+        },
+        {
+          "score": 0.4548499286174774,
+          "title": "Merlio"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.44809073209762573,
+          "title": "Free AI Chat with GPT-4, Claude & Gemini"
+        },
+        {
+          "score": 0.4462585747241974,
+          "title": "MineDojo/Voyager: An Open-Ended Embodied Agent with Large Language Models"
+        },
+        {
+          "score": 0.43975988030433655,
+          "title": "ctss-joetay/republic-2126: Republic 2126: a nation-building mass game for National Education (Sec 3–4). Deploy your own copy on Railway."
+        },
+        {
+          "score": 0.438432902097702,
+          "title": "htpy - HTML in Python"
+        },
+        {
+          "score": 0.4299984276294708,
+          "title": "Teaching a child in 1000 ms: the architecture behind a real-time tutor"
+        }
+      ]
+    },
+    {
+      "query": "ai video",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.9048569202423096,
+      "poolLimited": true,
+      "ms": 931,
+      "topStrong": [
+        {
+          "score": 0.9048569202423096,
+          "title": "HappyHorse AI Video Generator — Create AI Videos & Movies"
+        },
+        {
+          "score": 0.9021230936050415,
+          "title": "Create Stunning Cinematic Videos with AI in Minutes!"
+        },
+        {
+          "score": 0.895149290561676,
+          "title": "Video infrastructure for AI."
+        },
+        {
+          "score": 0.8928796648979187,
+          "title": "Wan 3.0 Video Generator — Native 30s AI Video with Sound"
+        },
+        {
+          "score": 0.8920004963874817,
+          "title": "xuanyuanzhifeng/ai-video-agent"
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "vide",
+      "strong": 48,
+      "close": 2,
+      "topScore": 0.7260582447052002,
+      "poolLimited": false,
+      "ms": 663,
+      "topStrong": [
+        {
+          "score": 0.7260582447052002,
+          "title": "LaunchVideo"
+        },
+        {
+          "score": 0.7211560606956482,
+          "title": "Video infrastructure for AI."
+        },
+        {
+          "score": 0.7088173627853394,
+          "title": "diggerhq/shipvideo: Paste a URL or a prompt, get a launch video. Opus 5.5 writes HTML, an OpenComputer serverless agent renders it."
+        },
+        {
+          "score": 0.7064639329910278,
+          "title": "Veo 2"
+        },
+        {
+          "score": 0.7047339081764221,
+          "title": "FlashML-org/FreeVideo: Make videos on the computer you already own. FreeVideo runs MiniMax H3 in as little as 8 GB of VRAM and 16 GB of RAM, and adapts its acceleration path to your hardware."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.43463781476020813,
+          "title": "void(0)"
+        },
+        {
+          "score": 0.4061192274093628,
+          "title": "WikiTok"
+        }
+      ]
+    },
+    {
+      "query": "3d maps with nature",
+      "strong": 34,
+      "close": 13,
+      "topScore": 0.7278269529342651,
+      "poolLimited": false,
+      "ms": 1223,
+      "topStrong": [
+        {
+          "score": 0.7278269529342651,
+          "title": "sk-ruban/contour: convert 2d maps to flyable 3d terrain"
+        },
+        {
+          "score": 0.6715145707130432,
+          "title": "Warsaw in voxels: an interactive 3D map of the city centre"
+        },
+        {
+          "score": 0.6293537020683289,
+          "title": "StrandedKitty/streets-gl: 🗺 OpenStreetMap 3D renderer powered by WebGL2"
+        },
+        {
+          "score": 0.5945138931274414,
+          "title": "cartesiancs/map3d: 🗺️ Generate City 3D map with R3F. Include building and road information."
+        },
+        {
+          "score": 0.5891132354736328,
+          "title": "Where We Live, and Where We Don’t"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.448381632566452,
+          "title": "marceloprates/prettymaps: Draw pretty maps from OpenStreetMap data! Built with osmnx +matplotlib + shapely"
+        },
+        {
+          "score": 0.44633322954177856,
+          "title": "isometric sf · the Bay Area in pixel art"
+        },
+        {
+          "score": 0.44598308205604553,
+          "title": "LAYRS: Amsterdam"
+        },
+        {
+          "score": 0.4433099925518036,
+          "title": "WorldCraft"
+        },
+        {
+          "score": 0.4400509297847748,
+          "title": "flopperam/unreal-engine-mcp: Control Unreal Engine 5.5+ through AI with natural language. Build incredible 3D worlds and architectural masterpieces using MCP. Create entire towns, medieval castles, modern mansions, challenging mazes, and complex structures with AI-powered commands."
+        }
+      ]
+    },
+    {
+      "query": "i need to deliver a report tomorrow",
+      "strong": 11,
+      "close": 20,
+      "topScore": 0.5967316031455994,
+      "poolLimited": false,
+      "ms": 742,
+      "topStrong": [
+        {
+          "score": 0.5967316031455994,
+          "title": "OpenWorker — AI that gets your everyday tasks done"
+        },
+        {
+          "score": 0.5679963231086731,
+          "title": "Orkas"
+        },
+        {
+          "score": 0.5448279976844788,
+          "title": "Rakazo"
+        },
+        {
+          "score": 0.4933205544948578,
+          "title": "matsonj/mviz"
+        },
+        {
+          "score": 0.48386049270629883,
+          "title": "Solid"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4473869800567627,
+          "title": "Almanac - hosted wiki and source library"
+        },
+        {
+          "score": 0.4400401711463928,
+          "title": "drasimwagan/mdv: MDV — a Markdown superset for documents, dashboards, and slides with embedded data and visualizations. HTML + PDF export, live preview, VS Code extension."
+        },
+        {
+          "score": 0.43195804953575134,
+          "title": "A Docker-based API for PDF conversion | Gotenberg"
+        },
+        {
+          "score": 0.4235425293445587,
+          "title": "dataelement/bisheng"
+        },
+        {
+          "score": 0.4169611632823944,
+          "title": "The unreasonable effectiveness of HTML — examples"
+        }
+      ]
+    },
+    {
+      "query": "i need to deio",
+      "strong": 2,
+      "close": 39,
+      "topScore": 0.4753858745098114,
+      "poolLimited": false,
+      "ms": 790,
+      "topStrong": [
+        {
+          "score": 0.4753858745098114,
+          "title": "Dexie.js"
+        },
+        {
+          "score": 0.4574058949947357,
+          "title": "ArfaMunam47/desksense: A privacy-conscious desktop assistant that helps computer beginners understand their screens, complete everyday tasks, and build digital confidence through step-by-step AI guidance."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.442461222410202,
+          "title": "Supadrop - Drop it. It's live. | Simple website hosting"
+        },
+        {
+          "score": 0.4354407787322998,
+          "title": "RNDev666/portio"
+        },
+        {
+          "score": 0.42997580766677856,
+          "title": "mayneyao/eidos: An extensible framework for Personal Data Management."
+        },
+        {
+          "score": 0.4273184537887573,
+          "title": "dannote/pi-ios"
+        },
+        {
+          "score": 0.42572370171546936,
+          "title": "On-device intelligence for every product"
+        }
+      ]
+    },
+    {
+      "query": "i have",
+      "strong": 28,
+      "close": 21,
+      "topScore": 0.5859386324882507,
+      "poolLimited": false,
+      "ms": 812,
+      "topStrong": [
+        {
+          "score": 0.5859386324882507,
+          "title": "ancsemi/Haven"
+        },
+        {
+          "score": 0.576702892780304,
+          "title": "iLib-js/iLib: A library of i18n routines written in JavaScript."
+        },
+        {
+          "score": 0.5536356568336487,
+          "title": "asciimoo/hister: Your own search engine"
+        },
+        {
+          "score": 0.5499615669250488,
+          "title": "IWE - Memory System for You and Your AI Agents"
+        },
+        {
+          "score": 0.5450800657272339,
+          "title": "Soul"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.44166821241378784,
+          "title": "Sanofi-IADC/whispr: Open source event, comment and alert processing hub created by Sanofi IADC"
+        },
+        {
+          "score": 0.4397973120212555,
+          "title": "josefantoni/Kalorie: Native calorie and food diary for iOS (Swift) and Android (Kotlin)."
+        },
+        {
+          "score": 0.4397949278354645,
+          "title": "dev-fox-101/mt-photos-ai: 合并了 https://github.com/MT-Photos/mt-photos-ai 和 https://github.com/kqstone/mt-photos-insightface-unofficial 部分的代码 运行一个程序就可以支持以上2个程序的功能"
+        },
+        {
+          "score": 0.4390946328639984,
+          "title": "Declare — a UI language for you and your AI"
+        },
+        {
+          "score": 0.428190678358078,
+          "title": "afrin1008/piggy-bank-magic: A cute interactive piggy bank website with coin animations"
+        }
+      ]
+    },
+    {
+      "query": "video edut",
+      "strong": 49,
+      "close": 1,
+      "topScore": 0.7767077088356018,
+      "poolLimited": false,
+      "ms": 1206,
+      "topStrong": [
+        {
+          "score": 0.7767077088356018,
+          "title": "barefootford/buttercut: Edit Video with Claude Code"
+        },
+        {
+          "score": 0.7670190334320068,
+          "title": "browser-use/video-use: Edit videos with coding agents"
+        },
+        {
+          "score": 0.7644707560539246,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.7598304152488708,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.7556434273719788,
+          "title": "GoZen - Video editor"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4393758773803711,
+          "title": ""
+        }
+      ]
+    },
+    {
+      "query": "video editing",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.89039546251297,
+      "poolLimited": true,
+      "ms": 764,
+      "topStrong": [
+        {
+          "score": 0.89039546251297,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.8867270350456238,
+          "title": "browser-use/video-use: Edit videos with coding agents"
+        },
+        {
+          "score": 0.8866233825683594,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.8822276592254639,
+          "title": "GoZen - Video editor"
+        },
+        {
+          "score": 0.8703961372375488,
+          "title": "tejaswigowda/ffmpeg-webCLI: A browser-based video editor powered by ffmpeg.wasm. No uploads, no servers -- all processing happens locally in your browser using WebAssembly."
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "video editoing",
+      "strong": 49,
+      "close": 1,
+      "topScore": 0.8611243963241577,
+      "poolLimited": false,
+      "ms": 1471,
+      "topStrong": [
+        {
+          "score": 0.8611243963241577,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.8609992265701294,
+          "title": "browser-use/video-use: Edit videos with coding agents"
+        },
+        {
+          "score": 0.8503779768943787,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.8447832465171814,
+          "title": "GoZen - Video editor"
+        },
+        {
+          "score": 0.8423983454704285,
+          "title": "Anjin Media"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.43992897868156433,
+          "title": "HKUDS/ViMax: \"ViMax: Agentic Video Generation (Director, Screenwriter, Producer, and Video Generator All-in-One)\""
+        }
+      ]
+    },
+    {
+      "query": "google maps data",
+      "strong": 30,
+      "close": 18,
+      "topScore": 0.877801775932312,
+      "poolLimited": false,
+      "ms": 744,
+      "topStrong": [
+        {
+          "score": 0.877801775932312,
+          "title": "gosom/google-maps-scraper: scrape data from Google Maps. Extracts data such as the name, address, phone number, website URL, rating, reviews number, latitude and longitude, reviews,email and more for each place"
+        },
+        {
+          "score": 0.8332552313804626,
+          "title": "zohaibbashir/Google-Maps-Scrapper: This code is used to perform web scraping and data extraction from Google Maps. It is particularly designed for obtaining information about businesses, including their name, address, website, phone number, reviews, and more."
+        },
+        {
+          "score": 0.794150173664093,
+          "title": "omkarcloud/google-maps-scraper: Google Maps Scraper & Lead Generation Tool. Extract 50+ data points including business emails, phone numbers, and social profiles. Includes enrichment features, API access, and no recurring fees"
+        },
+        {
+          "score": 0.7922139167785645,
+          "title": "gmapsscraper/google-maps-agent-skills: Claude Code / OpenClaw skills for Google Maps lead generation. Scrape businesses, extract emails, analyze competitors, write cold outreach — powered by gmapsscraper.io API."
+        },
+        {
+          "score": 0.7800809741020203,
+          "title": "Madi-S/Lead-Generation: Python script, which empowers people with no programming background to generate robust leads on a mass scale. This repo will be compiled of various versatile techniques used in lead generation."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4498417377471924,
+          "title": "BigBodyCobain/Shadowbroker: Open-source intelligence for the global theater. Track everything from the corporate/private jets of the wealthy, and spy satellites, to seismic events in one unified interface. The knowledge is available to all but rarely aggregated in the open, until now."
+        },
+        {
+          "score": 0.4481106102466583,
+          "title": "dekart-xyz/dekart: Open-source backend for Kepler.gl. Self-hosted alternative to CARTO and Foursquare Studio."
+        },
+        {
+          "score": 0.445796936750412,
+          "title": "StrandedKitty/streets-gl: 🗺 OpenStreetMap 3D renderer powered by WebGL2"
+        },
+        {
+          "score": 0.43304499983787537,
+          "title": "GlobalBuildingAtlas: an open global and complete dataset of building polygons, heights and LoD1 3D models"
+        },
+        {
+          "score": 0.43253612518310547,
+          "title": "Lionel-Lim/asciimap: asciimap is a browser-based ASCII cartography app that renders live map features"
+        }
+      ]
+    },
+    {
+      "query": "google maps extraction csv",
+      "strong": 11,
+      "close": 20,
+      "topScore": 0.8820104002952576,
+      "poolLimited": false,
+      "ms": 818,
+      "topStrong": [
+        {
+          "score": 0.8820104002952576,
+          "title": "zohaibbashir/Google-Maps-Scrapper: This code is used to perform web scraping and data extraction from Google Maps. It is particularly designed for obtaining information about businesses, including their name, address, website, phone number, reviews, and more."
+        },
+        {
+          "score": 0.8231503367424011,
+          "title": "Madi-S/Lead-Generation: Python script, which empowers people with no programming background to generate robust leads on a mass scale. This repo will be compiled of various versatile techniques used in lead generation."
+        },
+        {
+          "score": 0.800215482711792,
+          "title": "gosom/google-maps-scraper: scrape data from Google Maps. Extracts data such as the name, address, phone number, website URL, rating, reviews number, latitude and longitude, reviews,email and more for each place"
+        },
+        {
+          "score": 0.7622459530830383,
+          "title": "gmapsscraper/google-maps-agent-skills: Claude Code / OpenClaw skills for Google Maps lead generation. Scrape businesses, extract emails, analyze competitors, write cold outreach — powered by gmapsscraper.io API."
+        },
+        {
+          "score": 0.6920146346092224,
+          "title": "omkarcloud/google-maps-scraper: Google Maps Scraper & Lead Generation Tool. Extract 50+ data points including business emails, phone numbers, and social profiles. Includes enrichment features, API access, and no recurring fees"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4409475028514862,
+          "title": "TinyFish Launches BigSet: An Open-Source Multi-Agent System That Builds Structured Live Datasets from Plain-English Descriptions - MarkTechPost"
+        },
+        {
+          "score": 0.42391738295555115,
+          "title": "4sh/retable: Kotlin library to work with tabular data files (csv, excel, open document)"
+        },
+        {
+          "score": 0.4195025563240051,
+          "title": "apify/apify-mcp-server: The Apify MCP server enables your AI agents to extract data from social media, search engines, maps, e-commerce sites, or any other website using thousands of ready-made scrapers, crawlers, and automation tools available on the Apify Store."
+        },
+        {
+          "score": 0.4185260534286499,
+          "title": "techenthusiast167/Master-OSINT-Toolkit-: A user-friendly Python toolkit for open source intelligence, providing key features such as image geolocation, social media profiling, email breach checks, domain lookup, metadata extraction, Google dorking, Wayback Machine queries, IP geolocation with blacklist checks, reverse image search, among others."
+        },
+        {
+          "score": 0.41543975472450256,
+          "title": "tinyfish-io/bigset: What if you had all the data in the world?"
+        }
+      ]
+    },
+    {
+      "query": "google maps lead generation api",
+      "strong": 8,
+      "close": 3,
+      "topScore": 0.8888995051383972,
+      "poolLimited": false,
+      "ms": 1120,
+      "topStrong": [
+        {
+          "score": 0.8888995051383972,
+          "title": "gmapsscraper/google-maps-agent-skills: Claude Code / OpenClaw skills for Google Maps lead generation. Scrape businesses, extract emails, analyze competitors, write cold outreach — powered by gmapsscraper.io API."
+        },
+        {
+          "score": 0.8654391169548035,
+          "title": "omkarcloud/google-maps-scraper: Google Maps Scraper & Lead Generation Tool. Extract 50+ data points including business emails, phone numbers, and social profiles. Includes enrichment features, API access, and no recurring fees"
+        },
+        {
+          "score": 0.8389361500740051,
+          "title": "Madi-S/Lead-Generation: Python script, which empowers people with no programming background to generate robust leads on a mass scale. This repo will be compiled of various versatile techniques used in lead generation."
+        },
+        {
+          "score": 0.8295219540596008,
+          "title": "Scrape Google Maps by area & Generate Outreach Messages for Lead Generation | n8n workflow template"
+        },
+        {
+          "score": 0.7751548290252686,
+          "title": "gosom/google-maps-scraper: scrape data from Google Maps. Extracts data such as the name, address, phone number, website URL, rating, reviews number, latitude and longitude, reviews,email and more for each place"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.41034969687461853,
+          "title": "MapAtlas"
+        },
+        {
+          "score": 0.40192514657974243,
+          "title": "Scira: Open Source Perplexity Alternative – OpenAlternative"
+        },
+        {
+          "score": 0.3974319100379944,
+          "title": "Autom : Google Search API"
+        }
+      ]
+    },
+    {
+      "query": "google maps scraper",
+      "strong": 23,
+      "close": 22,
+      "topScore": 0.9244722127914429,
+      "poolLimited": false,
+      "ms": 678,
+      "topStrong": [
+        {
+          "score": 0.9244722127914429,
+          "title": "gosom/google-maps-scraper: scrape data from Google Maps. Extracts data such as the name, address, phone number, website URL, rating, reviews number, latitude and longitude, reviews,email and more for each place"
+        },
+        {
+          "score": 0.923902690410614,
+          "title": "zohaibbashir/Google-Maps-Scrapper: This code is used to perform web scraping and data extraction from Google Maps. It is particularly designed for obtaining information about businesses, including their name, address, website, phone number, reviews, and more."
+        },
+        {
+          "score": 0.9231864809989929,
+          "title": "omkarcloud/google-maps-scraper: Google Maps Scraper & Lead Generation Tool. Extract 50+ data points including business emails, phone numbers, and social profiles. Includes enrichment features, API access, and no recurring fees"
+        },
+        {
+          "score": 0.8937759399414062,
+          "title": "gmapsscraper/google-maps-agent-skills: Claude Code / OpenClaw skills for Google Maps lead generation. Scrape businesses, extract emails, analyze competitors, write cold outreach — powered by gmapsscraper.io API."
+        },
+        {
+          "score": 0.8276478052139282,
+          "title": "Scrape Google Maps by area & Generate Outreach Messages for Lead Generation | n8n workflow template"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.44998660683631897,
+          "title": "sk-ruban/contour: convert 2d maps to flyable 3d terrain"
+        },
+        {
+          "score": 0.4453935921192169,
+          "title": "Tiny València"
+        },
+        {
+          "score": 0.4439605176448822,
+          "title": "MapGO"
+        },
+        {
+          "score": 0.4437965154647827,
+          "title": "walkthru-earth/geocoding-playground: Browser-based geocoder powered by DuckDB-WASM and Overture Maps, 469M+ addresses, zero backend"
+        },
+        {
+          "score": 0.4387376606464386,
+          "title": "itsOwen/CyberScraper-2077: A Powerful web scraper powered by LLM | OpenAI, Gemini & Ollama"
+        }
+      ]
+    },
+    {
+      "query": "video editor phone",
+      "strong": 42,
+      "close": 7,
+      "topScore": 0.72198885679245,
+      "poolLimited": false,
+      "ms": 712,
+      "topStrong": [
+        {
+          "score": 0.72198885679245,
+          "title": "tejaswigowda/ffmpeg-webCLI: A browser-based video editor powered by ffmpeg.wasm. No uploads, no servers -- all processing happens locally in your browser using WebAssembly."
+        },
+        {
+          "score": 0.7043232917785645,
+          "title": "wassgha/rescript: 🎬 Open source, transcript-based video editor that lives in the browser."
+        },
+        {
+          "score": 0.6863494515419006,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.6844947338104248,
+          "title": "OpenCut-app/OpenCut: The open-source CapCut alternative"
+        },
+        {
+          "score": 0.6416821479797363,
+          "title": "aghyad97/browserytools: 100 Essential browser-based tools for productivity. No servers. Full privacy. Convert files, compress images, generate passwords, format code, and more - all in your browser."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4487878680229187,
+          "title": "Edit Mind"
+        },
+        {
+          "score": 0.44731053709983826,
+          "title": "digitalsamba/claude-code-video-toolkit: AI-native video production toolkit for Claude Code"
+        },
+        {
+          "score": 0.4238864779472351,
+          "title": "blixvip/MotionClone: Rebuild a reference video as an editable HyperFrames project, compare the match against the original, and export an MP4."
+        },
+        {
+          "score": 0.4014338254928589,
+          "title": "Notion, Obsidian, and Apple Notes all lost to a plain folder of markdown files"
+        },
+        {
+          "score": 0.40011829137802124,
+          "title": "A Markdown File Should Just Open"
+        }
+      ]
+    },
+    {
+      "query": "video editor ph",
+      "strong": 46,
+      "close": 4,
+      "topScore": 0.7625457644462585,
+      "poolLimited": false,
+      "ms": 720,
+      "topStrong": [
+        {
+          "score": 0.7625457644462585,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.7415251135826111,
+          "title": "GoZen - Video editor"
+        },
+        {
+          "score": 0.7390274405479431,
+          "title": "tejaswigowda/ffmpeg-webCLI: A browser-based video editor powered by ffmpeg.wasm. No uploads, no servers -- all processing happens locally in your browser using WebAssembly."
+        },
+        {
+          "score": 0.7366336584091187,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.722293496131897,
+          "title": "wassgha/rescript: 🎬 Open source, transcript-based video editor that lives in the browser."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.446651816368103,
+          "title": "Academa Studio | Browser Manim Editor"
+        },
+        {
+          "score": 0.4401596188545227,
+          "title": "motioncanvas.io"
+        },
+        {
+          "score": 0.4257522225379944,
+          "title": "The Static CMS with GUI for Secure, Fast, and GDPR Compliant Websites."
+        },
+        {
+          "score": 0.4244002103805542,
+          "title": "ChatLLM | Every top AI model. One assistant. | Abacus.AI"
+        }
+      ]
+    },
+    {
+      "query": "video editor pho",
+      "strong": 47,
+      "close": 3,
+      "topScore": 0.7127439975738525,
+      "poolLimited": false,
+      "ms": 746,
+      "topStrong": [
+        {
+          "score": 0.7127439975738525,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.6785392165184021,
+          "title": "tejaswigowda/ffmpeg-webCLI: A browser-based video editor powered by ffmpeg.wasm. No uploads, no servers -- all processing happens locally in your browser using WebAssembly."
+        },
+        {
+          "score": 0.6683305501937866,
+          "title": "wassgha/rescript: 🎬 Open source, transcript-based video editor that lives in the browser."
+        },
+        {
+          "score": 0.6649202108383179,
+          "title": "MartinDelophy/ai-video-editor: Open-source, local-first video editor where creators and AI agents edit the same real timeline."
+        },
+        {
+          "score": 0.6637417674064636,
+          "title": "GoZen - Video editor"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.42622312903404236,
+          "title": "Orkas"
+        },
+        {
+          "score": 0.3964405059814453,
+          "title": "ChatLLM | Every top AI model. One assistant. | Abacus.AI"
+        },
+        {
+          "score": 0.3855361342430115,
+          "title": "The Static CMS with GUI for Secure, Fast, and GDPR Compliant Websites."
+        }
+      ]
+    },
+    {
+      "query": "video editor p",
+      "strong": 45,
+      "close": 3,
+      "topScore": 0.80804044008255,
+      "poolLimited": false,
+      "ms": 754,
+      "topStrong": [
+        {
+          "score": 0.80804044008255,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.7971344590187073,
+          "title": "GoZen - Video editor"
+        },
+        {
+          "score": 0.7963792085647583,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.7838222980499268,
+          "title": "tejaswigowda/ffmpeg-webCLI: A browser-based video editor powered by ffmpeg.wasm. No uploads, no servers -- all processing happens locally in your browser using WebAssembly."
+        },
+        {
+          "score": 0.7665901780128479,
+          "title": "olive-editor/olive: Free open-source non-linear video editor"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.3852747976779938,
+          "title": "Soma — Local-first semantic search for your files"
+        },
+        {
+          "score": 0.37388306856155396,
+          "title": "I changed one llama.cpp flag, and my 8GB laptop GPU now runs a 35B model faster than I can read"
+        },
+        {
+          "score": 0.3630416691303253,
+          "title": "mudler/LocalAI: :robot: The free, Open Source alternative to OpenAI, Claude and others. Self-hosted and local-first. Drop-in replacement for OpenAI, running on consumer-grade hardware. No GPU required. Runs gguf, transformers, diffusers and many more. Features: Generate Text, Audio, Video, Images, Voice Cloning, Distributed, P2P and decentralized inference"
+        }
+      ]
+    },
+    {
+      "query": "ai video edi",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.9048612117767334,
+      "poolLimited": true,
+      "ms": 1376,
+      "topStrong": [
+        {
+          "score": 0.9048612117767334,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.8886017799377441,
+          "title": "Anjin Media"
+        },
+        {
+          "score": 0.8787872791290283,
+          "title": "FireRedTeam/FireRed-OpenStoryline: FireRed-OpenStoryline is an AI video editing agent that transforms manual editing into intention-driven directing through natural language interaction, LLM-powered planning, and precise tool orchestration. It facilitates transparent, human-in-the-loop creation with reusable Style Skills for consistent, professional storytelling."
+        },
+        {
+          "score": 0.8780481815338135,
+          "title": "OpenVids — You direct. Agents edit."
+        },
+        {
+          "score": 0.8764048218727112,
+          "title": "cartesiancs/cartcut"
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "ai vi",
+      "strong": 49,
+      "close": 1,
+      "topScore": 0.7152416706085205,
+      "poolLimited": false,
+      "ms": 801,
+      "topStrong": [
+        {
+          "score": 0.7152416706085205,
+          "title": "Terax"
+        },
+        {
+          "score": 0.6680392622947693,
+          "title": "Vibe Coding: AI + Voice = The New Developer Workflow"
+        },
+        {
+          "score": 0.6162218451499939,
+          "title": "naqashafzal/AI-Content-Studio: A 100% free & open-source AI Content Automation Tool that writes scripts, generates voiceovers, creates videos, and uploads them automatically — hands-free YouTube growth powered by AI."
+        },
+        {
+          "score": 0.610454261302948,
+          "title": "mistralai/mistral-vibe"
+        },
+        {
+          "score": 0.6034194827079773,
+          "title": "akdeb/ElatoAI: Realtime Voice AI with 100+ Models on Arduino ESP32 with Secure Websockets and Edge Functions for AI Toys, Companions, and Devices"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.3860512375831604,
+          "title": "Hacker News 20 (@betterhn20.e-work.xyz)"
+        }
+      ]
+    },
+    {
+      "query": "ai v",
+      "strong": 49,
+      "close": 1,
+      "topScore": 0.672881543636322,
+      "poolLimited": false,
+      "ms": 779,
+      "topStrong": [
+        {
+          "score": 0.672881543636322,
+          "title": "I Built an AI Companion That Actually Plays With You"
+        },
+        {
+          "score": 0.6600548624992371,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.6501536965370178,
+          "title": "vicoa-ai/vicoa"
+        },
+        {
+          "score": 0.6449092626571655,
+          "title": "Vibe Coding: AI + Voice = The New Developer Workflow"
+        },
+        {
+          "score": 0.631282389163971,
+          "title": "Deploy your own AI vibe coding platform — in one click!"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4057920575141907,
+          "title": "Hacker News 20 (@betterhn20.e-work.xyz)"
+        }
+      ]
+    },
+    {
+      "query": "video edit a",
+      "strong": 50,
+      "close": 0,
+      "topScore": 0.8455227017402649,
+      "poolLimited": true,
+      "ms": 757,
+      "topStrong": [
+        {
+          "score": 0.8455227017402649,
+          "title": "poseljacob/agentic-video-editor: AI-powered video editor that turns raw footage and a creative brief into a polished ad using an ensemble of AI agents (Google Gemini + FFmpeg)"
+        },
+        {
+          "score": 0.8403603434562683,
+          "title": "Anjin Media"
+        },
+        {
+          "score": 0.8351711630821228,
+          "title": "browser-use/video-use: Edit videos with coding agents"
+        },
+        {
+          "score": 0.8121302127838135,
+          "title": "OpenShot Studios, LLC"
+        },
+        {
+          "score": 0.8051135540008545,
+          "title": "barefootford/buttercut: Edit Video with Claude Code"
+        }
+      ],
+      "topClose": []
+    },
+    {
+      "query": "chat ui",
+      "strong": 47,
+      "close": 3,
+      "topScore": 0.8071437478065491,
+      "poolLimited": false,
+      "ms": 1258,
+      "topStrong": [
+        {
+          "score": 0.8071437478065491,
+          "title": "getnao/nao: 👾 nao is an open source analytics agent. (1) Create context with nao-core cli, (2) deploy nao chat interface for everyone"
+        },
+        {
+          "score": 0.776968240737915,
+          "title": "mattv8/ragtime"
+        },
+        {
+          "score": 0.7743931412696838,
+          "title": "AirmailAI"
+        },
+        {
+          "score": 0.7420300841331482,
+          "title": "lotsoftick/openclaw_client: OpenClaw web client"
+        },
+        {
+          "score": 0.7412570118904114,
+          "title": "CopilotKit/channels-sdk: The open-source SDK for bringing any agent into any chat platform: Slack, Microsoft Teams, Discord, Telegram - with native, Interactive UI."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.41687944531440735,
+          "title": "AnyiWang/OpenCovibe: Local-first desktop app for AI coding agents (Claude Code, Codex). Built with Tauri v2 + Svelte 5."
+        },
+        {
+          "score": 0.3816095292568207,
+          "title": "quik-sms/quik: The most beautiful SMS messenger for Android - Revived"
+        },
+        {
+          "score": 0.3699337840080261,
+          "title": "brainless"
+        }
+      ]
+    },
+    {
+      "query": "spreadsheet",
+      "strong": 48,
+      "close": 2,
+      "topScore": 0.8342528343200684,
+      "poolLimited": false,
+      "ms": 737,
+      "topStrong": [
+        {
+          "score": 0.8342528343200684,
+          "title": "gristlabs/grist-core: Grist is the evolution of spreadsheets."
+        },
+        {
+          "score": 0.8332981467247009,
+          "title": "open-sheet — the spreadsheet framework built for agents"
+        },
+        {
+          "score": 0.8311366438865662,
+          "title": "VisiGrid/VisiGrid at console.dev"
+        },
+        {
+          "score": 0.8281220197677612,
+          "title": "productdevbook/hucre: Zero-dependency spreadsheet engine. Read & write XLSX, CSV, ODS. Pure TypeScript, works everywhere."
+        },
+        {
+          "score": 0.8007023930549622,
+          "title": "sshah03/recalc"
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4401111304759979,
+          "title": "Guide"
+        },
+        {
+          "score": 0.432852566242218,
+          "title": "livebook-dev/livebook: Automate code & data workflows with interactive Elixir notebooks"
+        }
+      ]
+    },
+    {
+      "query": "spread",
+      "strong": 30,
+      "close": 18,
+      "topScore": 0.6559920907020569,
+      "poolLimited": false,
+      "ms": 671,
+      "topStrong": [
+        {
+          "score": 0.6559920907020569,
+          "title": "open-sheet — the spreadsheet framework built for agents"
+        },
+        {
+          "score": 0.6396954655647278,
+          "title": "gristlabs/grist-core: Grist is the evolution of spreadsheets."
+        },
+        {
+          "score": 0.63556307554245,
+          "title": "VisiGrid/VisiGrid at console.dev"
+        },
+        {
+          "score": 0.6269834041595459,
+          "title": "I made this 15-minute video mandatory for every person on my team. Boris Cherny, the guy who built Claude Code ⟶ just handed away the playbook for the most powerful AI app shipping. I already… | Ike Singh Kehal | 139 comments"
+        },
+        {
+          "score": 0.6056124567985535,
+          "title": "camel-ai/oasis: 🏝️ OASIS: Open Agent Social Interaction Simulations with One Million Agents."
+        }
+      ],
+      "topClose": [
+        {
+          "score": 0.4482746422290802,
+          "title": "Last week, I tweeted about a 20-year-old recipe design. It got 15.4 million views 🤯 The special thing about it: it lays out recipes as tables. Ingredients as rows, steps as columns, the whole dish… | Juan Buis | 126 comments"
+        },
+        {
+          "score": 0.4289746582508087,
+          "title": "linagora/twake-drive"
+        },
+        {
+          "score": 0.4234197735786438,
+          "title": "dvorka/mindforger: Thinking notebook and Markdown editor."
+        },
+        {
+          "score": 0.4174976348876953,
+          "title": "lukehollis/sphr: Open, hackable 3d digital twin builder that supports 3d gaussian splatting, 360 images, and vfx"
+        },
+        {
+          "score": 0.41304269433021545,
+          "title": "This is SvelteKit embed"
+        }
+      ]
+    }
+  ]
+}

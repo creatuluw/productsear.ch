@@ -63,7 +63,9 @@
 	let synced = { q: initialQ, page: initialQ ? initialPage : 1 };
 
 	let results = $state<SearchResult[]>([]);
+	let closeResults = $state<SearchResult[]>([]);
 	let total = $state(0);
+	let closeTotal = $state(0);
 	let pageNum = $state(initialQ ? initialPage : 1);
 	let poolLimited = $state(false);
 	let loading = $state(false);
@@ -106,7 +108,9 @@
 		const q = query.trim();
 		if (!q) {
 			results = [];
+			closeResults = [];
 			total = 0;
+			closeTotal = 0;
 			tookMs = null;
 			return;
 		}
@@ -121,18 +125,23 @@
 			if (!res.ok) throw new Error(await res.text());
 			const data = (await res.json()) as {
 				results: SearchResult[];
+				closeResults?: SearchResult[];
+				closeTotal?: number;
 				total: number;
 				page: number;
 				poolLimited: boolean;
 				tookMs: number;
 			};
 			results = data.results;
+			closeResults = data.closeResults ?? [];
 			total = data.total;
+			closeTotal = data.closeTotal ?? 0;
 			poolLimited = data.poolLimited;
 			tookMs = data.tookMs;
 		} catch (e) {
 			error_ = e instanceof Error ? e.message : String(e);
 			results = [];
+			closeResults = [];
 		} finally {
 			loading = false;
 			drawerOpen = false;
@@ -174,6 +183,8 @@
 		query = q;
 		pageNum = q ? p : 1;
 		results = [];
+		closeResults = [];
+		closeTotal = 0;
 		tookMs = null;
 		error_ = '';
 		if (q) runSearch();
@@ -322,7 +333,7 @@
 				<p class="mb-3 mt-2 break-words font-mono text-[11px] text-ink-soft">
 					{total === 0
 						? 'no strong matches'
-						: `${total} strong match${total === 1 ? '' : 'es'}${poolLimited ? ' · candidate pool exhausted' : ' · stopped at the quality floor'}`}
+						: `${total} strong match${total === 1 ? '' : 'es'}${poolLimited ? ' · candidate pool exhausted' : ' · stopped at the quality floor'}${closeTotal > 0 ? ` · +${closeTotal} close` : ''}`}
 					{#if tookMs !== null}<span class="text-ink-faint"> · {tookMs}ms</span>{/if}
 				</p>
 			{/if}
@@ -397,6 +408,48 @@
 							>next ›</a>
 						{/if}
 					</nav>
+				{/if}
+
+				{#if closeResults.length > 0}
+					<!-- close matches: just under the quality floor — shown only when at
+						least one strong match exists, so the band never fires on noise -->
+					<p class="mt-10 font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">
+						close matches — just under the quality floor · {closeTotal}
+					</p>
+					<ul class="mt-1 grid grid-cols-1 gap-x-12 opacity-90 xl:grid-cols-2">
+						{#each closeResults as r, i (r.id)}
+							<li
+								class="group grid grid-cols-[2rem_1fr_auto] gap-4 rounded-[var(--radius)] border-t border-ink/10 px-3 py-5 transition-colors duration-150 hover:bg-ink/[0.018]"
+							>
+								<span class="pt-1 font-mono text-[11px] text-ink-faint">
+									{String(total + i + 1).padStart(2, '0')}
+								</span>
+								<div class="min-w-0">
+									<a href={r.url} target="_blank" rel="noopener" class="block">
+										<span class="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
+											{r.domain ?? host(r.url)}
+										</span>
+										<h3
+											class="mt-0.5 break-words font-semibold tracking-[-0.01em] text-ink transition-colors duration-150 group-hover:text-accent"
+										>
+											{r.title}
+										</h3>
+									</a>
+									{#if snippetOf(r)}
+										<p class="mt-1.5 break-words text-[15px] leading-relaxed text-ink-soft snippet">
+											{@html snippetOf(r)}
+										</p>
+									{/if}
+									{#if r.purpose}
+										<p class="mt-1 break-words text-[13px] italic text-ink-faint">{r.purpose}</p>
+									{/if}
+								</div>
+								<span class="pt-1.5 text-right font-mono text-[11px] text-ink-faint">
+									{r.rerankScore?.toFixed(2) ?? '—'}
+								</span>
+							</li>
+						{/each}
+					</ul>
 				{/if}
 			{:else if !loading && total === 0 && tookMs !== null}
 				<div class="mt-4 rounded-[var(--radius)] border border-ink/10 bg-surface px-5 py-4">
