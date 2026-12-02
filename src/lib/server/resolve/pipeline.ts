@@ -1,9 +1,11 @@
 // Resolve pipeline — the weekly loop (spec docs/specs/resolve.md):
 //   ballot (3 synopses) → owner picks in the email → selection funnel
-//   (recall → case frame → candidate analysis, validity-gated) → owner
-//   reviews/edits the shortlist → article drafted with the skills →
-//   draft-ready email → owner approves → published on the Monday slot →
-//   Friday digest cockpit (metrics + suggestion moderation).
+//   (frame-first: case frame BEFORE search, so queries aim at the
+//   requirements; recall with embeddings + full-text + rank fusion + rerank
+//   + corpus-tag anchoring; LLM analysis of every candidate vs the frame;
+//   validity gate ≥4 items fit >6/10) → owner reviews/edits the shortlist →
+//   article drafted with the skills → draft-ready email → owner approves →
+//   published on the Monday slot → Friday digest cockpit.
 // Every stage is idempotent per ISO week / post state and safe to re-run.
 
 import { readFile } from 'node:fs/promises';
@@ -218,9 +220,12 @@ export async function chooseSynopsis(ballotId: string, key: string): Promise<{ p
 	return { postId: post.id, reason: 'selection started — shortlist email coming' };
 }
 
-// --- tab-2 selection funnel: recall (search + embeddings + rankings) →
-// case frame → LLM analysis of every candidate against the frame. Rankings
-// propose; the frame decides. Validity is enforced on the result.
+// --- tab-2 candidate selection: an integral pipeline stage. The case frame
+// is derived FIRST so the corpus queries aim at the requirements; recall
+// merges hybrid-search hits WITH their ranking signals AND the corpus tags;
+// corpus tags aligned with the frame pull extra candidates (tag anchoring);
+// the LLM then analyzes every candidate against the frame. Validity rule:
+// the article needs ≥ 4 picked items with fit > 6/10 (the owner's bar).
 
 interface PoolCandidate {
 	listing_id: number;
@@ -229,6 +234,8 @@ interface PoolCandidate {
 	domain: string | null;
 	purpose: string | null;
 	snippet: string | null;
+	/** raw tags JSON string from the corpus item (e.g. ["data analytics"]) */
+	tags: string | null;
 	/** best reciprocal-rank-fusion score across the derived queries */
 	rrf: number;
 	/** best cross-encoder relevance score (0–1), null when rerank skipped it */
@@ -237,6 +244,8 @@ interface PoolCandidate {
 	vecDistance: number | null;
 	/** how many of the derived queries surfaced this item — agreement signal */
 	queryHits: number;
+	/** how many frame-keyword corpus tags this item carries */
+	tagMatches: number;
 }
 
 interface PickResult {
@@ -247,12 +256,32 @@ interface PickResult {
 	note: string;
 }
 
+/** Parse a bookmarks.tags JSON string into normalized lowercase tags. */
+function parseItemTags(raw: string | null | undefined): string[] {
+	if (!raw) return [];
+	try {
+		const arr = JSON.parse(raw) as unknown;
+		return Array.isArray(arr) ? arr.map((t) => String(t).trim().toLowerCase()).filter(Boolean) : [];
+	} catch {
+		return [];
+	}
+}
+
+/** Extract meaningful keywords from the case frame (requirements + goal). */
+function frameKeywords(frame: CaseFrame): string[] {
+	const text = [frame.goal, ...frame.requirements].join(' ').toLowerCase();
+	const stop = new Set(['that', 'this', 'with', 'without', 'their', 'them', 'from', 'into', 'must', 'have', 'been', 'were', 'they', 'will', 'should', 'would', 'could', 'reader', 'week', 'weekly', 'every', 'about', 'after', 'before', 'under', 'over', 'than', 'then', 'also', 'very', 'more', 'most', 'less', 'least', 'each', 'which', 'where', 'while', 'when', 'what', 'your', 'yours', 'ours']);
+	const words = text.match(/[a-z][a-z+.#-]{3,}/g) ?? [];
+	return [...new Set(words.filter((w) => !stop.has(w)))];
+}
+
 /** Stage 1 — recall. Derive queries from the problem AND the case-frame
  * requirements (so the searches aim at what a solution must actually do), run
- * hybrid search per query, and merge the hits into one scored candidate pool.
- * Every ranking signal is kept: the analysis stage reads them as evidence,
- * not as the decision. expand=true widens the net for the second validity
- * attempt. */
+ * hybrid search per query, harvest corpus tags aligned with the frame for
+ * tag-anchored second-round queries, and merge the hits into one scored
+ * candidate pool. Every ranking signal is kept: the analysis stage reads
+ * them as evidence, not as the decision. expand=true widens the net for the
+ * second validity attempt. */
 export async function searchCorpusPool(
 	problemTitle: string,
 	problemSynopsis: string,
@@ -294,9 +323,10 @@ Write ${queryCount} diverse corpus-search queries (natural language, developer w
 	}
 	if (queries.length < 2) queries.push(`${problemTitle} tools`);
 
+	const keywords = frame ? frameKeywords(frame) : [];
 	const byId = new Map<number, PoolCandidate>();
 	for (const query of queries) {
-		let hits: Array<{ id: number; title: string; url: string; domain: string | null; purpose: string | null; snippet: string; rrf: number; rerankScore: number | null; vecDistance: number }> = [];
+		let hits: Array<{ id: number; title: string; url: string; domain: string | null; purpose: string | null; snippet: string; tags: string | null; rrf: number; rerankScore: number | null; vecDistance: number }> = [];
 		try {
 			const res = await hybridSearch(query, 1, pageSize, floor);
 			hits = (res.results ?? []).map((r) => ({
@@ -306,6 +336,7 @@ Write ${queryCount} diverse corpus-search queries (natural language, developer w
 				domain: r.domain,
 				purpose: r.purpose,
 				snippet: r.snippet,
+				tags: r.tags,
 				rrf: r.rrf,
 				rerankScore: r.rerankScore,
 				vecDistance: r.vecDistance
@@ -328,10 +359,12 @@ Write ${queryCount} diverse corpus-search queries (natural language, developer w
 					domain: h.domain,
 					purpose: h.purpose,
 					snippet: h.snippet?.slice(0, 220) ?? null,
+					tags: h.tags,
 					rrf: h.rrf,
 					rerankScore: h.rerankScore,
 					vecDistance: h.vecDistance,
-					queryHits: 1
+					queryHits: 1,
+					tagMatches: 0
 				});
 			}
 		}
@@ -343,8 +376,85 @@ Write ${queryCount} diverse corpus-search queries (natural language, developer w
 		});
 	}
 
+	// tag anchoring: corpus tags aligned with the frame keywords pull extra
+	// candidates that pure text search may have missed
+	if (frame) {
+		const keywords = frameKeywords(frame);
+		const tagFreq = new Map<string, number>();
+		for (const c of byId.values()) {
+			for (const t of parseItemTags(c.tags)) {
+				tagFreq.set(t, (tagFreq.get(t) ?? 0) + 1);
+			}
+		}
+		const anchorTags = [...tagFreq.entries()]
+			.filter(([t]) => keywords.some((k) => t.includes(k) || k.includes(t)))
+			.sort((a, b) => b[1] - a[1])
+			.slice(0, 2)
+			.map(([t]) => t);
+		for (const tag of anchorTags) {
+			const tagQuery = `${tag} tools`;
+			try {
+				const res = await hybridSearch(tagQuery, 1, 8, floor);
+				const hits = (res.results ?? []).map((r) => ({
+					id: r.id,
+					title: r.title,
+					url: r.url,
+					domain: r.domain,
+					purpose: r.purpose,
+					snippet: r.snippet,
+					tags: r.tags,
+					rrf: r.rrf,
+					rerankScore: r.rerankScore,
+					vecDistance: r.vecDistance
+				}));
+				for (const h of hits) {
+					const existing = byId.get(h.id);
+					if (existing) {
+						existing.queryHits += 1;
+						existing.rrf = Math.max(existing.rrf, h.rrf);
+					} else {
+						byId.set(h.id, {
+							listing_id: h.id,
+							title: h.title,
+							url: h.url,
+							domain: h.domain,
+							purpose: h.purpose,
+							snippet: h.snippet?.slice(0, 220) ?? null,
+							tags: h.tags,
+							rrf: h.rrf,
+							rerankScore: h.rerankScore,
+							vecDistance: h.vecDistance,
+							queryHits: 1,
+							tagMatches: parseItemTags(h.tags).some((t) => t.includes(tag) || tag.includes(t)) ? 1 : 0
+						});
+					}
+				}
+				trail.push({
+					step: `tag-anchored search: ${tag}`,
+					query: tagQuery,
+					candidates: hits.slice(0, 5).map((h) => ({ listing_id: h.id, title: h.title })),
+					rationale: 'corpus tag aligned with the case frame'
+				});
+			} catch (e) {
+				log(`tag-anchored search failed for "${tag}":`, e);
+			}
+		}
+	}
+
 	const pool = [...byId.values()]
-		.sort((a, b) => (b.rerankScore ?? -1) - (a.rerankScore ?? -1) || b.queryHits - a.queryHits || b.rrf - a.rrf)
+		.map((c) => ({
+			...c,
+			// tag-match boost: items carrying frame-aligned corpus tags rank above
+			// equally-ranked items without them
+			tagMatches: parseItemTags(c.tags).filter((t) => keywords.some((k) => t.includes(k) || k.includes(t))).length
+		}))
+		.sort(
+			(a, b) =>
+				(b.rerankScore ?? -1) - (a.rerankScore ?? -1) ||
+				b.tagMatches - a.tagMatches ||
+				b.queryHits - a.queryHits ||
+				b.rrf - a.rrf
+		)
 		.slice(0, expand ? 25 : 15);
 	return { pool, trail, queryCount: queries.length };
 }
@@ -403,23 +513,37 @@ const bucketOf = (verdict: string): 'picked' | 'alternate' | 'dropped' => {
 };
 
 /** Stage 3 — analysis. The LLM reads the WHOLE pool with its ranking signals
- * and judges every candidate against the case frame. Validity rule: the
- * article needs ≥ 4 picked items with fit > 6/10 (the owner's bar). */
+ * AND each candidate's corpus tags, and judges every candidate against the
+ * case frame. Validity rule: the article needs ≥ 4 picked items with
+ * fit > 6/10 (the owner's bar). It also chooses the article's collection
+ * tags — grounded in the corpus items' own tag vocabulary. */
 async function analyzeCandidates(
 	pool: PoolCandidate[],
 	frame: CaseFrame,
 	problemTitle: string,
 	queryCount: number
-): Promise<{ picked: CandidatePick[]; alternates: CandidatePick[]; trail: ReasoningEntry[]; summary: string }> {
+): Promise<{ picked: CandidatePick[]; alternates: CandidatePick[]; articleTags: string[]; trail: ReasoningEntry[]; summary: string }> {
 	const candidateTable = pool
 		.map(
 			(c, i) =>
 				`${i + 1}. id=${c.listing_id} — "${c.title}" (${c.domain ?? 'unknown source'})
    purpose: ${c.purpose ?? '—'}
-   snippet: ${c.snippet ?? '—'}
-   ranking: rerank=${c.rerankScore?.toFixed(3) ?? 'n/a'} · rrf=${c.rrf.toFixed(4)} · vecDist=${c.vecDistance?.toFixed(3) ?? 'n/a'} · matched ${c.queryHits}/${queryCount} queries`
+   tags: ${parseItemTags(c.tags).join(', ') || '—'}
+   ranking: rerank=${c.rerankScore?.toFixed(3) ?? 'n/a'} · rrf=${c.rrf.toFixed(4)} · matched ${c.queryHits}/${queryCount} queries`
 		)
 		.join('\n');
+
+	// tag vocabulary: the tags the pool's corpus items actually carry
+	const tagVocab = new Map<string, number>();
+	for (const c of pool) {
+		for (const t of parseItemTags(c.tags)) tagVocab.set(t, (tagVocab.get(t) ?? 0) + 1);
+	}
+	const tagVocabList =
+		[...tagVocab.entries()]
+			.sort((a, b) => b[1] - a[1])
+			.slice(0, 30)
+			.map(([t, n]) => `- ${t} (${n} item${n === 1 ? '' : 's'})`)
+			.join('\n') || '(none)';
 
 	const byId = new Map(pool.map((c) => [c.listing_id, c]));
 	/** LLMs sometimes echo the pool POSITION instead of the listing id — accept both. */
@@ -452,6 +576,10 @@ Below is the FULL candidate pool from corpus search (hybrid: embeddings + full-t
 - ids: copy the candidate ids EXACTLY as shown after id= — they are large integers, not positions.
 - reason: ONE sentence, max 120 characters.
 - notes: for each "picked" id, a 1-2 sentence note for the article's Solution paths tab, written for the reader and tied to the goal.
+- tags: choose 4-8 COLLECTION TAGS for the article, ONLY from the vocabulary below (the tags its corpus items actually carry) — they become the linked collection between the article and the corpus items.
+
+TAG VOCABULARY (tag — item count):
+${tagVocabList}
 
 CANDIDATE POOL:
 ${candidateTable}`;
@@ -459,7 +587,8 @@ ${candidateTable}`;
 	const verdicts: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }> = [];
 	let picked: CandidatePick[] = [];
 	let alternates: CandidatePick[] = [];
-	let trail: ReasoningEntry[] = [];
+	const trail: ReasoningEntry[] = [];
+	let articleTags: string[] = [];
 	let summary = 'analysis unavailable — falling back to ranking order';
 	const noteById = new Map<number, string>();
 
@@ -469,14 +598,16 @@ ${candidateTable}`;
 			analysis: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }>;
 			overall: string;
 			notes: Array<{ id: number; note: string }>;
+			tags: string[];
 		}>(
 			brief,
-			'Return JSON: {"analysis":[{"id":123,"verdict":"picked","fit":8,"reason":"..."}],"overall":"2 sentences on the pool as a whole","notes":[{"id":123,"note":"..."}]} — EVERY pool id must appear exactly once in analysis.',
+			'Return JSON: {"analysis":[{"id":123,"verdict":"picked","fit":8,"reason":"..."}],"overall":"2 sentences on the pool as a whole","notes":[{"id":123,"note":"..."}],"tags":["...","..."]} — EVERY pool id must appear exactly once in analysis; tags = 4-8 collection tags from the vocabulary only.',
 			1800
 		);
 		if (Array.isArray(res.analysis) && res.analysis.length > 0) {
 			verdicts.push(...res.analysis);
 			for (const n of Array.isArray(res.notes) ? res.notes : []) noteById.set(n.id, n.note);
+			if (Array.isArray(res.tags)) articleTags = res.tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean).slice(0, 8);
 			summary = res.overall ?? summary;
 		} else {
 			log('analysis JSON returned no verdicts — trying plain-text analysis');
@@ -576,12 +707,12 @@ Every pool id must appear exactly once.`,
 		})),
 		rationale: summary
 	});
-	return { picked, alternates, trail, summary };
+	return { picked, alternates, articleTags, trail, summary };
 }
 
 /** The full selection funnel: frame first (queries aim at the requirements),
- * then recall, then analysis, then the validity gate with one expansion
- * round. */
+ * then recall with tag anchoring, then analysis, then the validity gate with
+ * one expansion round. */
 export async function selectSolutionPaths(problemTitle: string, problemSynopsis: string): Promise<SelectionResult> {
 	const { frame, trail: frameTrail } = await deriveCaseFrame(problemTitle, problemSynopsis);
 	const first = await searchCorpusPool(problemTitle, problemSynopsis, frame, false);
@@ -608,7 +739,15 @@ export async function selectSolutionPaths(problemTitle: string, problemSynopsis:
 		criteria: [...frame.acceptance_criteria, ...frame.requirements],
 		rationale: `${highFitFinal} items above 6/10 (need ≥ 4) — valid: ${valid}`
 	});
-	return { picked: res.picked, alternates: res.alternates, frame, summary: res.summary, trail, valid };
+	return {
+		picked: res.picked,
+		alternates: res.alternates,
+		frame,
+		summary: res.summary,
+		trail,
+		valid,
+		articleTags: res.articleTags
+	};
 }
 
 interface SelectionResult {
@@ -618,19 +757,21 @@ interface SelectionResult {
 	summary: string;
 	trail: ReasoningEntry[];
 	valid: boolean;
+	articleTags: string[];
 }
 
 /** Selection stage — runs right after a synopsis choice. Stores the case
- * frame, the validity gate, the analyst's picks and the ranked alternates on
- * the post, and moves it to 'shortlist' for owner review. */
+ * frame, the validity gate, the analyst's picks, the ranked alternates AND
+ * the article's collection tags on the post, and moves it to 'shortlist' for
+ * owner review. */
 export async function runSelection(postId: string): Promise<boolean> {
 	const post = await getPostById(postId);
 	if (!post || post.status !== 'shortlisting') return false;
 	const synopsis = post.tabs.problem?.synopsis ?? post.title;
 	log(`selecting candidates for ${postId} ("${post.title}")`);
-	const { picked, alternates, frame, summary, trail, valid } = await selectSolutionPaths(post.title, synopsis);
-	const candidates: CandidateSet = { frame, summary, picked, alternates, valid };
-	await updatePostCandidates(postId, candidates, trail);
+	const { picked, alternates, frame, summary, trail, valid, articleTags } = await selectSolutionPaths(post.title, synopsis);
+	const candidates: CandidateSet = { frame, summary, picked, alternates, valid, articleTags };
+	await updatePostCandidates(postId, candidates, trail, articleTags);
 	await setPostStatus(postId, 'shortlist');
 	const mail = await sendResolveEmail(
 		valid

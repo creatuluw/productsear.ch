@@ -20,7 +20,7 @@ import type {
 } from './types';
 
 const POST_SELECT = sql`
-	SELECT id::text AS id, slug, title, archetype, status, tabs, reasoning_trail, candidates,
+	SELECT id::text AS id, slug, title, archetype, status, tabs, reasoning_trail, candidates, article_tags,
 	       reader_sourced, source_suggestion_id::text AS source_suggestion_id,
 	       publish_at::text AS publish_at, approved_at::text AS approved_at,
 	       published_at::text AS published_at, created_at::text AS created_at`;
@@ -34,6 +34,7 @@ function mapPost(r: {
 	tabs: unknown;
 	reasoning_trail: unknown;
 	candidates: unknown;
+	article_tags: unknown;
 	reader_sourced: boolean;
 	source_suggestion_id: string | null;
 	publish_at: string | null;
@@ -50,6 +51,7 @@ function mapPost(r: {
 		tabs: (r.tabs ?? {}) as Partial<ResolveTabs>,
 		reasoningTrail: (r.reasoning_trail ?? []) as ReasoningEntry[],
 		candidates: (r.candidates && Object.keys(r.candidates as object).length > 0 ? r.candidates : null) as CandidateSet | null,
+		articleTags: Array.isArray(r.article_tags) ? (r.article_tags as string[]) : [],
 		readerSourced: r.reader_sourced,
 		sourceSuggestionId: r.source_suggestion_id,
 		publishAt: r.publish_at,
@@ -118,7 +120,7 @@ export async function insertPost(input: InsertPostInput): Promise<ResolvePost> {
 	const rows = await db.execute<Parameters<typeof mapPost>[0]>(sql`
 		INSERT INTO te9_dev.resolve_posts (slug, title, archetype, reader_sourced, source_suggestion_id)
 		VALUES (${input.slug}, ${input.title}, ${input.archetype}, ${input.readerSourced ?? false}, ${input.sourceSuggestionId ?? null})
-		RETURNING id::text AS id, slug, title, archetype, status, tabs, reasoning_trail, candidates,
+		RETURNING id::text AS id, slug, title, archetype, status, tabs, reasoning_trail, candidates, article_tags,
 		          reader_sourced, source_suggestion_id::text AS source_suggestion_id,
 		          publish_at::text AS publish_at, approved_at::text AS approved_at,
 		          published_at::text AS published_at, created_at::text AS created_at`);
@@ -153,10 +155,17 @@ export async function approvePost(id: string, publishAt: Date): Promise<void> {
 }
 
 /** Store the selection funnel's output (frame + picks + alternates + trail). */
-export async function updatePostCandidates(id: string, candidates: CandidateSet, trail: ReasoningEntry[]): Promise<void> {
+export async function updatePostCandidates(
+	id: string,
+	candidates: CandidateSet,
+	trail: ReasoningEntry[],
+	articleTags?: string[]
+): Promise<void> {
+	const tagsJson = JSON.stringify(articleTags ?? []);
 	await db.execute(sql`
 		UPDATE te9_dev.resolve_posts
 		SET candidates = ${JSON.stringify(candidates)}::jsonb,
+		    article_tags = COALESCE((SELECT array_agg(value) FROM jsonb_array_elements_text(${tagsJson}::jsonb)), '{}'),
 		    reasoning_trail = ${JSON.stringify(trail)}::jsonb,
 		    updated_at = now()
 		WHERE id = ${id}`);
