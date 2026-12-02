@@ -716,7 +716,10 @@ Every pool id must appear exactly once.`,
 export async function selectSolutionPaths(problemTitle: string, problemSynopsis: string): Promise<SelectionResult> {
 	const { frame, trail: frameTrail } = await deriveCaseFrame(problemTitle, problemSynopsis);
 	const first = await searchCorpusPool(problemTitle, problemSynopsis, frame, false);
-	let res = await analyzeCandidates(first.pool, frame, problemTitle, first.queryCount);
+	const firstRes = await analyzeCandidates(first.pool, frame, problemTitle, first.queryCount);
+	let res = firstRes;
+	let picked: CandidatePick[] = [];
+	let alternates: CandidatePick[] = [];
 	const trail: ReasoningEntry[] = [...frameTrail, ...res.trail];
 
 	const highFitCount = res.picked.filter((p) => p.fit > 6).length;
@@ -731,8 +734,27 @@ export async function selectSolutionPaths(problemTitle: string, problemSynopsis:
 		res = await analyzeCandidates(merged, frame, problemTitle, expanded.queryCount);
 		trail.push(...expanded.trail, ...res.trail);
 	}
-	const highFitFinal = res.picked.filter((p) => p.fit > 6).length;
+
+	// verdict union across passes: a candidate clearing the bar in EITHER pass
+	// counts — per-run LLM judgment variance must not flip the validity gate
+	const unionPicked = new Map<number, CandidatePick>();
+	for (const p of [...res.picked, ...firstRes.picked]) {
+		const cur = unionPicked.get(p.listing_id);
+		if (!cur || p.fit > cur.fit) unionPicked.set(p.listing_id, p);
+	}
+	const unionAlternates = new Map<number, CandidatePick>();
+	for (const a of [...res.alternates, ...firstRes.alternates]) {
+		if (unionPicked.has(a.listing_id)) continue;
+		const cur = unionAlternates.get(a.listing_id);
+		if (!cur || a.fit > cur.fit) unionAlternates.set(a.listing_id, a);
+	}
+
+	picked = [...unionPicked.values()].sort((a, b) => b.fit - a.fit).slice(0, 6);
+	alternates = [...unionAlternates.values()].sort((a, b) => b.fit - a.fit).slice(0, 10 - picked.length);
+
+	const highFitFinal = picked.filter((p) => p.fit > 6).length;
 	valid = highFitFinal >= 4;
+	const articleTagsUnion = [...new Set([...res.articleTags, ...firstRes.articleTags])].slice(0, 8);
 	trail.push({
 		step: 'validity gate — ≥4 corpus items with fit > 6/10',
 		goal: frame.goal,
@@ -740,13 +762,13 @@ export async function selectSolutionPaths(problemTitle: string, problemSynopsis:
 		rationale: `${highFitFinal} items above 6/10 (need ≥ 4) — valid: ${valid}`
 	});
 	return {
-		picked: res.picked,
-		alternates: res.alternates,
+		picked,
+		alternates,
 		frame,
 		summary: res.summary,
 		trail,
 		valid,
-		articleTags: res.articleTags
+		articleTags: articleTagsUnion
 	};
 }
 
