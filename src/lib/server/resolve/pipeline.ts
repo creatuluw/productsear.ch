@@ -68,35 +68,42 @@ async function uniqueSlug(title: string): Promise<string> {
 
 // --- skills volume ---
 
-/** The skills live on a Railway volume (SKILLS_DIR), never in the repo. When
- * the volume is absent the pipeline degrades to built-in style guidance and
+/** The skills reach the deployment in one of two ways, never via the repo:
+ * 1. a Railway volume mounted at SKILLS_DIR (preferred once the plan allows), or
+ * 2. Railway variables carrying the file contents (SKILL_TE9_WRITING,
+ *    SKILL_TE9_STYLE, SKILL_ANTISLOP, SKILL_UNSLOP).
+ * When both are absent the pipeline degrades to built-in style guidance and
  * logs a warning — drafting still works, just without the owner's voice. */
+const SKILL_SOURCES: Array<{ rel: string; env: string; max: number; label: string }> = [
+	{ rel: 'te9-writing/SKILL.md', env: 'SKILL_TE9_WRITING', max: 9000, label: 'te9-writing skill (voice + de-slop workflow)' },
+	{ rel: 'te9-writing/my-writing-style.md', env: 'SKILL_TE9_STYLE', max: 16000, label: 'full writing style profile' },
+	{ rel: 'te9-writing/references/anti-slop.md', env: 'SKILL_ANTISLOP', max: 8000, label: 'anti-slop guardrails' },
+	{ rel: 'unslop/SKILL.md', env: 'SKILL_UNSLOP', max: 8000, label: 'unslop skill (AI-pattern removal)' }
+];
+
 async function loadSkillGuidance(): Promise<{ system: string; warnings: string[] }> {
 	const dir = process.env.SKILLS_DIR;
 	const warnings: string[] = [];
 	const parts: string[] = [];
-	const read = async (rel: string, max = 6000): Promise<string> => {
-		if (!dir) return '';
-		try {
-			const p = join(dir, rel);
-			const text = await readFile(p, 'utf8');
-			return text.slice(0, max);
-		} catch {
-			warnings.push(`skill file missing: ${rel}`);
-			return '';
+	const read = async (rel: string, env: string, max: number): Promise<string> => {
+		if (dir) {
+			try {
+				const text = await readFile(join(dir, rel), 'utf8');
+				return text.slice(0, max);
+			} catch {
+				warnings.push(`skill file missing on volume: ${rel}`);
+			}
 		}
+		return process.env[env] ? process.env[env]!.slice(0, max) : '';
 	};
-	const te9 = await read('te9-writing/SKILL.md');
-	const style = await read('te9-writing/my-writing-style.md', 8000);
-	const antiSlop = await read('te9-writing/references/anti-slop.md', 5000);
-	const unslop = await read('unslop/SKILL.md', 4000);
-	if (te9) parts.push(`## te9-writing skill (voice + de-slop workflow)\n${te9}`);
-	if (style) parts.push(`## Full writing style profile\n${style}`);
-	if (antiSlop) parts.push(`## Anti-slop guardrails\n${antiSlop}`);
-	if (unslop) parts.push(`## unslop skill (AI-pattern removal)\n${unslop}`);
-	if (!dir) warnings.push('SKILLS_DIR not set — drafting without the owner skills');
+	for (const src of SKILL_SOURCES) {
+		const text = await read(src.rel, src.env, src.max);
+		if (text) parts.push(`## ${src.label}\n${text}`);
+		else warnings.push(`skill unavailable (no volume file, no ${src.env}): ${src.rel}`);
+	}
 	return {
-		system: parts.join('\n\n') ||
+		system:
+			parts.join('\n\n') ||
 			"Write clear, human, friendly prose. Short paragraphs. No AI tells (no \"delve\", \"it is worth noting\", \"not just X but Y\", no \"In today's fast-paced landscape\").",
 		warnings
 	};
