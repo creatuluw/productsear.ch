@@ -57,7 +57,9 @@ export const GET: RequestHandler = async () => {
 - [Home / search](${ORIGIN}/): natural-language search; results explain what each listing does, how to use it, and when it fits
 - [Listings archive](${ORIGIN}/archive): every entry, newest first, paginated
 - [Collections](${ORIGIN}/collections): the corpus rolled up into ${ARCHETYPES.length} archetypes
-${drumSurfaces}- [llms.txt](${ORIGIN}/llms.txt): this file
+${drumSurfaces}- [Resolve](${ORIGIN}/resolve): weekly problem-solving articles — problem intro, solution paths from the collection, a copy-paste spec for your LLM, and a grilling prompt for your own situation
+- [RSS — Resolve](${ORIGIN}/resolve.xml): the weekly resolve article as RSS 2.0
+- [llms.txt](${ORIGIN}/llms.txt): this file
 - [XML sitemap](${ORIGIN}/sitemap.xml): hub surfaces and the ${ARCHETYPES.length} collections (listing pages are crawled via the archive)
 
 ## Collections

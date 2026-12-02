@@ -1,6 +1,9 @@
 import type { Handle } from '@sveltejs/kit';
 import { wantsRawMarkdown, llmMarkdown } from '$lib/server/llms';
 import { getFeedSettings } from '$lib/server/feed/queries';
+import { startResolveScheduler } from '$lib/server/resolve/scheduler';
+
+startResolveScheduler();
 
 // ?view=llm content negotiation: LLM/API clients (no Accept: text/html, raw=1,
 // or an LLM/script user agent — see MARKDOWN_USER_AGENTS) get raw text/markdown

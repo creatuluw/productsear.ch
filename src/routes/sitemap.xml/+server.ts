@@ -23,7 +23,7 @@ export const GET: RequestHandler = async () => {
 	const feedPaths = (await getFeedSettings()).enabled
 		? ['/feed', '/feed/methodology']
 		: [];
-	const paths = ['/', '/archive', '/collections', ...feedPaths, '/skill.md'];
+	const paths = ['/', '/archive', '/collections', ...feedPaths, '/resolve', '/skill.md'];
 	const urls = paths.map((p) => `\t<url>\n\t\t<loc>${esc(ORIGIN + p)}</loc>\n\t</url>`);
 	for (const a of ARCHETYPES) {
 		urls.push(`\t<url>\n\t\t<loc>${esc(`${ORIGIN}/collections/${a.slug}`)}</loc>\n\t</url>`);

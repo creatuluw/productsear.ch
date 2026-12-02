@@ -210,6 +210,25 @@ export async function llmMarkdown(url: URL): Promise<Response | null> {
 		return mdResponse(methodologyLlmView());
 	}
 
+	if (pathname === '/resolve') {
+		const { listPublishedPosts } = await import('$lib/server/resolve/queries');
+		const { resolveHubLlmView } = await import('$lib/server/resolve/llm');
+		return mdResponse(resolveHubLlmView(await listPublishedPosts(50)));
+	}
+
+	const resolveMatch = pathname.match(/^\/resolve\/([a-z0-9-]+)$/);
+	if (resolveMatch) {
+		const { getPublishedPostBySlug } = await import('$lib/server/resolve/queries');
+		const { resolvePostLlmView } = await import('$lib/server/resolve/llm');
+		const post = await getPublishedPostBySlug(resolveMatch[1]);
+		if (!post)
+			return new Response('resolve post not found\n', {
+				status: 404,
+				headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+			});
+		return mdResponse(resolvePostLlmView(post));
+	}
+
 	const listingMatch = pathname.match(/^\/listings\/(\d+)$/);
 	if (listingMatch) {
 		// drum dark → drumless stack (listing metadata only), still markdown
