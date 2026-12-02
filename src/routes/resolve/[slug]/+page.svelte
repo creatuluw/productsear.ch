@@ -210,6 +210,18 @@
 						<p class="mt-2">{post.tabs.problem.synopsis}</p>
 					</blockquote>
 				{/if}
+				{#if post.frame}
+					<div class="mt-8 rounded-[10px] border border-ink/10 bg-surface px-5 py-4 text-[13px]">
+						<p class="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-faint">what a solution must do</p>
+						<p class="mt-2 leading-relaxed text-ink"><span class="font-mono text-[10px] uppercase text-ink-faint">goal · </span>{post.frame.goal}</p>
+						{#if post.frame.acceptance_criteria?.length}
+							<p class="mt-2 text-ink-soft"><span class="font-mono text-[10px] uppercase text-ink-faint">acceptance criteria · </span>{post.frame.acceptance_criteria.join(' · ')}</p>
+						{/if}
+						{#if post.frame.requirements?.length}
+							<p class="mt-1.5 text-ink-soft"><span class="font-mono text-[10px] uppercase text-ink-faint">requirements · </span>{post.frame.requirements.join(' · ')}</p>
+						{/if}
+					</div>
+				{/if}
 			</section>
 		{:else if active === 'solutions'}
 			<section class="mt-10 max-w-[68ch]">

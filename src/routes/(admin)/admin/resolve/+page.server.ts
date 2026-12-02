@@ -7,11 +7,12 @@ import {
 	listPostsByStatus,
 	listSuggestionsByStatus,
 	metricsForAllPublished,
+	setPostStatus,
 	setSuggestionStatus,
 	updatePostCandidates,
 	updatePostDraft
 } from '$lib/server/resolve/queries';
-import { approvePostById, draftArticle, ensureWeeklyBallot, rejectPostById, sendWeeklyDigest } from '$lib/server/resolve/pipeline';
+import { approvePostById, draftArticle, ensureWeeklyBallot, rejectPostById, runSelection, sendWeeklyDigest } from '$lib/server/resolve/pipeline';
 import { hybridSearch } from '$lib/server/search';
 import type { CandidateSet } from '$lib/server/resolve/types';
 import type { Actions, PageServerLoad } from './$types';
@@ -88,8 +89,21 @@ export const actions: Actions = {
 		const post = id ? await getPostById(id) : null;
 		if (!post || post.status !== 'shortlist') return fail(400, { error: 'post is not in shortlist state' });
 		if ((post.candidates?.picked?.length ?? 0) === 0) return fail(400, { error: 'no confirmed picks' });
+		if (post.candidates?.valid === false)
+			return fail(400, { error: 'selection invalid — the corpus returned fewer than 4 solutions above 6/10. Re-run the selection before drafting.' });
 		void draftArticle(id).catch((e) => console.error('[resolve] background draft failed:', e));
 		return { ok: true, drafting: id };
+	},
+
+	/** Re-run the selection funnel (validity gate failed / pool drifted). */
+	rerunselection: async ({ request }) => {
+		await requireAdmin(request.headers);
+		const id = String((await request.formData()).get('id') ?? '');
+		const post = id ? await getPostById(id) : null;
+		if (!post || post.status !== 'shortlist') return fail(400, { error: 'post is not in shortlist state' });
+		await setPostStatus(id, 'shortlisting');
+		void runSelection(id).catch((e) => console.error('[resolve] background re-selection failed:', e));
+		return { ok: true, rerunning: id };
 	},
 
 	/** Move an alternate into the confirmed picks. */

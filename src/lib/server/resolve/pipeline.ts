@@ -1,11 +1,10 @@
 // Resolve pipeline — the weekly loop (spec docs/specs/resolve.md):
-//   ballot (5 synopses, reader-driven + corpus top-up) → owner clicks one in
-//   the email → background draft (te9-writing + unslop from the skills volume,
-//   corpus searches for tab-2 picks, reasoning trail) → draft-ready email →
-//   approve (email or draft surface) → queued for the Monday publish slot →
+//   ballot (3 synopses) → owner picks in the email → selection funnel
+//   (recall → case frame → candidate analysis, validity-gated) → owner
+//   reviews/edits the shortlist → article drafted with the skills →
+//   draft-ready email → owner approves → published on the Monday slot →
 //   Friday digest cockpit (metrics + suggestion moderation).
-// Everything here is safe to call repeatedly: weekly steps dedupe on the ISO
-// week key, and every publish is approval-gated.
+// Every stage is idempotent per ISO week / post state and safe to re-run.
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -14,6 +13,7 @@ import { draftJson, draftText } from '../feed/llm';
 import { hybridSearch } from '../search';
 import { ARCHETYPES } from '../../archetypes';
 import { buildBallotHtml, buildDigestHtml, buildDraftReadyHtml, buildShortlistHtml, sendResolveEmail } from './emails';
+import type { CandidatePick, CandidateSet, CaseFrame, ReasoningEntry, ResolveTabs, SynopsisOption } from './types';
 import {
 	approvePost,
 	digestSentForWeek,
@@ -30,22 +30,20 @@ import {
 	metricsForAllPublished,
 	selectSynopsis,
 	setPostStatus,
-	updateBallotSynopses,
 	setSuggestionStatus,
 	slugExists,
+	updateBallotSynopses,
 	updatePostCandidates,
 	updatePostDraft
 } from './queries';
-import type { CandidatePick, CandidateSet, CaseFrame, ReasoningEntry, ResolveTabs, SynopsisOption } from './types';
 
 const log = (...args: unknown[]) => console.log('[resolve]', ...args);
 
 /** Next Monday 06:00 Amsterdam (the publish slot), as a UTC Date. */
 export function nextMondaySlot(from = new Date()): Date {
-	// Amsterdam is UTC+1 (CET) / UTC+2 (CEST); 06:00 Amsterdam ≈ 04:00–05:00 UTC.
-	// Use 04:00 UTC — always ≥ 06:00 Amsterdam regardless of DST.
+	// Amsterdam is UTC+1 (CET) / UTC+2 (CEST); 04:00 UTC is always ≥ 06:00 Amsterdam.
 	const d = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate(), 4, 0, 0));
-	const daysUntilMonday = (8 - d.getUTCDay()) % 7 || 7; // Monday = 1
+	const daysUntilMonday = (8 - d.getUTCDay()) % 7 || 7;
 	d.setUTCDate(d.getUTCDate() + daysUntilMonday);
 	return d;
 }
@@ -67,14 +65,18 @@ async function uniqueSlug(title: string): Promise<string> {
 	return slug;
 }
 
-// --- skills volume ---
+/** draftText with one retry — providers flap; a second attempt usually lands. */
+async function draftTextRetry(system: string, user: string, maxTokens: number): Promise<string> {
+	try {
+		return (await draftText(system, user, maxTokens)).text;
+	} catch (e) {
+		log(`first attempt failed (${String(e).slice(0, 80)}) — retrying once`);
+		return (await draftText(system, user, maxTokens)).text;
+	}
+}
 
-/** The skills reach the deployment in one of two ways, never via the repo:
- * 1. a Railway volume mounted at SKILLS_DIR (preferred once the plan allows), or
- * 2. Railway variables carrying the file contents (SKILL_TE9_WRITING,
- *    SKILL_TE9_STYLE, SKILL_ANTISLOP, SKILL_UNSLOP).
- * When both are absent the pipeline degrades to built-in style guidance and
- * logs a warning — drafting still works, just without the owner's voice. */
+// --- skills: Railway volume (SKILLS_DIR) or Railway variables (SKILL_*), never the repo ---
+
 const SKILL_SOURCES: Array<{ rel: string; env: string; max: number; label: string }> = [
 	{ rel: 'te9-writing/SKILL.md', env: 'SKILL_TE9_WRITING', max: 9000, label: 'te9-writing skill (voice + de-slop workflow)' },
 	{ rel: 'te9-writing/my-writing-style.md', env: 'SKILL_TE9_STYLE', max: 16000, label: 'full writing style profile' },
@@ -110,11 +112,9 @@ async function loadSkillGuidance(): Promise<{ system: string; warnings: string[]
 	};
 }
 
-// --- ballot ---
+// --- weekly ballot: 3 self-explanatory candidates, reader submissions
+// expanded at build time (never shipped raw), corpus signals fill the rest ---
 
-/** Build this week's ballot: approved Suggest submissions become candidates
- * (deduped against past article titles), the LLM tops up from corpus signals
- * when needed. Idempotent per ISO week unless force=true. */
 export async function ensureWeeklyBallot(force = false): Promise<{ ballotWeek: string; sent: boolean; reason: string }> {
 	const week = isoWeekKey();
 	const existing = await getBallotForWeek(week);
@@ -131,7 +131,6 @@ export async function ensureWeeklyBallot(force = false): Promise<{ ballotWeek: s
 				.map((s) => `- suggestion_id: ${s.id} · kind: ${s.kind} · archetype: ${s.archetype ?? '—'} · submission: "${s.body}"`)
 				.join('\n')
 		: '(none this week)';
-	const needFromCorpus = Math.max(0, 3 - Math.min(readers.length, 3));
 
 	// ONE call builds the whole ballot: reader submissions are expanded into
 	// proper problem statements (never shipped raw), corpus signals fill the
@@ -145,7 +144,7 @@ export async function ensureWeeklyBallot(force = false): Promise<{ ballotWeek: s
 Return EXACTLY 3 candidates.
 Reader submissions — use their topic and EXPAND them into proper problem statements (never copy the raw submission as the title; keep source "reader" and their suggestion_id):
 ${readerBrief}
-Fill the remaining ${needFromCorpus} slot${needFromCorpus === 1 ? '' : 's'} with corpus-signal problems (archetype coverage gaps: ${gapArchetypes.join(', ')}) — set source "corpus", no suggestion_id.
+Fill the remaining slots with corpus-signal problems (archetype coverage gaps: ${gapArchetypes.join(', ')}) — set source "corpus", no suggestion_id.
 Do NOT repeat these past articles: ${pastTitles.join(' | ') || '(none)'}.
 Every candidate must be self-explanatory on its own:
 - title: one vivid sentence stating the problem
@@ -172,12 +171,11 @@ Every candidate must be self-explanatory on its own:
 			});
 	} catch (e) {
 		log('ballot LLM build failed — raw reader fallback:', e);
-		// fallback: raw reader candidates, reader-facing copy (no instruction text)
 		synopses = readers.slice(0, 3).map((s, i) => ({
 			key: String.fromCharCode(97 + i),
 			title: s.body.length > 90 ? `${s.body.slice(0, 87)}...` : s.body,
 			synopsis: `Reader suggestion (${s.kind === 'solution' ? 'a solution idea' : 'a future problem'}): ${s.body}`,
-			excerpt: s.body.length > 90 ? `…${s.body.slice(87)}` : '',
+			excerpt: '',
 			archetype: s.archetype ?? 'utility-other',
 			source: 'reader' as const,
 			suggestion_id: s.id
@@ -186,7 +184,6 @@ Every candidate must be self-explanatory on its own:
 
 	if (synopses.length === 0) return { ballotWeek: week, sent: false, reason: 'no candidates could be generated' };
 
-	// decided ballots are replaced on force (re-run), fresh weeks insert new
 	const ballot = existing && force ? await updateBallotSynopses(existing.id, synopses) : await insertBallot(week, synopses);
 
 	const mail = await sendResolveEmail(`Resolve ballot ${week} — pick this week's problem`, buildBallotHtml(ballot));
@@ -194,10 +191,8 @@ Every candidate must be self-explanatory on its own:
 	return { ballotWeek: week, sent: mail.sent, reason: mail.reason };
 }
 
-// --- choice → draft ---
-
-/** Owner clicked a synopsis in the ballot email. Creates the draft post and
- * kicks off background drafting. Token-verified by the API route. */
+/** Owner clicked a synopsis in the ballot email. Creates the post and kicks
+ * off the selection stage in the background. Token-verified upstream. */
 export async function chooseSynopsis(ballotId: string, key: string): Promise<{ postId: string | null; reason: string }> {
 	const ballot = await getLatestBallot();
 	if (!ballot || ballot.id !== ballotId) return { postId: null, reason: 'ballot not found' };
@@ -223,10 +218,9 @@ export async function chooseSynopsis(ballotId: string, key: string): Promise<{ p
 	return { postId: post.id, reason: 'selection started — shortlist email coming' };
 }
 
-// --- tab-2 candidate selection: an integral pipeline stage. Recall (search +
-// embeddings + rankings) builds a scored pool; the case frame states the bar;
-// the LLM analyzes EVERY candidate against it — 3 picks + ~10 ranked
-// alternates — and the owner chooses/edits/swaps before drafting begins.
+// --- tab-2 selection funnel: recall (search + embeddings + rankings) →
+// case frame → LLM analysis of every candidate against the frame. Rankings
+// propose; the frame decides. Validity is enforced on the result.
 
 interface PoolCandidate {
 	listing_id: number;
@@ -253,40 +247,43 @@ interface PickResult {
 	note: string;
 }
 
-interface SelectionResult {
-	picked: CandidatePick[];
-	alternates: CandidatePick[];
-	frame: CaseFrame;
-	summary: string;
-	trail: ReasoningEntry[];
-}
-
-/** Stage 1 — recall. Derive queries, run hybrid search (embeddings + full-text
- * + rank fusion + cross-encoder rerank) per query, and merge the hits into one
- * scored candidate pool. Every ranking signal is kept: the analysis stage
- * reads them as evidence, not as the decision. */
+/** Stage 1 — recall. Derive queries from the problem AND the case-frame
+ * requirements (so the searches aim at what a solution must actually do), run
+ * hybrid search per query, and merge the hits into one scored candidate pool.
+ * Every ranking signal is kept: the analysis stage reads them as evidence,
+ * not as the decision. expand=true widens the net for the second validity
+ * attempt. */
 export async function searchCorpusPool(
 	problemTitle: string,
-	problemSynopsis: string
+	problemSynopsis: string,
+	frame?: CaseFrame,
+	expand = false
 ): Promise<{ pool: PoolCandidate[]; trail: ReasoningEntry[]; queryCount: number }> {
 	const trail: ReasoningEntry[] = [];
+	const queryCount = expand ? 6 : 4;
+	const pageSize = expand ? 12 : 8;
+	const floor = expand ? 0.15 : 0.2;
 	let queries: string[] = [];
+	const frameHint = frame
+		? `The solution candidates must satisfy these requirements — aim the queries at exactly what a solution would need to do: ${frame.requirements.join('; ')}. Goal: ${frame.goal}.`
+		: '';
 	try {
 		// plain-text derivation: JSON mode has been flaky on the providers —
 		// one query per line parses tolerantly
-		const { text } = await draftText(
+		const text = await draftTextRetry(
 			`A weekly resolve article needs solution-path items from a developer-tools corpus.
 Problem: "${problemTitle}"
 Synopsis: "${problemSynopsis}"
-Write 4 diverse corpus-search queries (natural language, developer wording, different solution angles). The queries must look for TOOLS, LIBRARIES, PACKAGES or ARTICLES that SOLVE the problem — not management or process questions about it. One query per line, no numbering, no commentary.`,
-			'4 queries, one per line:',
-			250
+${frameHint}
+Write ${queryCount} diverse corpus-search queries (natural language, developer wording, different solution angles). The queries must look for TOOLS, LIBRARIES, PACKAGES or ARTICLES that SOLVE the problem — not management or process questions about it. One query per line, no numbering, no commentary.`,
+			`${queryCount} queries, one per line:`,
+			320
 		);
 		queries = text
 			.split('\n')
 			.map((l) => l.replace(/^[\s\d.*\-)]+/, '').trim())
 			.filter((l) => l.length >= 8 && l.length <= 120)
-			.slice(0, 4);
+			.slice(0, queryCount);
 	} catch (e) {
 		log('query derivation failed:', e);
 	}
@@ -301,7 +298,7 @@ Write 4 diverse corpus-search queries (natural language, developer wording, diff
 	for (const query of queries) {
 		let hits: Array<{ id: number; title: string; url: string; domain: string | null; purpose: string | null; snippet: string; rrf: number; rerankScore: number | null; vecDistance: number }> = [];
 		try {
-			const res = await hybridSearch(query, 1, 8, 0.2);
+			const res = await hybridSearch(query, 1, pageSize, floor);
 			hits = (res.results ?? []).map((r) => ({
 				id: r.id,
 				title: r.title,
@@ -346,11 +343,9 @@ Write 4 diverse corpus-search queries (natural language, developer wording, diff
 		});
 	}
 
-	// composite order: cross-encoder relevance first, then cross-query
-	// agreement, then fusion score — the pool the analysis stage receives
 	const pool = [...byId.values()]
 		.sort((a, b) => (b.rerankScore ?? -1) - (a.rerankScore ?? -1) || b.queryHits - a.queryHits || b.rrf - a.rrf)
-		.slice(0, 15);
+		.slice(0, expand ? 25 : 15);
 	return { pool, trail, queryCount: queries.length };
 }
 
@@ -378,8 +373,8 @@ requirements — 2-4 hard constraints most readers of this problem would have (t
 			'Return JSON: {"goal":"...","acceptance_criteria":["..."],"requirements":["..."]}',
 			500
 		);
-		const clean = (v: string) => v.trim().replace(/\s+(yes|no)[.\s]*$/i, '');
 		if (res.goal) {
+			const clean = (v: string) => v.trim().replace(/\s+(yes|no)[.\s]*$/i, '');
 			frame = {
 				goal: clean(res.goal),
 				acceptance_criteria: res.acceptance_criteria?.slice(0, 5).map(clean) ?? frame.acceptance_criteria,
@@ -398,11 +393,19 @@ requirements — 2-4 hard constraints most readers of this problem would have (t
 	return { frame, trail };
 }
 
+/** LLMs use wildly different verdict vocabularies across runs ('rejected',
+ * 'top pick', 'backup', 'discard', ...) — normalize into our three buckets. */
+const bucketOf = (verdict: string): 'picked' | 'alternate' | 'dropped' => {
+	const w = verdict.toLowerCase();
+	if (/(pick|select|chose|chosen|shortlist|recommend)/.test(w)) return 'picked';
+	if (/(alternat|backup|reserve|runner|swap|second)/.test(w)) return 'alternate';
+	return 'dropped';
+};
+
 /** Stage 3 — analysis. The LLM reads the WHOLE pool with its ranking signals
- * and judges every candidate against the case frame. Output: up to 4 picks +
- * up to 10 ranked alternates, every verdict with fit + reason. A weak pool
- * must not be padded — fewer picks beats weak picks. */
-export async function analyzeCandidates(
+ * and judges every candidate against the case frame. Validity rule: the
+ * article needs ≥ 4 picked items with fit > 6/10 (the owner's bar). */
+async function analyzeCandidates(
 	pool: PoolCandidate[],
 	frame: CaseFrame,
 	problemTitle: string,
@@ -418,11 +421,21 @@ export async function analyzeCandidates(
 		)
 		.join('\n');
 
-	let picked: CandidatePick[] = [];
-	let alternates: CandidatePick[] = [];
-	let summary = 'analysis unavailable — falling back to ranking order';
-	const trail: ReasoningEntry[] = [];
 	const byId = new Map(pool.map((c) => [c.listing_id, c]));
+	/** LLMs sometimes echo the pool POSITION instead of the listing id — accept both. */
+	const resolveCandidate = (id: number): PoolCandidate | null => {
+		if (byId.has(id)) return byId.get(id) ?? null;
+		if (Number.isInteger(id) && id >= 1 && id <= pool.length) return pool[id - 1] ?? null;
+		return null;
+	};
+	/** normalize verdict words into the three buckets */
+	const bucketOf = (verdict: string): 'picked' | 'alternate' | 'dropped' => {
+		const w = verdict.toLowerCase();
+		if (/(pick|select|chose|chosen|shortlist|recommend)/.test(w)) return 'picked';
+		if (/(alternat|backup|reserve|runner|swap|second)/.test(w)) return 'alternate';
+		return 'dropped';
+	};
+
 	const brief = `You are the selection analyst for a resolve article: "${problemTitle}".
 CASE FRAME — the bar every candidate must clear:
 GOAL: ${frame.goal}
@@ -433,25 +446,24 @@ ${frame.requirements.map((r) => `- ${r}`).join('\n')}
 
 Below is the FULL candidate pool from corpus search (hybrid: embeddings + full-text + rank fusion + cross-encoder rerank). The ranking numbers tell you how well each item matched the derived search queries — they are EVIDENCE, not the decision. Judge EVERY candidate against the case frame:
 - fit: 0-10, how well it helps the reader reach the goal within the criteria and requirements.
-- verdict "picked": your 2-4 strongest candidates — what the article will actually recommend. Never pad a weak pool.
-- verdict "alternate": genuinely relevant but not top picks (up to 10 best of the rest) — the owner may swap them in.
+- verdict "picked": the 4 strongest candidates — the article REQUIRES at least 4 solutions with fit above 6/10 to be valid. Never pad a weak pool: if fewer than 4 candidates truly clear the bar, return only those that do and say so in overall.
+- verdict "alternate": genuinely relevant but not top picks (up to 10 best of the rest, fit at least 3) — the owner may swap them in.
 - verdict "dropped": fails the frame (off-topic, essay with no usable artifact, redundant, wrong audience, ...) — say why.
-- reason: ONE sentence, max 120 characters.
 - ids: copy the candidate ids EXACTLY as shown after id= — they are large integers, not positions.
+- reason: ONE sentence, max 120 characters.
 - notes: for each "picked" id, a 1-2 sentence note for the article's Solution paths tab, written for the reader and tied to the goal.
 
-	CANDIDATE POOL:
+CANDIDATE POOL:
 ${candidateTable}`;
 
-	/** LLMs use wildly different verdict vocabularies across runs ('rejected',
-	 * 'top pick', 'backup', 'discard', ...) — normalize into our three buckets. */
-	const bucketOf = (verdict: string): 'picked' | 'alternate' | 'dropped' => {
-		const w = verdict.toLowerCase();
-		if (/(pick|select|chose|chosen|shortlist|recommend)/.test(w)) return 'picked';
-		if (/(alternat|backup|reserve|runner|swap|second)/.test(w)) return 'alternate';
-		return 'dropped';
-	};
+	const verdicts: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }> = [];
+	let picked: CandidatePick[] = [];
+	let alternates: CandidatePick[] = [];
+	let trail: ReasoningEntry[] = [];
+	let summary = 'analysis unavailable — falling back to ranking order';
+	const noteById = new Map<number, string>();
 
+	// attempt 1 — JSON mode
 	try {
 		const { data: res } = await draftJson<{
 			analysis: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }>;
@@ -462,51 +474,19 @@ ${candidateTable}`;
 			'Return JSON: {"analysis":[{"id":123,"verdict":"picked","fit":8,"reason":"..."}],"overall":"2 sentences on the pool as a whole","notes":[{"id":123,"note":"..."}]} — EVERY pool id must appear exactly once in analysis.',
 			1800
 		);
-		const verdicts = res.analysis ?? [];
-		if (verdicts.length === 0) throw new Error('analysis returned no verdicts');
-		const noteList = Array.isArray(res.notes) ? res.notes : [];
-		const noteById = new Map(noteList.map((n) => [n.id, n.note]));
-		// LLMs sometimes echo the pool POSITION instead of the listing id — accept both
-		const toPick = (v: { id: number; fit: number; reason: string }, noteOverride?: string): CandidatePick | null => {
-			const c = byId.get(v.id) ?? (Number.isInteger(v.id) && v.id >= 1 && v.id <= pool.length ? pool[v.id - 1] : null);
-			if (!c) return null;
-			return {
-				listing_id: c.listing_id,
-				title: c.title,
-				url: c.url,
-				domain: c.domain,
-				note: noteOverride ?? c.purpose?.slice(0, 200) ?? c.title,
-				fit: v.fit,
-				reason: v.reason?.slice(0, 400) ?? ''
-			};
-		};
-		picked = verdicts
-			.filter((v) => bucketOf(v.verdict) === 'picked')
-			.sort((a, b) => b.fit - a.fit)
-			.slice(0, 4)
-			.map((v) => toPick(v, noteById.get(v.id)))
-			.filter((x): x is CandidatePick => x !== null);
-		// the model judged but picked nothing worth having? promote its top-fit
-		// verdicts so the owner still gets a shortlist to react to
-		if (picked.length === 0) {
-			picked = verdicts
-				.filter((v) => v.fit >= 5)
-				.sort((a, b) => b.fit - a.fit)
-				.slice(0, 3)
-				.map((v) => toPick(v, noteById.get(v.id)))
-				.filter((x): x is CandidatePick => x !== null);
-			if (picked.length > 0) summary = `${summary} (no explicit picks — promoted top-fit verdicts)`;
+		if (Array.isArray(res.analysis) && res.analysis.length > 0) {
+			verdicts.push(...res.analysis);
+			for (const n of Array.isArray(res.notes) ? res.notes : []) noteById.set(n.id, n.note);
+			summary = res.overall ?? summary;
+		} else {
+			log('analysis JSON returned no verdicts — trying plain-text analysis');
 		}
-		alternates = verdicts
-			.filter((v) => bucketOf(v.verdict) === 'alternate' && !picked.some((p) => p.listing_id === v.id))
-			.sort((a, b) => b.fit - a.fit)
-			.slice(0, 10)
-			.map((v) => toPick(v))
-			.filter((x): x is CandidatePick => x !== null);
-		summary = res.overall ?? summary;
 	} catch (e) {
-		// JSON mode failed — plain-text fallback: "id | verdict | fit | reason"
-		log('candidate analysis JSON failed — trying plain-text analysis:', e);
+		log('analysis JSON failed — trying plain-text analysis:', e);
+	}
+
+	// attempt 2 — plain text: "id | verdict | fit | reason"
+	if (verdicts.length === 0) {
 		try {
 			const { text } = await draftText(
 				`${brief}
@@ -519,7 +499,6 @@ Every pool id must appear exactly once.`,
 				'Analyze:',
 				1600
 			);
-			const verdicts: Array<{ id: number; verdict: 'picked' | 'alternate' | 'dropped'; fit: number; reason: string }> = [];
 			const seenIds = new Set<number>();
 			for (const line of text.split('\n')) {
 				// tolerant: the verdict line may carry markdown, headers, extra pipes
@@ -530,93 +509,158 @@ Every pool id must appear exactly once.`,
 				seenIds.add(id);
 				verdicts.push({ id, verdict: bucketOf(m[2]), fit: Number(m[3]), reason: m[4].trim().slice(0, 240) });
 			}
-			const noteMatch = text.match(/notes?:([\s\S]*)$/i);
-			const noteText = noteMatch ? noteMatch[1] : '';
-			const toPick = (v: { id: number; fit: number; reason: string }): CandidatePick | null => {
-				const c = byId.get(v.id) ?? (Number.isInteger(v.id) && v.id >= 1 && v.id <= pool.length ? pool[v.id - 1] : null);
-				if (!c) return null;
-				return { listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: v.fit, reason: v.reason };
-			};
-			picked = verdicts
-				.filter((v) => v.verdict === 'picked')
-				.sort((a, b) => b.fit - a.fit)
-				.slice(0, 4)
-				.map(toPick)
-				.filter((x): x is CandidatePick => x !== null);
-			alternates = verdicts
-				.filter((v) => v.verdict === 'alternate')
-				.sort((a, b) => b.fit - a.fit)
-				.slice(0, 10)
-				.map(toPick)
-				.filter((x): x is CandidatePick => x !== null);
-			if (verdicts.length > 0) {
-				const maxFit = Math.max(...verdicts.map((v) => v.fit));
-				const fitScale = maxFit > 0 && maxFit <= 1.5 ? 10 : 1;
-				for (const v of verdicts) v.fit = Math.round(v.fit * fitScale);
-			summary = `plain-text analysis: ${verdicts.length} candidates judged`;
-			}
-		} catch (e2) {
-			log('plain-text analysis failed, falling back to ranking order:', e2);
-			picked = pool
-				.slice(0, 3)
-				.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 5, reason: 'fallback: top-ranked by search (analysis unavailable)' }));
-			alternates = pool
-				.slice(3, 13)
-				.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 4, reason: 'fallback: ranked lower by search' }));
+			if (verdicts.length > 0) summary = `plain-text analysis: ${verdicts.length} candidates judged`;
+		} catch (e) {
+			log('plain-text analysis failed:', e);
 		}
 	}
-	// final safety net: every path above must end with a reviewable shortlist —
-	// an empty one falls back to ranking order with honest labeling
-	if (picked.length === 0 && pool.length > 0) {
-		log('all analysis passes ended with empty picks — ranking-order fallback');
-		picked = pool
-			.slice(0, 3)
-			.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 5, reason: 'fallback: top-ranked by search (analysis came up empty)' }));
-		alternates = pool
-			.filter((c) => !picked.some((p) => p.listing_id === c.listing_id))
-			.slice(0, 10)
-			.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 4, reason: 'fallback: ranked lower by search' }));
-		summary = 'ranking-order fallback — analysis passes came up empty; review picks carefully';
+
+	// attempt 3 — ranking order (both analysis passes came up empty)
+	if (verdicts.length === 0) {
+		log('no verdicts from either analysis pass — falling back to ranking order');
+		verdicts.push(
+			...pool.map((c, i) => ({
+				id: c.listing_id,
+				verdict: (i < 3 ? 'picked' : i < 13 ? 'alternate' : 'dropped') as 'picked' | 'alternate' | 'dropped',
+				fit: Math.max(1, 8 - i),
+				reason: 'fallback: ordered by search ranking (analysis unavailable)'
+			}))
+		);
+		summary = 'ranking-order fallback — analysis unavailable; review picks carefully';
 	}
+
+	// map verdicts → candidates (ordinal tolerance), bucket-normalized
+	const toPick = (v: { id: number; fit: number; reason: string }, noteOverride?: string): CandidatePick | null => {
+		const c = resolveCandidate(v.id);
+		if (!c) return null;
+		return {
+			listing_id: c.listing_id,
+			title: c.title,
+			url: c.url,
+			domain: c.domain,
+			note: noteById.get(v.id) ?? c.purpose?.slice(0, 200) ?? c.title,
+			fit: Math.round(v.fit),
+			reason: v.reason?.slice(0, 400) ?? ''
+		};
+	};
+	picked = verdicts
+		.filter((v) => bucketOf(v.verdict) === 'picked')
+		.sort((a, b) => b.fit - a.fit)
+		.slice(0, 6)
+		.map((v) => toPick(v, noteById.get(v.id)))
+		.filter((x): x is CandidatePick => x !== null);
+	alternates = verdicts
+		.filter((v) => bucketOf(v.verdict) === 'alternate')
+		.sort((a, b) => b.fit - a.fit)
+		.slice(0, 10)
+		.map((v) => toPick(v))
+		.filter((x): x is CandidatePick => x !== null);
+
+	// never ship an empty shortlist when the pool has candidates
+	if (picked.length === 0 && pool.length > 0) {
+		picked = pool
+			.slice(0, Math.min(3, pool.length))
+			.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 5, reason: 'fallback: top-ranked by search' }));
+	}
+
+	trail.push({
+		step: `candidate analysis — ${verdicts.length} judged, ${picked.length} picked, ${alternates.length} alternates`,
+		goal: frame.goal,
+		criteria: [...frame.acceptance_criteria, ...frame.requirements],
+		verdicts: verdicts.slice(0, 15).map((v) => ({
+			listing_id: v.id,
+			title: resolveCandidate(v.id)?.title ?? `#${v.id}`,
+			verdict: v.verdict,
+			fit: v.fit,
+			reason: v.reason?.slice(0, 240) ?? ''
+		})),
+		rationale: summary
+	});
 	return { picked, alternates, trail, summary };
 }
 
-/** The full selection funnel: recall → case frame → analysis. */
+/** The full selection funnel: frame first (queries aim at the requirements),
+ * then recall, then analysis, then the validity gate with one expansion
+ * round. */
 export async function selectSolutionPaths(problemTitle: string, problemSynopsis: string): Promise<SelectionResult> {
-	const { pool, trail: searchTrail, queryCount } = await searchCorpusPool(problemTitle, problemSynopsis);
 	const { frame, trail: frameTrail } = await deriveCaseFrame(problemTitle, problemSynopsis);
-	const { picked, alternates, trail: analysisTrail, summary } = await analyzeCandidates(pool, frame, problemTitle, queryCount);
-	return { picked, alternates, frame, summary, trail: [...searchTrail, ...frameTrail, ...analysisTrail] };
+	const first = await searchCorpusPool(problemTitle, problemSynopsis, frame, false);
+	let res = await analyzeCandidates(first.pool, frame, problemTitle, first.queryCount);
+	const trail: ReasoningEntry[] = [...frameTrail, ...res.trail];
+
+	const highFitCount = res.picked.filter((p) => p.fit > 6).length;
+	let valid = highFitCount >= 4;
+	if (!valid) {
+		// validity expansion: wider recall re-anchored on the frame requirements
+		log(`validity gate failed (${highFitCount}/4 high-fit picks) — expanding recall`);
+		const expanded = await searchCorpusPool(problemTitle, problemSynopsis, frame, true);
+		const merged = [...expanded.pool];
+		const seen = new Set(merged.map((m) => m.listing_id));
+		for (const c of first.pool) if (!seen.has(c.listing_id)) merged.push(c);
+		res = await analyzeCandidates(merged, frame, problemTitle, expanded.queryCount);
+		trail.push(...expanded.trail, ...res.trail);
+	}
+	const highFitFinal = res.picked.filter((p) => p.fit > 6).length;
+	valid = highFitFinal >= 4;
+	trail.push({
+		step: 'validity gate — ≥4 corpus items with fit > 6/10',
+		goal: frame.goal,
+		criteria: [...frame.acceptance_criteria, ...frame.requirements],
+		rationale: `${highFitFinal} items above 6/10 (need ≥ 4) — valid: ${valid}`
+	});
+	return { picked: res.picked, alternates: res.alternates, frame, summary: res.summary, trail, valid };
+}
+
+interface SelectionResult {
+	picked: CandidatePick[];
+	alternates: CandidatePick[];
+	frame: CaseFrame;
+	summary: string;
+	trail: ReasoningEntry[];
+	valid: boolean;
 }
 
 /** Selection stage — runs right after a synopsis choice. Stores the case
- * frame, the LLM's picks and the ranked alternates on the post, and moves it
- * to 'shortlist' so the owner can choose/edit/swap before drafting. */
+ * frame, the validity gate, the analyst's picks and the ranked alternates on
+ * the post, and moves it to 'shortlist' for owner review. */
 export async function runSelection(postId: string): Promise<boolean> {
 	const post = await getPostById(postId);
 	if (!post || post.status !== 'shortlisting') return false;
 	const synopsis = post.tabs.problem?.synopsis ?? post.title;
 	log(`selecting candidates for ${postId} ("${post.title}")`);
-	const { picked, alternates, frame, summary, trail } = await selectSolutionPaths(post.title, synopsis);
-	const candidates: CandidateSet = { frame, summary, picked, alternates };
+	const { picked, alternates, frame, summary, trail, valid } = await selectSolutionPaths(post.title, synopsis);
+	const candidates: CandidateSet = { frame, summary, picked, alternates, valid };
 	await updatePostCandidates(postId, candidates, trail);
 	await setPostStatus(postId, 'shortlist');
 	const mail = await sendResolveEmail(
-		`Resolve shortlist ready — "${post.title}"`,
-		buildShortlistHtml({ id: post.id, title: post.title, pickedCount: picked.length, alternateCount: alternates.length, frame, summary })
+		valid
+			? `Resolve shortlist ready — "${post.title}"`
+			: `Resolve shortlist INVALID — "${post.title}" needs better corpus coverage`,
+		buildShortlistHtml({
+			id: post.id,
+			title: post.title,
+			pickedCount: picked.length,
+			alternateCount: alternates.length,
+			frame,
+			summary: `${summary}${valid ? '' : ' — VALIDITY GATE FAILED: fewer than 4 items above 6/10'}`,
+			valid
+		})
 	);
-	log(`shortlist ${postId}: ${picked.length} picks + ${alternates.length} alternates — email ${mail.sent ? 'sent' : `NOT sent (${mail.reason})`}`);
+	log(`shortlist ${postId}: valid=${valid}, ${picked.length} picks + ${alternates.length} alternates — email ${mail.sent ? 'sent' : `NOT sent (${mail.reason})`}`);
 	return true;
 }
 
 /** The drafting run — consumes the OWNER-CONFIRMED picks from the shortlist
- * stage (never re-selects). Runs in the background after "write the
- * article"; ends with the draft-ready email. */
+ * stage (never re-selects; refuses invalid selections). Runs in the
+ * background after "write the article"; ends with the draft-ready email. */
 export async function draftArticle(postId: string): Promise<void> {
 	const post = await getPostById(postId);
 	if (!post || post.status !== 'shortlist') return;
-	const candidates = post.candidates;
-	const picks: PickResult[] = (candidates?.picked ?? []).map((p) => ({
+	if (post.candidates && post.candidates.valid === false) {
+		log(`selection invalid for ${postId} — drafting blocked`);
+		return;
+	}
+	const picks: PickResult[] = (post.candidates?.picked ?? []).map((p) => ({
 		listing_id: p.listing_id,
 		title: p.title,
 		url: p.url,
@@ -624,10 +668,10 @@ export async function draftArticle(postId: string): Promise<void> {
 		note: p.note
 	}));
 	if (picks.length === 0) {
-		log(`no confirmed candidates on ${postId} — run selection first`);
+		log(`no confirmed candidates on ${postId} — run the selection first`);
 		return;
 	}
-	const frame: CaseFrame = candidates?.frame ?? {
+	const frame: CaseFrame = post.candidates?.frame ?? {
 		goal: `Give the reader a working path to: ${post.title}`,
 		acceptance_criteria: [],
 		requirements: []
@@ -643,21 +687,11 @@ export async function draftArticle(postId: string): Promise<void> {
 	const synopsis = post.tabs.problem?.synopsis ?? post.title;
 	log(`drafting ${post.id} ("${post.title}") from ${picks.length} confirmed picks`);
 
-		/** draftText with one retry - providers flap; a second attempt usually lands. */
-	const draftTextRetry = async (system: string, user: string, maxTokens: number): Promise<string> => {
-		try {
-			return (await draftText(system, user, maxTokens)).text;
-		} catch (e) {
-			log(`first attempt failed (${String(e).slice(0, 80)}) - retrying once`);
-			return (await draftText(system, user, maxTokens)).text;
-		}
-	};
-
-// 1. tab 1 - problem intro + synopsis (plain text: JSON mode is flaky on
+	// 1. tab 1 — problem intro + synopsis (plain text: JSON mode is flaky on
 	// both providers; prose needs no structured output anyway)
 	try {
 		const t1 = await draftTextRetry(
-			`${skillGuidance}` + `\n\n` + `You are writing tab 1 (the Problem) of a weekly resolve article. Problem title: "${post.title}". Working synopsis: "${synopsis}".` + (post.readerSourced ? `\n\n` + `IMPORTANT: this topic was suggested by a reader — explicitly credit the reader community in the intro (no names; "a reader suggestion" is enough).` : '') + `\n\n` + `Output exactly two sections, no preamble:\nINTRO: 2-3 short paragraphs, friendly colleague-over-coffee voice\nSYNOPSIS: a tight 2-3 sentence synopsis of the problem`,
+			`${skillGuidance}\n\nYou are writing tab 1 (the Problem) of a weekly resolve article. Problem title: "${post.title}". Working synopsis: "${synopsis}".${post.readerSourced ? '\nIMPORTANT: this topic was suggested by a reader — explicitly credit the reader community in the intro (no names; "a reader suggestion" is enough).' : ''}\n\nOutput exactly two sections, no preamble:\nINTRO: 2-3 short paragraphs, friendly colleague-over-coffee voice\nSYNOPSIS: a tight 2-3 sentence synopsis of the problem`,
 			'Write tab 1.',
 			700
 		);
@@ -670,10 +704,10 @@ export async function draftArticle(postId: string): Promise<void> {
 		log('tab 1 drafting failed:', e);
 	}
 
-	// 2. tab 2 — solution paths; notes come from the selection analysis
+	// 2. tab 2 — solution paths; the notes come from the selection analysis
 	try {
 		const t2 = await draftTextRetry(
-			`${skillGuidance}` + `\n\n` + `You are writing tab 2 (Solution paths) of the resolve article "${post.title}". ` + frameContext + `\n\n` + `Selection analysis: ${candidates?.summary ?? ""}` + `\n\n` + `Picked items (notes already written by the analyst):\n${picks.map((p, i) => `${i + 1}. ${p.title} (${p.url}) — ${p.note}`).join("\n")}` + `\n\n` + `Write ONLY the intro for this tab: 2 short paragraphs on the solution landscape for this problem, framing why these paths work. No preamble, no headers.`,
+			`${skillGuidance}\n\nYou are writing tab 2 (Solution paths) of the resolve article "${post.title}". ${frameContext}\nSelection analysis: ${post.candidates?.summary ?? ''}\nPicked items (notes already written by the analyst):\n${picks.map((p, i) => `${i + 1}. ${p.title} (${p.url}) — ${p.note}`).join('\n')}\n\nWrite ONLY the tab's intro: 2 short paragraphs on the solution landscape for this problem, framing why these paths work. No preamble, no headers.`,
 			'Write the tab 2 intro.',
 			500
 		);
@@ -753,7 +787,7 @@ async function mergeTabs(id: string, patch: Partial<ResolveTabs>, trail?: Reason
 
 export async function approvePostById(postId: string): Promise<boolean> {
 	const post = await getPostById(postId);
-	if (!post || (post.status !== 'draft' && post.status !== 'drafting')) return false;
+	if (!post || (post.status !== 'draft' && post.status !== 'drafting' && post.status !== 'shortlist')) return false;
 	const slot = nextMondaySlot();
 	await approvePost(postId, slot);
 	log(`post ${postId} approved — scheduled for ${slot.toISOString()}`);
@@ -800,4 +834,3 @@ export async function sendWeeklyDigest(force = false): Promise<{ sent: boolean; 
 export function hashIp(ip: string): string {
 	return createHash('sha256').update(ip).digest('hex').slice(0, 16);
 }
-

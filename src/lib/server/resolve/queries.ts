@@ -141,7 +141,7 @@ export async function updatePostDraft(
 			tabs = ${patch.tabs ? JSON.stringify(patch.tabs) : sql`tabs`}::jsonb,
 			reasoning_trail = ${patch.reasoningTrail ? JSON.stringify(patch.reasoningTrail) : sql`reasoning_trail`}::jsonb,
 			updated_at = now()
-		WHERE id = ${id} AND status IN ('drafting', 'draft')`);
+		WHERE id = ${id} AND status IN ('drafting', 'draft', 'shortlist')`);
 }
 
 /** status transitions; approving stamps approved_at + schedules the Monday slot. */
@@ -149,7 +149,7 @@ export async function approvePost(id: string, publishAt: Date): Promise<void> {
 	await db.execute(sql`
 		UPDATE te9_dev.resolve_posts
 		SET status = 'approved', approved_at = now(), publish_at = ${publishAt.toISOString()}::timestamptz, updated_at = now()
-		WHERE id = ${id} AND status IN ('draft', 'drafting')`);
+		WHERE id = ${id} AND status IN ('draft', 'drafting', 'shortlist')`);
 }
 
 /** Store the selection funnel's output (frame + picks + alternates + trail). */

@@ -9,20 +9,19 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	const post = await getPublishedPostBySlug(params.slug);
 	if (!post) error(404, 'not found');
 
-	if (url.searchParams.get('view') === 'llm') {
-		return { post, llm: resolvePostLlmView(post) };
-	}
-
-	return {
-		post: {
-			id: post.id,
-			slug: post.slug,
-			title: post.title,
-			archetype: post.archetype,
-			readerSourced: post.readerSourced,
-			publishedAt: post.publishedAt,
-			tabs: post.tabs
-		},
-		llm: null
+	const view = {
+		id: post.id,
+		slug: post.slug,
+		title: post.title,
+		archetype: post.archetype,
+		readerSourced: post.readerSourced,
+		publishedAt: post.publishedAt,
+		tabs: post.tabs,
+		frame: post.candidates?.frame ?? null
 	};
+
+	if (url.searchParams.get('view') === 'llm') {
+		return { post: view, llm: resolvePostLlmView(post) };
+	}
+	return { post: view, llm: null };
 };

@@ -75,12 +75,15 @@ export interface CandidatePick extends PickResult {
 }
 
 /** The stored shortlist: the case frame, the LLM's picks, and the ranked
- * alternates — the owner chooses/edits/swaps before drafting. */
+ * alternates — the owner chooses/edits/swaps before drafting. valid=false
+ * means the selection failed the validity gate (fewer than 4 items above
+ * 6/10) and drafting is blocked until a re-run passes. */
 export interface CandidateSet {
 	frame: CaseFrame;
 	summary: string;
 	picked: CandidatePick[];
 	alternates: CandidatePick[];
+	valid?: boolean;
 }
 
 export interface ResolvePost {

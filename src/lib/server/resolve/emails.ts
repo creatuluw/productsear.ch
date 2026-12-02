@@ -68,7 +68,7 @@ const base = (inner: string) => `
 
 export function buildBallotHtml(ballot: SynopsisBallot): string {
 	const n = ballot.synopses.length;
-	const intro = `${n} resolve synopsis${n === 1 ? '' : 's'} for this week — pick one and the full article gets drafted.`;
+	const intro = `${n} resolve candidate${n === 1 ? '' : 's'} for this week — pick one and the full article gets drafted.`;
 	const rows = ballot.synopses
 		.map(
 			(s) => `
@@ -95,6 +95,7 @@ export function buildShortlistHtml(post: {
 	alternateCount: number;
 	frame: { goal: string };
 	summary: string;
+	valid?: boolean;
 }): string {
 	return base(`
 	<p>The candidate analysis for this week's resolve article is done:</p>

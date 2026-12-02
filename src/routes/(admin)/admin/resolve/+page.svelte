@@ -74,6 +74,9 @@
 				<span class="rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider {sl.status === 'shortlist' ? 'border-accent/40 text-accent' : 'border-ink/15 text-ink-faint'}">
 					{sl.status === 'shortlisting' ? 'selection running…' : 'shortlist ready'}
 				</span>
+				{#if sl.candidates?.valid === false}
+					<span class="rounded-full border border-red-400/60 bg-red-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-red-500">invalid — needs 4+ items fit &gt; 6/10</span>
+				{/if}
 				<span class="truncate text-sm font-medium">{sl.title}</span>
 				<span class="ml-auto shrink-0 font-mono text-[10px] text-ink-faint">{sl.archetype}{sl.readerSourced ? ' · reader-sourced' : ''}</span>
 			</div>
@@ -144,6 +147,12 @@
 					</div>
 
 					<!-- write the article -->
+					{#if sl.candidates?.valid === false}
+						<form method="POST" action="?/rerunselection" use:enhance class="mt-5">
+							<input type="hidden" name="id" value={sl.id} />
+							<button type="submit" class={btnClass}><Search size={13} /> re-run selection</button>
+						</form>
+					{/if}
 					<form method="POST" action="?/startdraft" use:enhance class="mt-5">
 						<input type="hidden" name="id" value={sl.id} />
 						<button type="submit" class={btnClass}><CheckCircle2 size={13} /> write the article from these picks</button>
