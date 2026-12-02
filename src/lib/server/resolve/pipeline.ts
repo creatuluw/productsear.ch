@@ -30,6 +30,7 @@ import {
 	metricsForAllPublished,
 	selectSynopsis,
 	setPostStatus,
+	updateBallotSynopses,
 	setSuggestionStatus,
 	slugExists,
 	updatePostCandidates,
