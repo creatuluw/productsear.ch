@@ -67,6 +67,8 @@ const base = (inner: string) => `
 </div>`;
 
 export function buildBallotHtml(ballot: SynopsisBallot): string {
+	const n = ballot.synopses.length;
+	const intro = `${n} resolve synopsis${n === 1 ? '' : 's'} for this week — pick one and the full article gets drafted.`;
 	const rows = ballot.synopses
 		.map(
 			(s) => `
@@ -80,7 +82,7 @@ export function buildBallotHtml(ballot: SynopsisBallot): string {
 		)
 		.join('');
 	return base(`
-	<p>Five resolve synopses for this week — pick one and the full article gets drafted (te9-writing + unslop).</p>
+	<p>${intro}</p>
 	${rows}`);
 }
 

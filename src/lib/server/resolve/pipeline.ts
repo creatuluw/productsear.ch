@@ -117,7 +117,7 @@ export async function ensureWeeklyBallot(force = false): Promise<{ ballotWeek: s
 	const readerCandidates: SynopsisOption[] = readers.slice(0, 3).map((s, i) => ({
 		key: String.fromCharCode(97 + i), // a, b, c...
 		title: s.body.length > 90 ? `${s.body.slice(0, 87)}...` : s.body,
-		synopsis: `Suggested by a reader (${s.kind === 'solution' ? 'solution idea' : 'future problem'}). Expand into a full problem synopsis.`,
+			synopsis: `Straight from the reader suggest form (${s.kind === 'solution' ? 'a solution idea' : 'a future problem'}) — it becomes a full problem synopsis when chosen.`,
 		archetype: s.archetype ?? 'utility-other',
 		source: 'reader',
 		suggestion_id: s.id
