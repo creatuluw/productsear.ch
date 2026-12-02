@@ -3,6 +3,7 @@ type: Decision
 title: "Feed round 6: Bluesky-only share; Receipt cards accepted"
 description: Context
 tags: [[feed, listings, item-types, receipt-cards, bluesky, share, resurrections, brainstorm, proposed]]
+resource: src/lib/server/og.ts
 status: proposed
 supersedes: feed-stream-runs-on-rotation-personalization-post
 timestamp: "2026-11-06T19:16:36.555Z"

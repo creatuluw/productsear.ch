@@ -3,6 +3,7 @@ type: Decision
 title: "Feed round 10: Tombola selection corpus-derived; Origin card parked; The Floor pitched (aggregated search misses)"
 description: Context
 tags: [[feed, listings, item-types, the-tombola, the-floor, disclosure, origin-card, brainstorm, proposed]]
+resource: src/lib/server/feed/generators/tombola.ts
 status: proposed
 supersedes: feed-round-9-cadence-1-item-2-days-admin
 timestamp: "2026-11-06T19:24:54.611Z"

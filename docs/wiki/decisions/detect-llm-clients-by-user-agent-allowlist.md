@@ -1,5 +1,6 @@
 ---
 type: Decision
+resource: src/lib/server/llms.ts
 title: Detect LLM clients by user-agent allowlist, not Accept header alone, for raw-markdown negotiation
 description: Context
 tags: [llms-view, content-negotiation, user-agent, api, llm-clients]

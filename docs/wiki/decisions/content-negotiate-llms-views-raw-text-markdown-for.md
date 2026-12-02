@@ -3,6 +3,7 @@ type: Decision
 title: "Content-negotiate llms views: raw text/markdown for LLM clients, rendered markdown for browsers"
 description: Context
 tags: [llms-view, content-negotiation, hooks, markdown, sveltekit]
+resource: src/lib/server/llms.ts
 status: accepted
 timestamp: "2026-11-01T01:49:55.401Z"
 ---

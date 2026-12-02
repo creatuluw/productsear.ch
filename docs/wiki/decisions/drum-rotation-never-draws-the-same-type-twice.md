@@ -1,5 +1,6 @@
 ---
 type: Decision
+resource: src/lib/server/feed/rotation.ts
 title: Drum rotation never draws the same type twice in a row
 description: Context
 tags: [the-drum, rotation, no-repeat, feed]

@@ -1,5 +1,6 @@
 ---
 type: Decision
+resource: src/lib/server/search.ts
 title: Enrich reranker input with page content; show 30 results
 description: Context
 tags: [search, rerank, retrieval, voyage]

@@ -1,5 +1,6 @@
 ---
 type: Decision
+resource: src/lib/server/rerank.ts
 title: Adopt cross-encoder reranking (Voyage rerank-2.5-lite) on top of RRF hybrid search
 description: Context
 tags: [search, rerank, voyage, architecture, rag]

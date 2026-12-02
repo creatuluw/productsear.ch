@@ -1,5 +1,6 @@
 ---
 type: Decision
+resource: .github/workflows/feed-draw.yml
 title: Drum draw schedule made miss-proof (cron redundancy)
 description: Context
 tags: [feed, the-drum, cron, github-actions, cadence, resilience, email-approval]

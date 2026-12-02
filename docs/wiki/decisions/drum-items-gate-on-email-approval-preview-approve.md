@@ -3,6 +3,7 @@ type: Decision
 title: Drum items gate on email approval — preview + Approve / Generate new / Skip mailed to the owner before anything publishes
 description: Context
 tags: [feed, the-drum, approval, email, editorial-workflow]
+resource: src/lib/server/feed/approval.ts
 status: accepted
 supersedes: decisions/feed-round-12-wrap-approvals-are-per-item-admin
 timestamp: "2026-11-12T15:44:58.114Z"

@@ -1,5 +1,6 @@
 ---
 type: Decision
+resource: src/lib/server/og.ts
 title: "Elegant shared OG cards: one card builder in $lib/server/og plus a dedicated Drum OG endpoint"
 description: Context
 tags: [og-images, the-drum, frontend, resvg, share-cards]

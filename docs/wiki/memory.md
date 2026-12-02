@@ -8,10 +8,11 @@ okf_version: "0.2"
 Auto-generated digest of the most recent conventions, decisions, rules and
 development patterns, plus architecture and global patterns — newest first.
 The actual files live in the wiki subfolders; follow the links (clickable in /wiki).
-Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-25T09:37:51.349Z.
+Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T09:29:19.271Z.
 
 ## Recent Decisions
 
+- [The Drum fully deactivated — master switch + disabled cron](decisions/the-drum-deactivated.md) — Context (2026-12-02)
 - [The Pulse demoted to monthly — opens each month covering the last month](decisions/the-pulse-demoted-to-monthly.md) — Context (2026-11-25)
 - [Drum rotation never draws the same type twice in a row](decisions/drum-rotation-never-draws-the-same-type-twice.md) — Context (2026-11-20)
 - [The Walk demoted to half frequency (20-day minimum gap) and its trail items made clickable](decisions/the-walk-demoted-to-half-frequency-20-day-minimum.md) — Context (2026-11-18)
@@ -26,10 +27,10 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-25T09
 - [Adapt every public surface for touch/mobile — rethink, don't scale](decisions/adapt-every-public-surface-for-touch-mobile.md) — **Context.** The site was desktop-first. A diagnosis pass (impeccable adapt skill, run through the [[rules/redesign-surfaces-via-the-gestalt… (2026-11-06)
 - [Redesign The Drum /feed around the nine Gestalt principles](decisions/redesign-the-drum-feed-around-the-nine-gestalt.md) — **Context.** The `/feed` page (The Drum, [[pages/entities/the-drum-feed]]) had shipped as a functional column of hairline-separated rows: un… (2026-11-06)
 - [Receipt-card OG images: hand-built SVG + @resvg/resvg-js (replaces broken-outside-Vercel @vercel/og)](decisions/receipt-card-og-images-hand-built-svg-resvg-resvg.md) — Context (2026-11-06)
-- [The Drum converged (Q15-A) — formal spec written at docs/specs/the-drum.md](decisions/the-drum-converged-q15-a-formal-spec-written.md) — Context (2026-11-06)
 
 ## Active Rules
 
+- [Commit with explicit pathspec when unrelated staged files exist](rules/commit-with-explicit-pathspec-when-unrelated.md) — When the worktree holds staged files from earlier sessions (here, 69 wiki renames), always pass an explicit pathspec to `git commit` — a bar… (2026-11-25)
 - [Verify production runtime env vars before declaring a send pipeline armed](rules/verify-production-runtime-env-vars-before.md) — **Guideline:** Before declaring any external-send or API-integration pipeline operational (utobo email, Drum approval mails, The Digest send… (2026-11-12)
 - [Back up and dry-run the restore before any destructive bulk delete](rules/back-up-and-dry-run-the-restore-before-any.md) — **Guideline:** Before a destructive bulk DELETE against `te9_dev` (e.g. wiping a table like `feed_items`), run the three-step interlock — an… (2026-11-07)
 - [OG endpoint assets must fail soft: lazy-read with try/catch, omit gracefully](rules/og-endpoint-assets-must-fail-soft-lazy-read-with.md) — **Guideline:** Any binary asset an OG/social-card renderer depends on (mascot PNG, fonts, future images) must be loaded **tolerantly**: a la… (2026-11-07)
@@ -54,7 +55,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-25T09
 - [Instrument-grade design principles; avoid banned tells](rules/instrument-grade-design-principles-avoid-banned.md) — Guideline (2026-08-06)
 - [Skip HTML sanitizer for server-owned LLM output; add one if untrusted input flows in](rules/skip-html-sanitizer-for-server-owned-llm-output.md) — When rendering model output as HTML on the client (e.g. ask-mode answers parsed (2026-07-04)
 - [Pool-then-rerank with graceful fallback for retrieval](rules/pool-then-rerank-with-graceful-fallback-for.md) — Guideline (2026-07-04)
-- [Sanitize text at the embedding API boundary](rules/sanitize-text-at-the-embedding-api-boundary.md) — Guideline (2026-07-04)
 
 ## Preferences & Conventions
 
@@ -62,6 +62,12 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-25T09
 
 ## Recent Learnings — development patterns
 
+- [Deploy verification via unique copy as probe](learnings/deploy-verification-via-unique-copy-as-probe.md) — To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. `/feed/methodology?view=llm` … (2026-11-25)
+- [W2 rename playbook: 92-slug sweep touched 5 surfaces](learnings/w2-rename-playbook-92-slug-sweep.md) — Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links sil… (2026-11-25)
+- [Rename passes must update inbound links](learnings/rename-passes-must-update-inbound-links.md) — A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus … (2026-11-25)
+- [Wiki validator validates against HEAD, not the worktree](learnings/wiki-validator-validates-against-head.md) — The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors … (2026-11-25)
+- [Covered-month guard uses signals.month on the last published pulse](learnings/covered-month-guard-uses-signals-month-on-the-last.md) — Idempotency of the monthly slot required a third gate: the last published Pulse's `signals.month` must differ from the label of the month be… (2026-11-25)
+- [Generator gates can't guarantee calendar cadence — rotation must cooperate](learnings/generator-gates-can-t-guarantee-calendar-cadence.md) — A generator-level gate (the Walk pattern) alone can't make an item appear at a calendar boundary: `pulse` is slot 0 in `DEFAULT_TYPE_ORDER`,… (2026-11-25)
 - [Drum prefers empty day over duplicate](learnings/drum-prefers-empty-day-over-duplicate.md) — When the no-repeat rule skips the reader's last-seen type and no other generator succeeds, the drum deliberately publishes nothing that day … (2026-11-20)
 - [docs/write-up-examples/ folder structure and standalone rendering](learnings/docs-write-up-examples-folder-structure.md) — The `docs/write-up-examples/` folder contains 18 files: `index.html` (directory of all 16 format examples grouped into families A single-lis… (2026-11-19)
 - [Write-up example corpus data](learnings/write-up-example-corpus-data.md) — Real database data grounds the 16 format examples: n8n saved July 2023 (comeback), Perplexica saved twice, ai-coding-agent saves grew 3 (202… (2026-11-19)
@@ -76,12 +82,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-25T09
 - [When LLM providers are down, the drum degenerates into consecutive Walk items](learnings/when-llm-providers-are-down-the-drum-degenerates.md) — **The fact (established 2026-11-18):** when the LLM drafting chain is down, The Drum's round-robin degenerates into **consecutive Walk items… (2026-11-18)
 - [Drum 24h cadence clock runs from the last draw — a manual redraw legitimately skips the next morning email](learnings/drum-24h-cadence-clock-runs-from-the-last-draw.md) — **The fact (established 2026-11-13 while answering "should I have gotten an email already?"):** the Drum approval-email cadence is a **24h c… (2026-11-13)
 - [UTOBO_EMAIL_API_KEY was missing from the Railway runtime — local-send success masked the prod gap](learnings/utobo-email-api-key-was-missing-from-the-railway.md) — **The incident (2026-11-12, "Generate new produced no new approval email"):** The Drum approval send failed silently in production — Railway… (2026-11-12)
-- [Railway CLI sets env vars via the `variable set` subcommand — the --set flag is legacy](learnings/railway-cli-sets-env-vars-via-the-variable-set.md) — **The gotcha (found 2026-11-12 while wiring `DRUM_APPROVAL_SECRET` across environments):** on Railway CLI 5.x (5.62.1), setting env vars goe… (2026-11-12)
-- [GitHub Actions cron is UTC-only — Amsterdam-local schedules drift an hour with DST](learnings/github-actions-cron-is-utc-only-amsterdam-local.md) — **The fact (found 2026-11-12 while retiming the drum draw):** GitHub Actions `schedule:` accepts cron expressions in **UTC only** — there is… (2026-11-12)
-- [Feed surfaces link synthetic negative-id listings — public listing routes must accept any integer id](learnings/feed-surfaces-link-synthetic-negative-id-listings.md) — **The coupling (found 2026-11-10, fixed in commit `e4ecd86`):** feed surfaces link `/listings/{id}` for their drawn items — Drum cards and T… (2026-11-10)
-- [Svelte script blocks terminate at a literal </script> — even in comments](learnings/svelte-script-blocks-terminate-at-a-literal.md) — **The gotcha (found 2026-11-10 while adding JSON-LD via a `JsonLd.svelte` head component):** (2026-11-10)
-- [The Digest is deactivated at two layers (feature gate + disabled cron); re-arm procedure documented](learnings/the-digest-is-deactivated-at-two-layers-feature.md) — **The state (2026-11-09):** The Digest is deliberately deactivated at BOTH control layers, so no email can go out: (2026-11-09)
-- [GitHub Actions invalid YAML: startup failure with zero jobs; the schedule silently never fires](learnings/github-actions-invalid-yaml-startup-failure-with.md) — **The gotcha (found 2026-11-09):** a `run:` value containing `Drum draw:` — a `colon+space` inside a plain (unquoted) YAML scalar — made `.g… (2026-11-09)
 
 ## Architecture
 

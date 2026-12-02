@@ -1,5 +1,6 @@
 ---
 type: Decision
+resource: src/lib/server/embeddings.ts
 title: "Embedding provider: Voyage voyage-4-large (1024-dim)"
 description: Context
 tags: [search, embeddings, voyage, architecture]

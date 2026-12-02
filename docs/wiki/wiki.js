@@ -299,6 +299,7 @@ The site's \`:root\` contains leftover shadcn dark HSL vars (\`--background: 240
 `,
   "decisions/adopt-cross-encoder-reranking-voyage-rerank-2-5.md": `---
 type: Decision
+resource: src/lib/server/rerank.ts
 title: Adopt cross-encoder reranking (Voyage rerank-2.5-lite) on top of RRF hybrid search
 description: Context
 tags: [search, rerank, voyage, architecture, rag]
@@ -458,6 +459,7 @@ type: Decision
 title: "Content-negotiate llms views: raw text/markdown for LLM clients, rendered markdown for browsers"
 description: Context
 tags: [llms-view, content-negotiation, hooks, markdown, sveltekit]
+resource: src/lib/server/llms.ts
 status: accepted
 timestamp: "2026-11-01T01:49:55.401Z"
 ---
@@ -547,6 +549,7 @@ Framing: "market intelligence from a newsroom that happens to be a database." Ef
 `,
   "decisions/detect-llm-clients-by-user-agent-allowlist.md": `---
 type: Decision
+resource: src/lib/server/llms.ts
 title: Detect LLM clients by user-agent allowlist, not Accept header alone, for raw-markdown negotiation
 description: Context
 tags: [llms-view, content-negotiation, user-agent, api, llm-clients]
@@ -658,6 +661,7 @@ The inbox is the primary review surface (email-approval gate), so draw time = em
 `,
   "decisions/drum-draw-schedule-made-miss-proof-cron-redundancy.md": `---
 type: Decision
+resource: .github/workflows/feed-draw.yml
 title: Drum draw schedule made miss-proof (cron redundancy)
 description: Context
 tags: [feed, the-drum, cron, github-actions, cadence, resilience, email-approval]
@@ -705,6 +709,7 @@ type: Decision
 title: Drum items gate on email approval — preview + Approve / Generate new / Skip mailed to the owner before anything publishes
 description: Context
 tags: [feed, the-drum, approval, email, editorial-workflow]
+resource: src/lib/server/feed/approval.ts
 status: accepted
 supersedes: decisions/feed-round-12-wrap-approvals-are-per-item-admin
 timestamp: "2026-11-12T15:44:58.114Z"
@@ -745,6 +750,7 @@ Inbox-native, zero-login review with the preview inline. Bad drafts die before p
 `,
   "decisions/drum-rotation-never-draws-the-same-type-twice.md": `---
 type: Decision
+resource: src/lib/server/feed/rotation.ts
 title: Drum rotation never draws the same type twice in a row
 description: Context
 tags: [the-drum, rotation, no-repeat, feed]
@@ -819,6 +825,7 @@ URL pattern: \`?view=llm\` query parameter on each route (composing with existin
 `,
   "decisions/elegant-shared-og-cards-one-card-builder-in-lib.md": `---
 type: Decision
+resource: src/lib/server/og.ts
 title: "Elegant shared OG cards: one card builder in $lib/server/og plus a dedicated Drum OG endpoint"
 description: Context
 tags: [og-images, the-drum, frontend, resvg, share-cards]
@@ -852,6 +859,7 @@ The first real Bluesky unfurl of a receipt card showed a nearly blank image — 
 `,
   "decisions/embedding-provider-voyage-voyage-4-large-1024-dim.md": `---
 type: Decision
+resource: src/lib/server/embeddings.ts
 title: "Embedding provider: Voyage voyage-4-large (1024-dim)"
 description: Context
 tags: [search, embeddings, voyage, architecture]
@@ -894,6 +902,7 @@ Voyage \`voyage-4-large\` gives stronger retrieval quality at 1024-dim; the embe
 `,
   "decisions/enrich-reranker-input-with-page-content-show-30.md": `---
 type: Decision
+resource: src/lib/server/search.ts
 title: Enrich reranker input with page content; show 30 results
 description: Context
 tags: [search, rerank, retrieval, voyage]
@@ -938,6 +947,7 @@ type: Decision
 title: "Feed round 10: Tombola selection corpus-derived; Origin card parked; The Floor pitched (aggregated search misses)"
 description: Context
 tags: [[feed, listings, item-types, the-tombola, the-floor, disclosure, origin-card, brainstorm, proposed]]
+resource: src/lib/server/feed/generators/tombola.ts
 status: proposed
 supersedes: feed-round-9-cadence-1-item-2-days-admin
 timestamp: "2026-11-06T19:24:54.611Z"
@@ -1130,6 +1140,7 @@ type: Decision
 title: "Feed round 13: stream order fixed round-robin; The Backlog in (draw-time drafts + auto-publish); inline editor on all posts; accounts = phase 2; Same Day Last Year pitched (type #12)"
 description: Context
 tags: [[feed, listings, stream-order, round-robin, the-backlog, inline-editor, accounts, editorial-workflow, same-day-last-year, brainstorm, proposed]]
+resource: src/lib/server/feed/rotation.ts
 status: proposed
 supersedes: feed-round-12-wrap-approvals-are-per-item-admin
 timestamp: "2026-11-06T19:35:36.941Z"
@@ -1218,7 +1229,7 @@ Continuation of the corpus-feed brainstorm (2026-11-06), resolving the round-13 
 
 - **Q15 final verdict** — asked, awaiting A/B/C. Nothing is implementation-committed until it lands.
 - Parked carried: share expansion · Origin card · methodology detail · default states · accounts (→ phase 2, with Marginalia + Confessions).
-- Interview format per [[rules/interview-questions-ship-with-lettered-options-plus-a-proceed]]; pacing per [[rules/brainstorm-pacing-one-idea-one-grill-question-per-turn-branch]].
+- Interview format per [interview-questions-ship-with-lettered-options](../rules/interview-questions-ship-with-lettered-options.md); pacing per [brainstorm-pacing-one-idea-one-grill-question-per](../rules/brainstorm-pacing-one-idea-one-grill-question-per.md).
 
 ## Consequences if adopted
 
@@ -1230,6 +1241,7 @@ type: Decision
 title: "Feed round 6: Bluesky-only share; Receipt cards accepted"
 description: Context
 tags: [[feed, listings, item-types, receipt-cards, bluesky, share, resurrections, brainstorm, proposed]]
+resource: src/lib/server/og.ts
 status: proposed
 supersedes: feed-stream-runs-on-rotation-personalization-post
 timestamp: "2026-11-06T19:16:36.555Z"
@@ -1606,6 +1618,7 @@ _Major decisions and direction shifts (ADRs) will be listed here._
 - [Drum draw schedule made miss-proof (cron redundancy)](./drum-draw-schedule-made-miss-proof-cron-redundancy.md) - Context
 - [The Walk demoted to half frequency (20-day minimum gap) and its trail items made clickable](./the-walk-demoted-to-half-frequency-20-day-minimum.md) - Context
 - [Drum rotation never draws the same type twice in a row](./drum-rotation-never-draws-the-same-type-twice.md) - Context
+- [The Drum fully deactivated — master switch + disabled cron](./the-drum-deactivated.md) - Context
 `,
   "decisions/machine-readout-console-identity-for-view-llm.md": `---
 type: Decision
@@ -2103,6 +2116,53 @@ Final locked slate (summary):
 - Parked items carry forward: Origin card (never verdicted), methodology copy, round-robin canonical order, receipt-card visual spec.
 - Brainstorm protocol that produced this: 1 idea + 1 grill question per turn, decision ledger maintained — proven effective for this user.
 `,
+  "decisions/the-drum-deactivated.md": `---
+type: Decision
+title: The Drum fully deactivated — master switch + disabled cron
+description: Context
+tags: [the-drum, feature-flags, deactivation, feed, cron, devops]
+status: accepted
+timestamp: "2026-12-02T09:28:41.964Z"
+---
+
+# The Drum fully deactivated — master switch + disabled cron
+
+## Context
+
+Owner request (2026-12-02): deactivate the full The Drum feature in the app. The Drum had grown to many surfaces — \`/feed\` + methodology, RSS \`/feed.xml\`, nav link, homepage latest-3 cards, listing-stack sections ("on the drum" spine + "keep walking"), sitemap entries, llms.txt lines, Link-header RSS advertisement, the daily draw cron (4 cadence-gated slots) with approval emails, and the admin console. The existing visibility flags (\`nav_enabled\`, \`homepage_cards_enabled\`) were deliberately not kill switches — \`/feed\` stayed reachable — so a full deactivation needed a real gate.
+
+## The choice
+
+**Two layers, following the Digest deactivation precedent** ([[learnings/the-digest-is-deactivated-at-two-layers-feature]]):
+
+1. **Feature gate** — master \`enabled\` boolean on \`te9_dev.feed_settings\` (default true; migration \`scripts/migration-feed-master-flag.sql\`). When false:
+   - \`/feed\`, \`/feed/methodology\`, \`/feed.xml\` → 404 (route loads + RequestHandler gate)
+   - sitemap drops the two feed hub paths; llms.txt drops the three drum lines and the drum data-note; hooks' \`Link\` header drops the RSS advertisement
+   - app.html's static RSS \`<link>\` moved into \`+layout.svelte\` \`<svelte:head>\`, gated on the flag (static head chrome can't be conditional — the layout one is)
+   - listing stack pages keep the listing, drop the drum queries entirely (\`getStack(id, { drum: false })\` → empty items/walk → the \`{#if}\` sections render nothing)
+   - llms.ts raw-markdown branches gated — hooks serves \`?view=llm\` BEFORE route loads, so the dispatcher itself must check the flag or agents would still read drum markdown behind 404ing HTML pages
+   - \`drawNext()\` returns null — no draws, no drafts, no approval emails; covers the 4 cron slots and admin draw-now alike
+   - \`navEnabled\`/\`homepageCardsEnabled\` derive to false inside \`getFeedSettings()\`, so nav + homepage hide through the existing flag paths with zero component changes
+2. **Cron** — \`gh workflow disable feed-draw.yml\` → state \`disabled_manually\` (no more scheduled runs whose only outcome is a gates-stop; Actions history stays clean).
+
+**Admin self-service re-arm**: the \`/admin/feed\` settings form gained the master checkbox — flip it back on, re-enable the workflow (\`gh workflow enable feed-dram.yml\`... feed-draw.yml), and everything returns without a deploy. The flag is runtime DB state.
+
+**What stays alive**: listing pages themselves (the corpus is the product; only the drum narration goes dark), the admin console, and the drawn items' data (feed_items untouched — re-enabling brings the cards back).
+
+## Alternatives considered
+
+- Just flip the two existing visibility flags — rejected: leaves /feed, RSS, draws and emails live; that's a hide, not a deactivation.
+- Delete the code / drop tables — rejected: irreversible; the owner asked for deactivation, and drawn editorial items are content worth keeping.
+- Gate only the cron (no code) — rejected: /feed, RSS and the approval-email path would stay half-live; also workflow state lives outside version control.
+- Cache settings in hooks — rejected for now; hooks fetches settings only for HTML responses and drum-path raw-markdown requests (assets/data requests skip it), matching the app's existing per-page query pattern.
+
+## Consequences
+
+- Production verified dark (2026-12-02): all drum surfaces 404 or omit drum content; listing pages and search untouched; drawNext returns null; \`--status\` prints \`master=OFF\`.
+- Local prod-build verification on :3999 covered both states (ON renders, OFF 404s) before deploy — the flag flip hit the shared Railway DB before the deploy landed, so old prod code kept serving until the new build went live (old code never reads the new column).
+- The Pulse monthly schedule (see [[decisions/the-pulse-demoted-to-monthly]]) is moot while dark; on re-arm the gates simply resume from the current date.
+- The daily-approval email flow stops entirely — nothing draws, nothing mails.
+`,
   "decisions/the-pulse-demoted-to-monthly.md": `---
 type: Decision
 title: The Pulse demoted to monthly — opens each month covering the last month
@@ -2287,11 +2347,15 @@ All user-facing display vocabulary is now **"listings"** (commits \`5dca6ca\` + 
 - Rename URLs \`/archive\` → \`/listings\` — rejected: user asked for display terms only; existing \`/archive\` links (shareable, indexed) would break.
 - Keep "archive"/"corpus" in copy — rejected: inconsistent vocabulary for the same thing users can search.
 
+## Extension — The Drum never says "corpus" (2026-11-28)
+
+The same rule reached The Drum's reader-visible copy in a second sweep: **readers never see "corpus" — it's "the collection"**. The feed's generator comments, standfirsts, digest email footer, \`/feed\` OG description and page copy, and the \`FEED_TYPES\` blurbs in \`src/lib/server/feed/types.ts\` were swept corpus → collection (e.g. "what the collection drew", "first appearance in the collection"). Stored reader-visible text in \`te9_dev.feed_items\` (published items and pending drafts) was retro-fixed by \`scripts/migration-external-voice.sql\`, which also rewrote the internal-voice reader questions in external voice ("Still relevant — or graveyard material?" → "Does it still hold up — or has the internet moved on?" etc.). Internal code comments and schema prose may keep "corpus" — only reader-visible copy is bound by this rule.
+
 ## Consequences
 
 - The display/URL mismatch (\`/archive\` serves the "listings" page) is **intentional** — do not "fix" it by renaming routes.
 - Internal vocabulary is unchanged: the DB corpus, \`llms.ts\` (\`corpusOverviewMd()\`), schema docs, and prose about the data still say "corpus"/"archive" where they refer to internals, not UI copy.
-- New user-facing copy should say "listings", never "corpus" or "archive" — see [sweep-every-render-path-when-renaming-display](../rules/sweep-every-render-path-when-renaming-display.md).
+- New user-facing copy should say "listings" (data surfaces) or "the collection" (Drum/digest copy), never "corpus" or "archive" — see [sweep-every-render-path-when-renaming-display](../rules/sweep-every-render-path-when-renaming-display.md).
 `,
   "glossary.md": `---
 type: Glossary
@@ -2326,7 +2390,7 @@ okf_version: "0.2"
 <!-- wiki-nav:start -->
 ## Navigation map
 
-Auto-generated detailed index of every docs/wiki/ concept — the map the LLM uses to locate information. 216 concept(s). Regenerated on init and on wiki_mark_synced. Generated 2026-11-19T10:38:10.660Z.
+Auto-generated detailed index of every docs/wiki/ concept — the map the LLM uses to locate information. 227 concept(s). Regenerated on init and on wiki_mark_synced. Generated 2026-12-02T09:16:41.829Z.
 
 Each entry: [title](concept-id.md) — description. Links are clickable in /wiki; pass the concept-id (link target minus .md) to wiki_get.
 
@@ -2351,6 +2415,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Impeccable pattern one-pager (P3)](pages/artifacts/impeccable-pattern-one-pager-p3.md) — The **pattern one-pager** is the P3 gate deliverable of the impeccable design-studio redesign: a single self-contained HTML page showing the "80% base" layout f
 - [insert-missing-repos-active-30d.sql](pages/artifacts/insert-missing-repos-active-30d-sql.md) — What is it?
 - [productsear.ch promo video](pages/artifacts/productsear-ch-promo-video.md) — An animated ~6-scene promo MP4 that introduces productsear.ch: semantic bookmark search via hybrid retrieval ([[hybrid-search-via-reciprocal-rank-fusion]]) plus
+- [Spotlight hand-off document (HANDOFF.md)](pages/artifacts/spotlight-hand-off-document-handoff-md.md) — \`docs/write-up-examples/HANDOFF.md\` is the cold-start pickup document for the Spotlight build: goal (admin search → promote → LLM draft in one of 16 formats → e
 - [Spotlight write-up examples (16 formats)](pages/artifacts/spotlight-write-up-examples-16-formats.md) — What it is
 - [The Drum feed spec](pages/artifacts/the-drum-feed-spec.md) — **The Drum feed spec** — the formal, converged specification for the [The Drum feed](../entities/the-drum-feed.md) entity, committed at \`docs/specs/the-drum.md\` after the 15-turn diverge/con
 - [Hybrid search via Reciprocal Rank Fusion](pages/concepts/hybrid-search-via-reciprocal-rank-fusion.md) — What is it?
@@ -2407,6 +2472,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Drum draw retimed to 06:00 Amsterdam (cron 05:03 UTC, DST drift accepted)](decisions/drum-draw-retimed-to-06-00-amsterdam-cron-05-03.md) — Context
 - [Drum draw schedule made miss-proof (cron redundancy)](decisions/drum-draw-schedule-made-miss-proof-cron-redundancy.md) — Context
 - [Drum items gate on email approval — preview + Approve / Generate new / Skip mailed to the owner before anything publishes](decisions/drum-items-gate-on-email-approval-preview-approve.md) — Context
+- [Drum rotation never draws the same type twice in a row](decisions/drum-rotation-never-draws-the-same-type-twice.md) — Context
 - [Dual-view surfaces: humans | llms tabs with ?view=llm on every route](decisions/dual-view-surfaces-humans-llms-tabs-with-view-llm.md) — Context
 - [Elegant shared OG cards: one card builder in $lib/server/og plus a dedicated Drum OG endpoint](decisions/elegant-shared-og-cards-one-card-builder-in-lib.md) — Context
 - [Embedding provider: Voyage voyage-4-large (1024-dim)](decisions/embedding-provider-voyage-voyage-4-large-1024-dim.md) — Context
@@ -2437,6 +2503,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Shift visual design to instrument-grade precision-tool system (OKLCH)](decisions/shift-visual-design-to-instrument-grade-precision.md) — Context
 - [Store bookmark archetypes as multi-entry JSONB on an app-owned table](decisions/store-bookmark-archetypes-as-multi-entry-jsonb-on.md) — Context
 - [The Drum converged (Q15-A) — formal spec written at docs/specs/the-drum.md](decisions/the-drum-converged-q15-a-formal-spec-written.md) — Context
+- [The Pulse demoted to monthly — opens each month covering the last month](decisions/the-pulse-demoted-to-monthly.md) — Context
 - [The Walk demoted to half frequency (20-day minimum gap) and its trail items made clickable](decisions/the-walk-demoted-to-half-frequency-20-day-minimum.md) — Context
 - [Trim sitemap.xml to hub surfaces only — no individual listing URLs](decisions/trim-sitemap-xml-to-hub-surfaces-only.md) — Context
 - [Use Plausible for privacy-friendly site analytics, wired in app.html](decisions/use-plausible-for-privacy-friendly-site-analytics.md) — Context
@@ -2448,6 +2515,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Back up and dry-run the restore before any destructive bulk delete](rules/back-up-and-dry-run-the-restore-before-any.md) — **Guideline:** Before a destructive bulk DELETE against \`te9_dev\` (e.g. wiping a table like \`feed_items\`), run the three-step interlock — and prove the restore 
 - [Brainstorm pacing: one idea + one grill question per turn, branch ledger](rules/brainstorm-pacing-one-idea-one-grill-question-per.md) — **Guideline:** In ideation/brainstorm sessions with this user, do **not** batch multiple questions or a big idea menu into one turn. Each turn carries **exactly
 - [Check the index before committing; use pathspec-scoped commits in repos with pre-staged changes](rules/check-the-index-before-committing-use-pathspec.md) — **Guideline:** Before running \`git commit\` in any repo — especially auxiliary/external repos like \`E:\\skills.te9.dev\` whose indexes accumulate unrelated pre-sta
+- [Commit with explicit pathspec when unrelated staged files exist](rules/commit-with-explicit-pathspec-when-unrelated.md) — When the worktree holds staged files from earlier sessions (here, 69 wiki renames), always pass an explicit pathspec to \`git commit\` — a bare \`git commit\` swept
 - [Corroborate product→repo matches with multi-signal checks; stars never validate homepage/npm links](rules/corroborate-product-repo-matches-with-multi-signal.md) — Guideline
 - [Diagnose search misses stage-by-stage before tuning](rules/diagnose-search-misses-stage-by-stage-before.md) — Guideline
 - [Every ?view=llm branch must render an LLM document — including no-parameter fallbacks](rules/every-view-llm-branch-must-render-an-llm-document.md) — **Guideline:** On any route honoring \`?view=llm\`, *every* code path — including the fallback branch where search params are absent — must return the LLM markdow
@@ -2486,14 +2554,17 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [BrowserClaw owns IPv4 :9222; harness Chrome lands on IPv6 — discover CDP WS URL via curl, not undici fetch](learnings/browserclaw-owns-ipv4-9222-harness-chrome-lands-on.md) — Discovered 2026-11-03 while doing CDP-based visual QA of \`.archive/digital-products-repos.html\`:
 - [check-active.js: "active" is user-defined as pushed within 30 days; --resplit re-splits cached data without API calls](learnings/check-active-js-active-is-user-defined-as-pushed.md) — **The fact (set 2026-11-06, user-defined):** for the digital-products-repos activity split, the user explicitly redefined **ACTIVE = last push within the last 3
 - [Corpus schema facts: raindrop_created_at, analysis who/what/how/when fields, 1,320 messy categories](learnings/corpus-schema-facts-raindrop-created-at-analysis.md) — Discovered 2026-11-01 during the compendium-page design (facts homework before P2 interview).
+- [Covered-month guard uses signals.month on the last published pulse](learnings/covered-month-guard-uses-signals-month-on-the-last.md) — Idempotency of the monthly slot required a third gate: the last published Pulse's \`signals.month\` must differ from the label of the month being covered. Pending
 - [Dark theme token architecture: @theme inline + html.dark swap, no hardcoded oklch](learnings/dark-theme-token-architecture-theme-inline-html.md) — **The architecture (added 2026-11-06, commit c06dfe4):** theming works by swapping semantic vars on \`html.dark\`, not by \`dark:\` utilities.
 - [Deliberately untracked paths: .archive/ is gitignored (holds .ghtoken); wave-loader-demo.html stays local-only](learnings/deliberately-untracked-paths-archive.md) — Discovered 2026-11-06 while committing/pushing the pipeline work (5 commits, \`1ac2b8e..bbd94b1\`).
+- [Deploy verification via unique copy as probe](learnings/deploy-verification-via-unique-copy-as-probe.md) — To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. \`/feed/methodology?view=llm\` returning new LLM-tw
 - [docs/write-up-examples/ folder structure and standalone rendering](learnings/docs-write-up-examples-folder-structure.md) — The \`docs/write-up-examples/\` folder contains 18 files: \`index.html\` (directory of all 16 format examples grouped into families A single-listing / B cluster / C
 - [Don't name a domain type Node in DOM-lib code — shadowing the global bites](learnings/don-t-name-a-domain-type-node-in-dom-lib-code.md) — With \`lib.dom\` in the tsconfig (SvelteKit default), declaring your own \`interface Node\` / \`type Node\` shadows the global DOM \`Node\`. Wherever both concepts touc
 - [Driving html-video (nexu-io) headlessly to render a product video](learnings/driving-html-video-nexu-io-headlessly-to-render-a.md) — When using **html-video** (https://github.com/nexu-io/html-video) to render a video about this app:
 - [Drizzle's sql tag expands JS arrays into a param tuple — not an array literal](learnings/drizzle-s-sql-tag-expands-js-arrays-into-a-param.md) — **The gotcha (2026-11-06, The Drum slice C):** interpolating a JS array into a drizzle \`sql\` template sends it as a list of separate bind parameters (a PG tuple
 - [Drizzle's sql tag has no .json() — use explicit JSON.stringify(...)::jsonb casts](learnings/drizzle-s-sql-tag-has-no-json-use-explicit-json.md) — Discovered 2026-11-06 during The Drum slice A seed (\`scripts/\` feeding \`feed_items\` jsonb payloads).
 - [Drum 24h cadence clock runs from the last draw — a manual redraw legitimately skips the next morning email](learnings/drum-24h-cadence-clock-runs-from-the-last-draw.md) — **The fact (established 2026-11-13 while answering "should I have gotten an email already?"):** the Drum approval-email cadence is a **24h clock measured from t
+- [Drum prefers empty day over duplicate](learnings/drum-prefers-empty-day-over-duplicate.md) — When the no-repeat rule skips the reader's last-seen type and no other generator succeeds, the drum deliberately publishes nothing that day rather than a repeat
 - [$env/dynamic/private breaks under plain tsx — use process.env in shared server modules](learnings/env-dynamic-private-breaks-under-plain-tsx-use.md) — SvelteKit's \`$env/dynamic/private\` is a **virtual module resolved only by the SvelteKit Vite pipeline**. Importing it from a standalone script run via \`tsx\` (e.
 - [Explicit outer SELECT silently drops columns carried by CTE \`scored.*\`](learnings/explicit-outer-select-silently-drops-columns.md) — The gotcha
 - [External crawler/analyzer lives at E:\\te9.dev — analyzer requires crawled content, processes 100 rows/run newest-first](learnings/external-crawler-analyzer-lives-at-e-te9-dev.md) — Discovered 2026-11-06 while answering "where is the sync/analysis pipeline?" (user's best guess: \`E:\\te9.dev\` — confirmed correct).
@@ -2501,6 +2572,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Feed generators self-gate by returning null; rotation falls through](learnings/feed-generators-self-gate-by-returning-null.md) — Frequency control is implemented inside each generator: \`walk.ts\` returns \`null\` when <20 days since the last *published* walk, and the rotation's existing catc
 - [Feed surfaces link synthetic negative-id listings — public listing routes must accept any integer id](learnings/feed-surfaces-link-synthetic-negative-id-listings.md) — **The coupling (found 2026-11-10, fixed in commit \`e4ecd86\`):** feed surfaces link \`/listings/{id}\` for their drawn items — Drum cards and The Walk — and 522 co
 - [Fixed locally but never committed — verify HEAD bytes when prod diverges (OG font incident)](learnings/fixed-locally-but-never-committed-verify-head.md) — **The incident (2026-11-07, commit \`faf3818\`):** production Bluesky cards rendered with **all text missing** while the local working tree rendered fine. The rea
+- [Generator gates can't guarantee calendar cadence — rotation must cooperate](learnings/generator-gates-can-t-guarantee-calendar-cadence.md) — A generator-level gate (the Walk pattern) alone can't make an item appear at a calendar boundary: \`pulse\` is slot 0 in \`DEFAULT_TYPE_ORDER\`, so with 10 types a 
 - [Git Bash mangles /PID-style flags in taskkill — use //PID escaping and verify the port is freed](learnings/git-bash-mangles-pid-style-flags-in-taskkill-use.md) — Discovered 2026-11-06 while killing an orphaned preview server on port 3199 (exact-PID kill, per the global no-name-kill rule):
 - [GitHub Actions cron is UTC-only — Amsterdam-local schedules drift an hour with DST](learnings/github-actions-cron-is-utc-only-amsterdam-local.md) — **The fact (found 2026-11-12 while retiming the drum draw):** GitHub Actions \`schedule:\` accepts cron expressions in **UTC only** — there is no timezone paramet
 - [GitHub Actions invalid YAML: startup failure with zero jobs; the schedule silently never fires](learnings/github-actions-invalid-yaml-startup-failure-with.md) — **The gotcha (found 2026-11-09):** a \`run:\` value containing \`Drum draw:\` — a \`colon+space\` inside a plain (unquoted) YAML scalar — made \`.github/workflows/feed
@@ -2528,6 +2600,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Railway CLI sets env vars via the \`variable set\` subcommand — the --set flag is legacy](learnings/railway-cli-sets-env-vars-via-the-variable-set.md) — **The gotcha (found 2026-11-12 while wiring \`DRUM_APPROVAL_SECRET\` across environments):** on Railway CLI 5.x (5.62.1), setting env vars goes through the **\`var
 - [Raindrop→DB sync runs outside this repo; published page count sums all collections](learnings/raindrop-db-sync-runs-outside-this-repo-published.md) — **Architecture:** The \`te9_dev.bookmarks\` table (and \`bookmark_content\`, \`bookmark_analysis\`) is a **read-only mirror populated by an EXTERNAL Raindrop-sync pro
 - [Relevance floor 0.45 sits exactly in the measured gap between noise and matches](learnings/relevance-floor-0-45-sits-exactly-in-the-measured.md) — \`RELEVANCE_FLOOR = 0.45\` in \`src/lib/server/search.ts\` is not a guess — it was calibrated (2026-11-01) against real rerank-2.5-lite score distributions using \`s
+- [Rename passes must update inbound links](learnings/rename-passes-must-update-inbound-links.md) — A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus wrong \`../../\` depth
 - [Search Demand Memo is the unique differentiator](learnings/search-demand-memo-is-the-unique-differentiator.md) — Of the 16 spotlight formats, only the Search Demand Memo (C3) can't be replicated by competitors — it's built from the \`search_logs\` table, which only this proj
 - [Search logging must be fire-and-forget](learnings/search-logging-must-be-fire-and-forget.md) — Logging inserts into the search path follow the same contract as the existing \`search_misses\` insert: never awaited, never thrown into the caller — a logging fa
 - [SELECT DISTINCT ... ORDER BY random() is illegal in Postgres](learnings/select-distinct-order-by-random-is-illegal.md) — **The rule:** with \`SELECT DISTINCT\`, every \`ORDER BY\` expression must appear in the select list. \`random()\` is not in the list, so Postgres rejects the query w
@@ -2557,9 +2630,11 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Verify GoDaddy DNS writes by polling the authoritative nameservers — API writes are visible instantly](learnings/verify-godaddy-dns-writes-by-polling.md) — Discovered 2026-11-06 while setting up the utobo sending-domain records for productsear.ch via the GoDaddy Domains API:
 - [Voyage free-tier rate limit (3 RPM / 10K TPM) blocks bulk backfill without a payment method](learnings/voyage-free-tier-rate-limit-3-rpm-10k-tpm-blocks.md) — Gotcha
 - [Voyage rerank-2.5-lite has run-to-run rank variance (±2 positions)](learnings/voyage-rerank-2-5-lite-has-run-to-run-rank.md) — The gotcha
+- [W2 rename playbook: 92-slug sweep touched 5 surfaces](learnings/w2-rename-playbook-92-slug-sweep.md) — Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links silently break:
 - [Walk item URLs were already stored, only human renderer ignored them](learnings/walk-item-urls-were-already-stored-only-human.md) — Walk body items have carried \`body.items[].url\` in the DB all along (including the three live rows), but \`+page.svelte\` rendered \`li.label\` as plain text. The \`
 - [When LLM providers are down, the drum degenerates into consecutive Walk items](learnings/when-llm-providers-are-down-the-drum-degenerates.md) — **The fact (established 2026-11-18):** when the LLM drafting chain is down, The Drum's round-robin degenerates into **consecutive Walk items** — the same type d
 - [wiki_note_* auto-converts wikilinks to relative links — cross-folder references need path-qualified slugs](learnings/wiki-note-auto-converts-wikilinks-to-relative.md) — Discovered 2026-11-06 while creating the [[utobo-email-transactional-email-service]] entity page and cross-linking it to the utobo sending-domain ADR in \`docs/w
+- [Wiki validator validates against HEAD, not the worktree](learnings/wiki-validator-validates-against-head.md) — The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors may be false alarms
 - [Wiping feed_items: due = max(created_at), rotation resets, empty state degrades gracefully](learnings/wiping-feed-items-due-max-created-at-rotation.md) — Discovered 2026-11-07 while wiping all Drum items and handing the surface back to the normal draw flow.
 - [Write-up example corpus data](learnings/write-up-example-corpus-data.md) — Real database data grounds the 16 format examples: n8n saved July 2023 (comeback), Perplexica saved twice, ai-coding-agent saves grew 3 (2022) → 492 (2026), day
 
@@ -2876,6 +2951,18 @@ So the compendium's "who, what, how, when" per entry is direct data, not somethi
 - Any per-entry metadata UI (compendium, detail views) can pull purpose/how_to_use/when_to_use directly from \`bookmark_analysis\`.
 - Any grouping/faceting by category must roll up the 1,320 near-duplicate labels — raw grouping doesn't work. See [[bookmarks-table-is-a-read-only-mirror-the-raindrop]] for why these tables can't be rewritten to fix it.
 `,
+  "learnings/covered-month-guard-uses-signals-month-on-the-last.md": `---
+type: Learning
+title: Covered-month guard uses signals.month on the last published pulse
+description: "Idempotency of the monthly slot required a third gate: the last published Pulse's \`signals.month\` must differ from the label of the month being covered. Pending"
+tags: [feed, pulse, data-migration]
+timestamp: "2026-11-25T09:38:49.558Z"
+---
+
+# Covered-month guard uses signals.month on the last published pulse
+
+Idempotency of the monthly slot required a third gate: the last published Pulse's \`signals.month\` must differ from the label of the month being covered. Pending drafts don't count, so a skipped/failed draw never burns the slot. This also handled the transition: November already had two '(November 2026)' editions from the old daily cadence, so both rows were labeled via \`signals.month\` to skip December and resume in January.
+`,
   "learnings/dark-theme-token-architecture-theme-inline-html.md": `---
 type: Learning
 title: "Dark theme token architecture: @theme inline + html.dark swap, no hardcoded oklch"
@@ -2914,6 +3001,18 @@ Discovered 2026-11-06 while committing/pushing the pipeline work (5 commits, \`1
 - \`.monster/\` session transcripts
 
 When doing a final-commit sweep of the repo, these paths are expected leftovers, not missed files. Never move \`.ghtoken\` (or copies of it) into tracked paths.
+`,
+  "learnings/deploy-verification-via-unique-copy-as-probe.md": `---
+type: Learning
+title: Deploy verification via unique copy as probe
+description: To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. \`/feed/methodology?view=llm\` returning new LLM-tw
+tags: [deploy, verification, railway]
+timestamp: "2026-11-25T09:48:46.977Z"
+---
+
+# Deploy verification via unique copy as probe
+
+To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. \`/feed/methodology?view=llm\` returning new LLM-twin text). If it renders, the deploy is live.
 `,
   "learnings/docs-write-up-examples-folder-structure.md": `---
 type: Learning
@@ -3169,6 +3268,18 @@ timestamp: "2026-11-07T12:12:53.578Z"
 **Martian Mono specifics** (added to the OG cards this turn): the official source is the **\`evilmartians/mono\`** GitHub releases — not gstatic; the resvg family name is **\`Martian Mono Std Rg\`** (Regular/Bold styles); name tables are UTF-16 — parse them with code, don't grep raw bytes.
 
 **Rule of thumb:** when a render bug reproduces in production but not locally, diff **committed** assets against working-tree assets before debugging code — an uncommitted local fix masks the root cause.
+`,
+  "learnings/generator-gates-can-t-guarantee-calendar-cadence.md": `---
+type: Learning
+title: Generator gates can't guarantee calendar cadence — rotation must cooperate
+description: "A generator-level gate (the Walk pattern) alone can't make an item appear at a calendar boundary: \`pulse\` is slot 0 in \`DEFAULT_TYPE_ORDER\`, so with 10 types a "
+tags: [feed, rotation]
+timestamp: "2026-11-25T09:38:49.525Z"
+---
+
+# Generator gates can't guarantee calendar cadence — rotation must cooperate
+
+A generator-level gate (the Walk pattern) alone can't make an item appear at a calendar boundary: \`pulse\` is slot 0 in \`DEFAULT_TYPE_ORDER\`, so with 10 types a daily draw hands it a slot only every ~10 days, missing the first-week window ~30% of the time. The fix was a month-opener preference in both \`nextDueInfo()\` and \`drawNext()\` in \`src/lib/server/feed/rotation.ts\` that leads the eligible draw with the gated item ahead of the cursor.
 `,
   "learnings/git-bash-mangles-pid-style-flags-in-taskkill-use.md": `---
 type: Learning
@@ -3447,6 +3558,12 @@ parses as \`ba, (generate_series(...) JOIN bookmarks ON ...)\` — the JOIN is a
 - [Site styling tokens live in src/app.css](./site-styling-tokens-live-in-src-app-css.md) - The canonical design system for productsear.ch pages is extracted from \`src/app.css\`: Hanken Grotesk + Martian Mono fonts, OKLCH warm-paper palette, \`#0021FF\` a
 - [Write-up example corpus data](./write-up-example-corpus-data.md) - Real database data grounds the 16 format examples: n8n saved July 2023 (comeback), Perplexica saved twice, ai-coding-agent saves grew 3 (2022) → 492 (2026), day
 - [docs/write-up-examples/ folder structure and standalone rendering](./docs-write-up-examples-folder-structure.md) - The \`docs/write-up-examples/\` folder contains 18 files: \`index.html\` (directory of all 16 format examples grouped into families A single-listing / B cluster / C
+- [Generator gates can't guarantee calendar cadence — rotation must cooperate](./generator-gates-can-t-guarantee-calendar-cadence-rotation-mu.md) - A generator-level gate (the Walk pattern) alone can't make an item appear at a calendar boundary: \`pulse\` is slot 0 in \`DEFAULT_TYPE_ORDER\`, so with 10 types a
+- [Covered-month guard uses signals.month on the last published pulse](./covered-month-guard-uses-signals-month-on-the-last-published.md) - Idempotency of the monthly slot required a third gate: the last published Pulse's \`signals.month\` must differ from the label of the month being covered. Pending
+- [Wiki validator validates against HEAD, not the worktree](./wiki-validator-validates-against-head-not-the-worktree.md) - The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors may be false alarms
+- [Rename passes must update inbound links](./rename-passes-must-update-inbound-links.md) - A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus wrong \`../../\` depth
+- [W2 rename playbook: 92-slug sweep touched 5 surfaces](./w2-rename-playbook-92-slug-sweep-touched-5-surfaces.md) - Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links silently break:
+- [Deploy verification via unique copy as probe](./deploy-verification-via-unique-copy-as-probe.md) - To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. \`/feed/methodology?view=llm\` returning new LLM-tw
 `,
   "learnings/interview-brevity-refinement-bare-lettered.md": `---
 type: Learning
@@ -3784,6 +3901,18 @@ timestamp: "2026-11-01T01:12:01.418Z"
 **Calibration method**: run one good-match query and one nonsense query through the reranker, compare max scores, place the floor between the two populations.
 
 **Related**: rerank scores have run-to-run variance (±2 rank positions) — see [[voyage-rerank-2-5-lite-has-run-to-run-rank]]. Re-calibrate with \`scripts/calibrate-floor.ts\` if the corpus or rerank model changes.
+`,
+  "learnings/rename-passes-must-update-inbound-links.md": `---
+type: Learning
+title: Rename passes must update inbound links
+description: A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus wrong \`../../\` depth
+tags: [wiki, links]
+timestamp: "2026-11-25T09:38:49.727Z"
+---
+
+# Rename passes must update inbound links
+
+A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus wrong \`../../\` depth in learnings/decisions links). Always run the link validator after any wiki rename pass and fix both stale-name and wrong-depth links.
 `,
   "learnings/search-demand-memo-is-the-unique-differentiator.md": `---
 type: Learning
@@ -4252,7 +4381,7 @@ Key facts about the failure mode:
 - **Fix pattern**: set the var in Railway (\`railway variables set ...\`, which triggers a redeploy), then re-trigger the mail for the existing draft rather than redrawing.
 - Different surfaces hold different copies of secrets: **GitHub Secrets ≠ Railway runtime env ≠ local \`.env\`** — presence in one says nothing about the others.
 
-Evidence: Railway deploy logs + the re-sent approval email verified live (2026-11-12). See [[rules/verify-production-runtime-env-vars-before-declaring-a-send-pipeline-armed]] and [[learnings/the-digest-send-pipeline-verifies-in-stages]].
+Evidence: Railway deploy logs + the re-sent approval email verified live (2026-11-12). See [verify-production-runtime-env-vars-before](../rules/verify-production-runtime-env-vars-before.md) and [[learnings/the-digest-send-pipeline-verifies-in-stages]].
 `,
   "learnings/vercel-ai-sdk-v4-streamtext-exposes-async.md": `---
 type: Learning
@@ -4333,6 +4462,28 @@ Also: run-to-run shuffles also mean "minor top-5 reordering" on control queries 
 
 Related: the fix context in [[enrich-reranker-input-with-page-content-show-30]]; methodology in [[diagnose-search-misses-stage-by-step-before-tuning]].
 `,
+  "learnings/w2-rename-playbook-92-slug-sweep.md": `---
+type: Learning
+title: "W2 rename playbook: 92-slug sweep touched 5 surfaces"
+description: "Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links silently break:"
+tags: [wiki, okf, maintenance, renames]
+timestamp: "2026-11-25T09:41:30.425Z"
+---
+
+# W2 rename playbook: 92-slug sweep touched 5 surfaces
+
+Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links silently break:
+
+1. **Files** — \`mv\` the \`.md\` (git detects renames on add; no \`git mv\` needed). New stem = old stem cut at the last \`-\` before position 50, trailing fragment words (t/s/a/the/not/…) dropped, trailing \`-\` stripped. Never recompute from the title.
+2. **References across all \`docs/wiki/**/*.md\`** — sorted-longest-first perl replace with boundary guards \`(?<![A-Za-z0-9_-])OLD(?![A-Za-z0-9_-])\`. **Keys must be bare slugs, never \`dir/slug\`** — a directory-prefixed key eats the folder segment out of every \`](../decisions/…)\` link target (this bit once: 455 corrupted ids in the snapshots).
+3. **Snapshots** — \`docs/wiki/wiki.js\` and \`docs/wiki/wiki-viewer.html\` embed concept ids verbatim; they need the same replacement pass (455+ hits each on the sweep).
+4. **\`docs/wiki/changelog/YYYY-MM.jsonl\`** embeds slugs in entry text — same pass.
+5. **\`index.md\` + \`memory.md\`** — regenerate themselves on \`wiki_mark_synced\`, but only if concept frontmatter descriptions are current.
+
+Also: \`src/\` may reference wiki paths in provenance comments (\`src/lib/server/og.ts\` did) — include \`src/lib\` in the grep scope.
+
+Gotchas: wikilinks written against untruncated titles (\`[[rules/foo-plus-a-proceed]]\` vs slug \`foo-plus-a-procee\`) never resolve and are invisible to W4 (validator only checks markdown links) — convert them to relative markdown links when touched. And the linter caps stems at 50 while slugify truncates titles at 60, so any ~50+ char title collides again; keep new concept titles <50 chars.
+`,
   "learnings/walk-item-urls-were-already-stored-only-human.md": `---
 type: Learning
 title: Walk item URLs were already stored, only human renderer ignored them
@@ -4390,6 +4541,18 @@ Discovered 2026-11-06 while creating the [[utobo-email-transactional-email-servi
 
 **Refinement (same day, while creating [The Drum feed](../pages/entities/the-drum-feed.md)):** the converter's cross-folder handling is also *inconsistent*, not just folder-sensitive — from a \`pages/entities/\` file, \`[[pages/concepts/X]]\` came out as a same-folder link (\`./X.md\`, folder dropped) and \`[[decisions/X]]\` got slash→dash slugified then truncated to 60 chars (\`./decisions-X-trunc.md\`); both broke. So path-qualified slugs are **necessary but not reliably sufficient**: after wiki_validate, hand-correct the generated relative links (\`../../decisions/<slug>.md\`, \`../concepts/<slug>.md\`, and fix wrong slugs like \`collections-pages\` vs the real \`compendium-pages.md\`) and re-run validate until W4 clears.
 `,
+  "learnings/wiki-validator-validates-against-head.md": `---
+type: Learning
+title: Wiki validator validates against HEAD, not the worktree
+description: The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors may be false alarms 
+tags: [wiki, validation]
+timestamp: "2026-11-25T09:38:49.659Z"
+---
+
+# Wiki validator validates against HEAD, not the worktree
+
+The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors may be false alarms — stage the pending renames first, then re-validate, and only then repair genuinely broken links. Also note: a substring check like \`'/'+'docs/wiki/'\` on repo-relative paths misses matches; filter on the correct prefix form.
+`,
   "learnings/wiping-feed-items-due-max-created-at-rotation.md": `---
 type: Learning
 title: "Wiping feed_items: due = max(created_at), rotation resets, empty state degrades gracefully"
@@ -4434,10 +4597,12 @@ okf_version: "0.2"
 Auto-generated digest of the most recent conventions, decisions, rules and
 development patterns, plus architecture and global patterns — newest first.
 The actual files live in the wiki subfolders; follow the links (clickable in /wiki).
-Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-20T13:38:51.488Z.
+Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T09:28:41.983Z.
 
 ## Recent Decisions
 
+- [The Drum fully deactivated — master switch + disabled cron](decisions/the-drum-deactivated.md) — Context (2026-12-02)
+- [The Pulse demoted to monthly — opens each month covering the last month](decisions/the-pulse-demoted-to-monthly.md) — Context (2026-11-25)
 - [Drum rotation never draws the same type twice in a row](decisions/drum-rotation-never-draws-the-same-type-twice.md) — Context (2026-11-20)
 - [The Walk demoted to half frequency (20-day minimum gap) and its trail items made clickable](decisions/the-walk-demoted-to-half-frequency-20-day-minimum.md) — Context (2026-11-18)
 - [Drum draw schedule made miss-proof (cron redundancy)](decisions/drum-draw-schedule-made-miss-proof-cron-redundancy.md) — Context (2026-11-13)
@@ -4451,11 +4616,10 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-20T13
 - [Adapt every public surface for touch/mobile — rethink, don't scale](decisions/adapt-every-public-surface-for-touch-mobile.md) — **Context.** The site was desktop-first. A diagnosis pass (impeccable adapt skill, run through the [[rules/redesign-surfaces-via-the-gestalt… (2026-11-06)
 - [Redesign The Drum /feed around the nine Gestalt principles](decisions/redesign-the-drum-feed-around-the-nine-gestalt.md) — **Context.** The \`/feed\` page (The Drum, [[pages/entities/the-drum-feed]]) had shipped as a functional column of hairline-separated rows: un… (2026-11-06)
 - [Receipt-card OG images: hand-built SVG + @resvg/resvg-js (replaces broken-outside-Vercel @vercel/og)](decisions/receipt-card-og-images-hand-built-svg-resvg-resvg.md) — Context (2026-11-06)
-- [The Drum converged (Q15-A) — formal spec written at docs/specs/the-drum.md](decisions/the-drum-converged-q15-a-formal-spec-written.md) — Context (2026-11-06)
-- [Feed round 14: Same Day Last Year out; the feed is named The Drum; convergence slate locked pending final verdict (Q15)](decisions/feed-round-14-same-day-last-year-out-the-feed.md) — Context (2026-11-06)
 
 ## Active Rules
 
+- [Commit with explicit pathspec when unrelated staged files exist](rules/commit-with-explicit-pathspec-when-unrelated.md) — When the worktree holds staged files from earlier sessions (here, 69 wiki renames), always pass an explicit pathspec to \`git commit\` — a bar… (2026-11-25)
 - [Verify production runtime env vars before declaring a send pipeline armed](rules/verify-production-runtime-env-vars-before.md) — **Guideline:** Before declaring any external-send or API-integration pipeline operational (utobo email, Drum approval mails, The Digest send… (2026-11-12)
 - [Back up and dry-run the restore before any destructive bulk delete](rules/back-up-and-dry-run-the-restore-before-any.md) — **Guideline:** Before a destructive bulk DELETE against \`te9_dev\` (e.g. wiping a table like \`feed_items\`), run the three-step interlock — an… (2026-11-07)
 - [OG endpoint assets must fail soft: lazy-read with try/catch, omit gracefully](rules/og-endpoint-assets-must-fail-soft-lazy-read-with.md) — **Guideline:** Any binary asset an OG/social-card renderer depends on (mascot PNG, fonts, future images) must be loaded **tolerantly**: a la… (2026-11-07)
@@ -4480,7 +4644,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-20T13
 - [Instrument-grade design principles; avoid banned tells](rules/instrument-grade-design-principles-avoid-banned.md) — Guideline (2026-08-06)
 - [Skip HTML sanitizer for server-owned LLM output; add one if untrusted input flows in](rules/skip-html-sanitizer-for-server-owned-llm-output.md) — When rendering model output as HTML on the client (e.g. ask-mode answers parsed (2026-07-04)
 - [Pool-then-rerank with graceful fallback for retrieval](rules/pool-then-rerank-with-graceful-fallback-for.md) — Guideline (2026-07-04)
-- [Sanitize text at the embedding API boundary](rules/sanitize-text-at-the-embedding-api-boundary.md) — Guideline (2026-07-04)
 
 ## Preferences & Conventions
 
@@ -4488,6 +4651,13 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-20T13
 
 ## Recent Learnings — development patterns
 
+- [Deploy verification via unique copy as probe](learnings/deploy-verification-via-unique-copy-as-probe.md) — To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. \`/feed/methodology?view=llm\` … (2026-11-25)
+- [W2 rename playbook: 92-slug sweep touched 5 surfaces](learnings/w2-rename-playbook-92-slug-sweep.md) — Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links sil… (2026-11-25)
+- [Rename passes must update inbound links](learnings/rename-passes-must-update-inbound-links.md) — A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus … (2026-11-25)
+- [Wiki validator validates against HEAD, not the worktree](learnings/wiki-validator-validates-against-head.md) — The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors … (2026-11-25)
+- [Covered-month guard uses signals.month on the last published pulse](learnings/covered-month-guard-uses-signals-month-on-the-last.md) — Idempotency of the monthly slot required a third gate: the last published Pulse's \`signals.month\` must differ from the label of the month be… (2026-11-25)
+- [Generator gates can't guarantee calendar cadence — rotation must cooperate](learnings/generator-gates-can-t-guarantee-calendar-cadence.md) — A generator-level gate (the Walk pattern) alone can't make an item appear at a calendar boundary: \`pulse\` is slot 0 in \`DEFAULT_TYPE_ORDER\`,… (2026-11-25)
+- [Drum prefers empty day over duplicate](learnings/drum-prefers-empty-day-over-duplicate.md) — When the no-repeat rule skips the reader's last-seen type and no other generator succeeds, the drum deliberately publishes nothing that day … (2026-11-20)
 - [docs/write-up-examples/ folder structure and standalone rendering](learnings/docs-write-up-examples-folder-structure.md) — The \`docs/write-up-examples/\` folder contains 18 files: \`index.html\` (directory of all 16 format examples grouped into families A single-lis… (2026-11-19)
 - [Write-up example corpus data](learnings/write-up-example-corpus-data.md) — Real database data grounds the 16 format examples: n8n saved July 2023 (comeback), Perplexica saved twice, ai-coding-agent saves grew 3 (202… (2026-11-19)
 - [Site styling tokens live in src/app.css](learnings/site-styling-tokens-live-in-src-app-css.md) — The canonical design system for productsear.ch pages is extracted from \`src/app.css\`: Hanken Grotesk + Martian Mono fonts, OKLCH warm-paper … (2026-11-19)
@@ -4501,13 +4671,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-11-20T13
 - [When LLM providers are down, the drum degenerates into consecutive Walk items](learnings/when-llm-providers-are-down-the-drum-degenerates.md) — **The fact (established 2026-11-18):** when the LLM drafting chain is down, The Drum's round-robin degenerates into **consecutive Walk items… (2026-11-18)
 - [Drum 24h cadence clock runs from the last draw — a manual redraw legitimately skips the next morning email](learnings/drum-24h-cadence-clock-runs-from-the-last-draw.md) — **The fact (established 2026-11-13 while answering "should I have gotten an email already?"):** the Drum approval-email cadence is a **24h c… (2026-11-13)
 - [UTOBO_EMAIL_API_KEY was missing from the Railway runtime — local-send success masked the prod gap](learnings/utobo-email-api-key-was-missing-from-the-railway.md) — **The incident (2026-11-12, "Generate new produced no new approval email"):** The Drum approval send failed silently in production — Railway… (2026-11-12)
-- [Railway CLI sets env vars via the \`variable set\` subcommand — the --set flag is legacy](learnings/railway-cli-sets-env-vars-via-the-variable-set.md) — **The gotcha (found 2026-11-12 while wiring \`DRUM_APPROVAL_SECRET\` across environments):** on Railway CLI 5.x (5.62.1), setting env vars goe… (2026-11-12)
-- [GitHub Actions cron is UTC-only — Amsterdam-local schedules drift an hour with DST](learnings/github-actions-cron-is-utc-only-amsterdam-local.md) — **The fact (found 2026-11-12 while retiming the drum draw):** GitHub Actions \`schedule:\` accepts cron expressions in **UTC only** — there is… (2026-11-12)
-- [Feed surfaces link synthetic negative-id listings — public listing routes must accept any integer id](learnings/feed-surfaces-link-synthetic-negative-id-listings.md) — **The coupling (found 2026-11-10, fixed in commit \`e4ecd86\`):** feed surfaces link \`/listings/{id}\` for their drawn items — Drum cards and T… (2026-11-10)
-- [Svelte script blocks terminate at a literal <\/script> — even in comments](learnings/svelte-script-blocks-terminate-at-a-literal.md) — **The gotcha (found 2026-11-10 while adding JSON-LD via a \`JsonLd.svelte\` head component):** (2026-11-10)
-- [The Digest is deactivated at two layers (feature gate + disabled cron); re-arm procedure documented](learnings/the-digest-is-deactivated-at-two-layers-feature.md) — **The state (2026-11-09):** The Digest is deliberately deactivated at BOTH control layers, so no email can go out: (2026-11-09)
-- [GitHub Actions invalid YAML: startup failure with zero jobs; the schedule silently never fires](learnings/github-actions-invalid-yaml-startup-failure-with.md) — **The gotcha (found 2026-11-09):** a \`run:\` value containing \`Drum draw:\` — a \`colon+space\` inside a plain (unquoted) YAML scalar — made \`.g… (2026-11-09)
-- [Wiping feed_items: due = max(created_at), rotation resets, empty state degrades gracefully](learnings/wiping-feed-items-due-max-created-at-rotation.md) — Discovered 2026-11-07 while wiping all Drum items and handing the surface back to the normal draw flow. (2026-11-07)
 
 ## Architecture
 
@@ -4905,9 +5068,9 @@ Sixteen fully-drafted example write-ups — one per Spotlight format — each bu
 
 ## What it documents
 
-- The editorial core of the [the-drum-feed(../entities/the-drum-feed.md)'s planned sibling surface: the **Spotlight feature** (admin search → promote listing(s) → pick format → draft → email approval → \`/spotlight/[slug]\`)
+- The editorial core of the [the-drum-feed](../entities/the-drum-feed.md)'s planned sibling surface: the **Spotlight feature** (admin search → promote listing(s) → pick format → draft → email approval → \`/spotlight/[slug]\`)
 - Format families: **A** single-listing (Teardown, First-Run Guide, Curator's Note, Comeback Review, Underdog vs Default) · **B** clusters (Head-to-Head, Listicle, Alternatives, Toolkit/Stack, Collection Tour) · **C** data research (State-of Report, Trend Brief, Search Demand Memo, Graveyard Report) · **D** explainer/narrative (Field Guide, Workflow Story)
-- Real data used per example: Hindsight (#978), Better Fullstack (#583), HMML (#508766), n8n (#-2, saved 2023), Perplexica (#1343/#711), Paseo/Shannon/AgentOS, GuppyLM/Dot/Doberman/Openship, Fabric & pluto, archetype stats (ai-coding-agent 538 with the 2022:3→2026:492 curve; agent-framework 792; rag-search 120), 30-day intake (458 saves/148 domains), and day-one [search-logging-search-logs(../entities/search-logging-search-logs.md) rows
+- Real data used per example: Hindsight (#978), Better Fullstack (#583), HMML (#508766), n8n (#-2, saved 2023), Perplexica (#1343/#711), Paseo/Shannon/AgentOS, GuppyLM/Dot/Doberman/Openship, Fabric & pluto, archetype stats (ai-coding-agent 538 with the 2022:3→2026:492 curve; agent-framework 792; rag-search 120), 30-day intake (458 saves/148 domains), and day-one [search-logging-search-logs](../entities/search-logging-search-logs.md) rows
 - **Format**: standalone HTML, exact site tokens (Hanken Grotesk + Martian Mono, OKLCH warm-paper palette, #0021FF accent, light/dark) — generated 2026-11-19 in the planning session for the Spotlight feature
 - Generated from: live DB queries (archetype counts, per-year saves, domain concentration, recent saves, search logs, dead-repo scan)
 
@@ -5550,23 +5713,24 @@ Hybrid search needs pre-computed embeddings for the corpus. This script is the o
   "pages/entities/feed-feature-flags.md": `---
 type: Entity
 title: Feed feature flags
-description: Two admin-toggled visibility flags on te9_dev.feed_settings (nav_enabled, homepage_cards_enabled) that show/hide The Drum's nav link and homepage latest-3 block — /feed itself stays reachable.
+description: Master switch (enabled) + two admin-toggled visibility flags on te9_dev.feed_settings — the master takes the whole Drum dark; the visibility flags show/hide the nav link and homepage latest-3 block independently.
 tags: [feed, feature-flags, admin, the-drum]
-timestamp: "2026-11-06T20:33:47.622Z"
+timestamp: "2026-12-02T09:20:00.000Z"
 ---
 
 # Feed feature flags
 
 ## What it is
 
-Two admin-controlled **visibility feature flags** for The Drum's public surfaces, shipped in slice E (commit \`2a72c2a\`) when the user asked to be able to turn the feed off without deleting it:
+Three admin-controlled **visibility feature flags** for The Drum's public surfaces, shipped in slice E (commit \`2a72c2a\`) when the user asked to be able to turn the feed off without deleting it:
 
+- **\`enabled\`** (added 2026-12-02) — the **master switch**: false takes the whole feature dark (all surfaces 404/omit, draws stop) and derives the two visibility flags to false in \`getFeedSettings()\`. Toggled from the admin console's master checkbox; see [the deactivation decision](../../decisions/the-drum-deactivated.md).
 - **\`nav_enabled\`** — whether the \`feed\` link appears in the site nav (\`src/routes/+layout.server.ts\` exposes it; \`+layout.svelte\` hides the link when off).
 - **\`homepage_cards_enabled\`** — whether the homepage shows the 3 latest feed cards in the center space below the TRY chips (\`src/routes/+page.server.ts\` skips the feed query when off; \`+page.svelte\` hides the block).
 
 ## Key properties
 
-- **Visibility flags, not kill switches** — \`/feed\` itself stays reachable when both are off; only the nav entry and homepage block hide.
+- **Visibility flags, not kill switches** — with only these two off, \`/feed\` itself stays reachable; only the nav entry and homepage block hide. The master \`enabled\` switch IS the kill switch (2026-12-02).
 - Both default **on** (\`row?.x ?? true\` in \`src/lib/server/feed/queries.ts\`), so existing deployments/DB rows behave as before.
 - Toggled from the \`/admin/feed\` settings form as \`nav_enabled\` / \`homepage_cards_enabled\` checkboxes, persisted via the existing settings \`patch\` path.
 
@@ -6040,7 +6204,7 @@ type: Entity
 title: The Drum feed
 description: **The Drum** is productsear.ch's corpus-narrated magazine feed — a machine-drafted, human-gated stream of 11 item types — 10 drawing today — published on a **da
 tags: [feed, the-drum, listings, editorial-workflow, slices-a-b-c-live, cron, email-approval, daily-cadence]
-timestamp: "2026-11-25T09:32:10.706Z"
+timestamp: "2026-12-02T09:20:00.000Z"
 ---
 
 # The Drum feed
@@ -6073,7 +6237,7 @@ The Drum turns a static search corpus into a narrated, cadenced surface that giv
 
 ## Details
 
-- **Status**: **slices A–E implemented and live** — slice A \`682ab37\` (data core, \`/feed\`, listing stacks, 4 data generators), slices B+C \`a12812e\` (admin feed console, all 10 generators, LLM drafting, \`/feed/methodology\`), D+E \`2a72c2a\` (receipt-card OG images via [pages/entities/receipt-card-og-image-route](./receipt-card-og-image-route.md), Bluesky share buttons, homepage latest-3 cards, [pages/entities/feed-feature-flags](./feed-feature-flags.md)). Migration + seed ran against the shared Railway DB, so production picks it up immediately. Slice E \`29fa3a8\` then shipped the Digest end-to-end — opt-in subscribers, token unsubscribe, windowed send cursor, admin send-now, weekly cron (see [the-digest-email-digest-pipeline](./the-digest-email-digest-pipeline.md)) — and commits \`b75116c\`/\`746f2a2\` redesigned \`/feed\` and the stack pages around the nine Gestalt principles ([decisions/redesign-the-drum-feed-around-the-nine-gestalt](../../decisions/redesign-the-drum-feed-around-the-nine-gestalt.md)). Remaining: a visual pass on the OG card after a real unfurl.
+- **Status**: **FULLY DEACTIVATED 2026-12-02** — master switch \`feed_settings.enabled=false\` + \`gh workflow disable feed-draw.yml\`; every public surface 404s or omits drum content, draws/approval-emails stop, listing pages stay live (see [the deactivation decision](../../decisions/the-drum-deactivated.md)). Previously: **slices A–E implemented and live** — slice A \`682ab37\` (data core, \`/feed\`, listing stacks, 4 data generators), slices B+C \`a12812e\` (admin feed console, all 10 generators, LLM drafting, \`/feed/methodology\`), D+E \`2a72c2a\` (receipt-card OG images via [pages/entities/receipt-card-og-image-route](./receipt-card-og-image-route.md), Bluesky share buttons, homepage latest-3 cards, [pages/entities/feed-feature-flags](./feed-feature-flags.md)). Migration + seed ran against the shared Railway DB, so production picks it up immediately. Slice E \`29fa3a8\` then shipped the Digest end-to-end — opt-in subscribers, token unsubscribe, windowed send cursor, admin send-now, weekly cron (see [the-digest-email-digest-pipeline](./the-digest-email-digest-pipeline.md)) — and commits \`b75116c\`/\`746f2a2\` redesigned \`/feed\` and the stack pages around the nine Gestalt principles ([decisions/redesign-the-drum-feed-around-the-nine-gestalt](../../decisions/redesign-the-drum-feed-around-the-nine-gestalt.md)). Remaining: a visual pass on the OG card after a real unfurl.
 - **Data core**: \`te9_dev.feed_items\`, \`feed_settings\`, \`search_misses\` tables — dry-run'd then committed via the house \`run-sql.ts\`.
 - **Server core**: \`src/lib/server/feed/\` — types, queries, rotation (catch-and-skip: a failing generator skips its slot instead of blocking the draw), stack queries.
 - **LLM drafting**: \`src/lib/server/feed/llm.ts\` — \`draftText\`/\`draftJson\` over the analyzer's provider chain (z.ai GLM-5 primary → Railway gateway fallback), temperature 0.8, JSON mode with code-fence repair. Throws on total provider failure so the rotation's catch-and-skip moves on.
@@ -6110,8 +6274,10 @@ The Drum turns a static search corpus into a narrated, cadenced surface that giv
 - **Publish contract reworked: 2026-11-12** — **email-first approval gate**: every drawn item is mailed to creatuluw@gmail.com with its preview and Approve / Generate new / Skip this one buttons; nothing auto-publishes anymore ([decisions/drum-items-gate-on-email-approval-preview-approve](../../decisions/drum-items-gate-on-email-approval-preview-approve.md)). Draw cadence moved to **once daily at 06:00 Europe/Amsterdam** (was 1 item / 2 days; first set to 07:00, retimed the same day — [decisions/drum-draw-retimed-to-06-00-amsterdam-cron-05-03](../../decisions/drum-draw-retimed-to-06-00-amsterdam-cron-05-03.md)). The latest drawn item — a LinkedIn search-results listing ("leerkrachten basisonderwijs groningen - Google Zoeken") judged junk — was removed from \`te9_dev\` + the site in the same session (destructive delete per [rules/back-up-and-dry-run-the-restore-before-any](../../rules/back-up-and-dry-run-the-restore-before-any.md)).
 - **Draw retimed 07:00 → 06:00 + first approval email sent: 2026-11-12** — user override within the same session; cron 09:07 → **05:03 UTC** (06:03 Amsterdam CET / 07:03 CEST — drift accepted, see [learnings/github-actions-cron-is-utc-only-amsterdam-local](../../learnings/github-actions-cron-is-utc-only-amsterdam-local.md)); \`DRUM_APPROVAL_SECRET\`/\`DRUM_APPROVAL_EMAIL\` set identically across Railway + GitHub Actions + local \`.env\`; the first real draw ran the full pipeline — Resurrections draft on listing −424 drawn and mailed, skip + bad-token-403 + \`workflow_dispatch\` ("not due, skipping") all verified (commits \`e4ecd86..1b8bb66\`; see [pages/entities/drum-email-approval-pipeline](./drum-email-approval-pipeline.md)).
 - **Rotation no-repeat rule: 2026-11-19** — the drum never draws the type the reader last saw: \`drawNext()\` skips the last published type across the whole candidate loop (owner rule — "never the same drum types after one another"). An empty day beats a duplicate; the Walk's 20-day gap stays as the stricter per-type policy. See [the no-repeat decision](../../decisions/drum-rotation-never-draws-the-same-type-twice.md).
+- **The Drum fully deactivated: 2026-12-02** — commit \`79917f0\`: master switch \`enabled\` on \`feed_settings\` (migration + \`scripts/deactivate-drum.sql\`, row backed up) takes every surface dark — /feed + methodology + /feed.xml 404, sitemap/llms.txt/Link-header drop drum references, listing stacks lose their drum sections, \`drawNext()\` returns null (no approval emails) — plus \`gh workflow disable feed-draw.yml\` (Digest-style two layers). Re-arm: admin console master checkbox + \`gh workflow enable feed-draw.yml\`. See [the deactivation decision](../../decisions/the-drum-deactivated.md).
 - **The Pulse demoted to monthly: 2026-11-25** — commit \`9a78c2e\`: the monthly edition now leads the first due draw of each month (\`pulseEligible()\` gate in \`pulse.ts\` + month-opener preference in \`rotation.ts\`), covering the previous calendar month with calendar-month windows (drift vs the 3 months before, rising domains vs the 10 before) and a covered-month label guard on \`signals.month\`. The two pre-rule November pulses were stamped \`signals.month='November 2026'\`, so December skips and the January window draws a December-covering edition. See [the monthly demotion decision](../../decisions/the-pulse-demoted-to-monthly.md).
 - **The Walk demoted + trail items made clickable: 2026-11-18** — after three consecutive Walks (Nov 14/16/17, LLM outage funnelled every draw into the only never-failing generator — see [learnings/when-llm-providers-are-down-the-drum-degenerates](../../learnings/when-llm-providers-are-down-the-drum-degenerates.md)), the owner demoted Walk to half frequency (20-day minimum gap on published walks, generator gate returns null → fall-through) and made the trail items clickable (\`body.items[].url\` → external links in \`/feed\` cards — data-driven, so the three live cards picked the links up with no migration; see [the demotion decision](../../decisions/the-walk-demoted-to-half-frequency-20-day-minimum.md)).
+- **External-voice copy retrofit + "corpus" → "collection" sweep: 2026-11-28** — the reader questions below cards were written in internal editorial voice; generators now produce external-voice questions (Resurrections "Does it still hold up — or has the internet moved on?", Floor "Which of these gaps would you want filled?", Walk "Which hop surprised you?", Impress the Boss "What would your boss say?"), and all reader-visible drum copy says **"the collection"** instead of "corpus" (standfirsts, digest email footer, \`/feed\` OG description and page copy, \`FEED_TYPES\` blurbs, methodology meta). \`scripts/migration-external-voice.sql\` retro-fixed stored reader-visible text in \`te9_dev.feed_items\` (published items **and** pending drafts — drafts still go out through approval email); internal signals columns untouched. Generators only shape future draws — published items keep what was baked in at draft time, hence the migration. See [the vocabulary decision](../../decisions/user-facing-vocabulary-is-listings-display-terms.md).
 - **Schedule made miss-proof + re-anchored: 2026-11-13** — user asked for the 06:00 Amsterdam email daily "so also still for today": today's approval mail went out immediately via a manual draw (slot had passed), the cadence anchor was rewound to come due exactly at 05:03 UTC, and the cron gained a triple morning window (04:03/05:03/06:03 UTC) plus an evening catch-up (16:03 UTC) — cadence-gated, so redundant attempts no-op and a GitHub-scheduler skip can no longer silently cost a day (commit \`b9ccb22\`; see [decisions/drum-draw-schedule-made-miss-proof-cron-redundancy](../../decisions/drum-draw-schedule-made-miss-proof-cron-redundancy.md), resolving the watch item in [learnings/drum-24h-cadence-clock-runs-from-the-last-draw](../../learnings/drum-24h-cadence-clock-runs-from-the-last-draw.md)).
 `,
   "pages/entities/utobo-email-platform.md": `---
@@ -6556,6 +6722,18 @@ timestamp: "2026-11-06T12:36:26.217Z"
 
 **Rationale / evidence:** 2026-11-06, pushing the SKILL.md sync commit to \`skills.te9.dev\` (commit \`9b84ae6\`) also swept in 7 pre-staged wiki-bot file renames sitting in that repo's index — unrelated changes shipped under a commit message that never mentioned them. A pathspec-scoped commit (\`git commit -- SKILL.md\`) commits only the named paths regardless of what else is staged, so the sweep would have been impossible.
 `,
+  "rules/commit-with-explicit-pathspec-when-unrelated.md": `---
+type: Rule
+title: Commit with explicit pathspec when unrelated staged files exist
+description: When the worktree holds staged files from earlier sessions (here, 69 wiki renames), always pass an explicit pathspec to \`git commit\` — a bare \`git commit\` swept
+tags: [git, house-rule]
+timestamp: "2026-11-25T09:38:49.613Z"
+---
+
+# Commit with explicit pathspec when unrelated staged files exist
+
+When the worktree holds staged files from earlier sessions (here, 69 wiki renames), always pass an explicit pathspec to \`git commit\` — a bare \`git commit\` swept the pre-staged renames into the feature commit. Evidence: this turn's code commit accidentally bundled the pending wiki rename wave; only pure (100%-similarity) renames rode along, but intent was lost.
+`,
   "rules/corroborate-product-repo-matches-with-multi-signal.md": `---
 type: Rule
 title: Corroborate product→repo matches with multi-signal checks; stars never validate homepage/npm links
@@ -6683,6 +6861,7 @@ _Reusable heuristics, guidelines, and conventions will be listed here._
 - [OG endpoint assets must fail soft: lazy-read with try/catch, omit gracefully](./og-endpoint-assets-must-fail-soft-lazy-read-with-try-catch-o.md) - **Guideline:** Any binary asset an OG/social-card renderer depends on (mascot PNG, fonts, future images) must be loaded **tolerantly**: a lazy (memoized) read w
 - [Back up and dry-run the restore before any destructive bulk delete](./back-up-and-dry-run-the-restore-before-any-destructive-bulk-.md) - **Guideline:** Before a destructive bulk DELETE against \`te9_dev\` (e.g. wiping a table like \`feed_items\`), run the three-step interlock — and prove the restore
 - [Verify production runtime env vars before declaring a send pipeline armed](./verify-production-runtime-env-vars-before-declaring-a-send-p.md) - **Guideline:** Before declaring any external-send or API-integration pipeline operational (utobo email, Drum approval mails, The Digest sends, Voyage, chat prov
+- [Commit with explicit pathspec when unrelated staged files exist](./commit-with-explicit-pathspec-when-unrelated-staged-files-ex.md) - When the worktree holds staged files from earlier sessions (here, 69 wiki renames), always pass an explicit pathspec to \`git commit\` — a bare \`git commit\` swept
 `,
   "rules/instrument-grade-design-principles-avoid-banned.md": `---
 type: Rule
@@ -7043,7 +7222,7 @@ timestamp: "2026-11-12T17:01:27.850Z"
 
 **When it applies:** arming or changing any pipeline that calls an external SaaS at runtime from the Railway deployment — especially after wiring a new secret "everywhere".
 
-**Rationale/evidence:** 2026-11-12 — the Drum approval email pipeline looked fully working because the first approval email arrived. It had been sent from the local machine's \`.env\`; the Railway runtime never had \`UTOBO_EMAIL_API_KEY\`, so every production click of "Generate new" silently hit the fail-soft path with no email. Same gap would have broken The Digest's real sends. See [[learnings/utobo-email-api-key-was-missing-from-the-railway-runtime-local-s]].
+**Rationale/evidence:** 2026-11-12 — the Drum approval email pipeline looked fully working because the first approval email arrived. It had been sent from the local machine's \`.env\`; the Railway runtime never had \`UTOBO_EMAIL_API_KEY\`, so every production click of "Generate new" silently hit the fail-soft path with no email. Same gap would have broken The Digest's real sends. See [utobo-email-api-key-was-missing-from-the-railway](../learnings/utobo-email-api-key-was-missing-from-the-railway.md).
 
 **Corollary:** a successful local send is evidence about your laptop, not about production. The three secret stores (local \`.env\`, GitHub Actions secrets, Railway runtime env) are independent copies — arming one does not arm the others.
 `,
@@ -7115,6 +7294,7 @@ var WIKI_PAGES = [
   { path: "decisions/shift-visual-design-to-instrument-grade-precision.md", label: "Shift visual design to instrument-grade precision-tool system (OKLCH)", group: "Decisions" },
   { path: "decisions/store-bookmark-archetypes-as-multi-entry-jsonb-on.md", label: "Store bookmark archetypes as multi-entry JSONB on an app-owned table", group: "Decisions" },
   { path: "decisions/the-drum-converged-q15-a-formal-spec-written.md", label: "The Drum converged (Q15-A) — formal spec written at docs/specs/the-drum.md", group: "Decisions" },
+  { path: "decisions/the-drum-deactivated.md", label: "The Drum fully deactivated — master switch + disabled cron", group: "Decisions" },
   { path: "decisions/the-pulse-demoted-to-monthly.md", label: "The Pulse demoted to monthly — opens each month covering the last month", group: "Decisions" },
   { path: "decisions/the-walk-demoted-to-half-frequency-20-day-minimum.md", label: "The Walk demoted to half frequency (20-day minimum gap) and its trail items made clickable", group: "Decisions" },
   { path: "decisions/trim-sitemap-xml-to-hub-surfaces-only.md", label: "Trim sitemap.xml to hub surfaces only — no individual listing URLs", group: "Decisions" },
@@ -7135,8 +7315,10 @@ var WIKI_PAGES = [
   { path: "learnings/browserclaw-owns-ipv4-9222-harness-chrome-lands-on.md", label: "BrowserClaw owns IPv4 :9222; harness Chrome lands on IPv6 — discover CDP WS URL via curl, not undici fetch", group: "Learnings" },
   { path: "learnings/check-active-js-active-is-user-defined-as-pushed.md", label: "check-active.js: \"active\" is user-defined as pushed within 30 days; --resplit re-splits cached data without API calls", group: "Learnings" },
   { path: "learnings/corpus-schema-facts-raindrop-created-at-analysis.md", label: "Corpus schema facts: raindrop_created_at, analysis who/what/how/when fields, 1,320 messy categories", group: "Learnings" },
+  { path: "learnings/covered-month-guard-uses-signals-month-on-the-last.md", label: "Covered-month guard uses signals.month on the last published pulse", group: "Learnings" },
   { path: "learnings/dark-theme-token-architecture-theme-inline-html.md", label: "Dark theme token architecture: @theme inline + html.dark swap, no hardcoded oklch", group: "Learnings" },
   { path: "learnings/deliberately-untracked-paths-archive.md", label: "Deliberately untracked paths: .archive/ is gitignored (holds .ghtoken); wave-loader-demo.html stays local-only", group: "Learnings" },
+  { path: "learnings/deploy-verification-via-unique-copy-as-probe.md", label: "Deploy verification via unique copy as probe", group: "Learnings" },
   { path: "learnings/docs-write-up-examples-folder-structure.md", label: "docs/write-up-examples/ folder structure and standalone rendering", group: "Learnings" },
   { path: "learnings/don-t-name-a-domain-type-node-in-dom-lib-code.md", label: "Don't name a domain type Node in DOM-lib code — shadowing the global bites", group: "Learnings" },
   { path: "learnings/driving-html-video-nexu-io-headlessly-to-render-a.md", label: "Driving html-video (nexu-io) headlessly to render a product video", group: "Learnings" },
@@ -7150,6 +7332,7 @@ var WIKI_PAGES = [
   { path: "learnings/feed-generators-self-gate-by-returning-null.md", label: "Feed generators self-gate by returning null; rotation falls through", group: "Learnings" },
   { path: "learnings/feed-surfaces-link-synthetic-negative-id-listings.md", label: "Feed surfaces link synthetic negative-id listings — public listing routes must accept any integer id", group: "Learnings" },
   { path: "learnings/fixed-locally-but-never-committed-verify-head.md", label: "Fixed locally but never committed — verify HEAD bytes when prod diverges (OG font incident)", group: "Learnings" },
+  { path: "learnings/generator-gates-can-t-guarantee-calendar-cadence.md", label: "Generator gates can't guarantee calendar cadence — rotation must cooperate", group: "Learnings" },
   { path: "learnings/git-bash-mangles-pid-style-flags-in-taskkill-use.md", label: "Git Bash mangles /PID-style flags in taskkill — use //PID escaping and verify the port is freed", group: "Learnings" },
   { path: "learnings/github-actions-cron-is-utc-only-amsterdam-local.md", label: "GitHub Actions cron is UTC-only — Amsterdam-local schedules drift an hour with DST", group: "Learnings" },
   { path: "learnings/github-actions-invalid-yaml-startup-failure-with.md", label: "GitHub Actions invalid YAML: startup failure with zero jobs; the schedule silently never fires", group: "Learnings" },
@@ -7178,6 +7361,7 @@ var WIKI_PAGES = [
   { path: "learnings/railway-cli-sets-env-vars-via-the-variable-set.md", label: "Railway CLI sets env vars via the `variable set` subcommand — the --set flag is legacy", group: "Learnings" },
   { path: "learnings/raindrop-db-sync-runs-outside-this-repo-published.md", label: "Raindrop→DB sync runs outside this repo; published page count sums all collections", group: "Learnings" },
   { path: "learnings/relevance-floor-0-45-sits-exactly-in-the-measured.md", label: "Relevance floor 0.45 sits exactly in the measured gap between noise and matches", group: "Learnings" },
+  { path: "learnings/rename-passes-must-update-inbound-links.md", label: "Rename passes must update inbound links", group: "Learnings" },
   { path: "learnings/search-demand-memo-is-the-unique-differentiator.md", label: "Search Demand Memo is the unique differentiator", group: "Learnings" },
   { path: "learnings/search-logging-must-be-fire-and-forget.md", label: "Search logging must be fire-and-forget", group: "Learnings" },
   { path: "learnings/select-distinct-order-by-random-is-illegal.md", label: "SELECT DISTINCT ... ORDER BY random() is illegal in Postgres", group: "Learnings" },
@@ -7207,8 +7391,10 @@ var WIKI_PAGES = [
   { path: "learnings/verify-godaddy-dns-writes-by-polling.md", label: "Verify GoDaddy DNS writes by polling the authoritative nameservers — API writes are visible instantly", group: "Learnings" },
   { path: "learnings/voyage-free-tier-rate-limit-3-rpm-10k-tpm-blocks.md", label: "Voyage free-tier rate limit (3 RPM / 10K TPM) blocks bulk backfill without a payment method", group: "Learnings" },
   { path: "learnings/voyage-rerank-2-5-lite-has-run-to-run-rank.md", label: "Voyage rerank-2.5-lite has run-to-run rank variance (±2 positions)", group: "Learnings" },
+  { path: "learnings/w2-rename-playbook-92-slug-sweep.md", label: "W2 rename playbook: 92-slug sweep touched 5 surfaces", group: "Learnings" },
   { path: "learnings/walk-item-urls-were-already-stored-only-human.md", label: "Walk item URLs were already stored, only human renderer ignored them", group: "Learnings" },
   { path: "learnings/when-llm-providers-are-down-the-drum-degenerates.md", label: "When LLM providers are down, the drum degenerates into consecutive Walk items", group: "Learnings" },
+  { path: "learnings/wiki-validator-validates-against-head.md", label: "Wiki validator validates against HEAD, not the worktree", group: "Learnings" },
   { path: "learnings/wiki-note-auto-converts-wikilinks-to-relative.md", label: "wiki_note_* auto-converts wikilinks to relative links — cross-folder references need path-qualified slugs", group: "Learnings" },
   { path: "learnings/wiping-feed-items-due-max-created-at-rotation.md", label: "Wiping feed_items: due = max(created_at), rotation resets, empty state degrades gracefully", group: "Learnings" },
   { path: "learnings/write-up-example-corpus-data.md", label: "Write-up example corpus data", group: "Learnings" },
@@ -7272,6 +7458,7 @@ var WIKI_PAGES = [
   { path: "rules/back-up-and-dry-run-the-restore-before-any.md", label: "Back up and dry-run the restore before any destructive bulk delete", group: "Rules" },
   { path: "rules/brainstorm-pacing-one-idea-one-grill-question-per.md", label: "Brainstorm pacing: one idea + one grill question per turn, branch ledger", group: "Rules" },
   { path: "rules/check-the-index-before-committing-use-pathspec.md", label: "Check the index before committing; use pathspec-scoped commits in repos with pre-staged changes", group: "Rules" },
+  { path: "rules/commit-with-explicit-pathspec-when-unrelated.md", label: "Commit with explicit pathspec when unrelated staged files exist", group: "Rules" },
   { path: "rules/corroborate-product-repo-matches-with-multi-signal.md", label: "Corroborate product→repo matches with multi-signal checks; stars never validate homepage/npm links", group: "Rules" },
   { path: "rules/diagnose-search-misses-stage-by-stage-before.md", label: "Diagnose search misses stage-by-stage before tuning", group: "Rules" },
   { path: "rules/every-view-llm-branch-must-render-an-llm-document.md", label: "Every ?view=llm branch must render an LLM document — including no-parameter fallbacks", group: "Rules" },

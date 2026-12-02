@@ -40,7 +40,7 @@ Continuation of the corpus-feed brainstorm (2026-11-06), resolving the round-13 
 
 - **Q15 final verdict** — asked, awaiting A/B/C. Nothing is implementation-committed until it lands.
 - Parked carried: share expansion · Origin card · methodology detail · default states · accounts (→ phase 2, with Marginalia + Confessions).
-- Interview format per [[rules/interview-questions-ship-with-lettered-options-plus-a-proceed]]; pacing per [[rules/brainstorm-pacing-one-idea-one-grill-question-per-turn-branch]].
+- Interview format per [interview-questions-ship-with-lettered-options](../rules/interview-questions-ship-with-lettered-options.md); pacing per [brainstorm-pacing-one-idea-one-grill-question-per](../rules/brainstorm-pacing-one-idea-one-grill-question-per.md).
 
 ## Consequences if adopted
 

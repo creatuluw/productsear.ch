@@ -3,6 +3,7 @@ type: Decision
 title: "Feed round 13: stream order fixed round-robin; The Backlog in (draw-time drafts + auto-publish); inline editor on all posts; accounts = phase 2; Same Day Last Year pitched (type #12)"
 description: Context
 tags: [[feed, listings, stream-order, round-robin, the-backlog, inline-editor, accounts, editorial-workflow, same-day-last-year, brainstorm, proposed]]
+resource: src/lib/server/feed/rotation.ts
 status: proposed
 supersedes: feed-round-12-wrap-approvals-are-per-item-admin
 timestamp: "2026-11-06T19:35:36.941Z"

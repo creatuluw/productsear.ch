@@ -29,8 +29,12 @@ All user-facing display vocabulary is now **"listings"** (commits `5dca6ca` + `4
 - Rename URLs `/archive` → `/listings` — rejected: user asked for display terms only; existing `/archive` links (shareable, indexed) would break.
 - Keep "archive"/"corpus" in copy — rejected: inconsistent vocabulary for the same thing users can search.
 
+## Extension — The Drum never says "corpus" (2026-11-28)
+
+The same rule reached The Drum's reader-visible copy in a second sweep: **readers never see "corpus" — it's "the collection"**. The feed's generator comments, standfirsts, digest email footer, `/feed` OG description and page copy, and the `FEED_TYPES` blurbs in `src/lib/server/feed/types.ts` were swept corpus → collection (e.g. "what the collection drew", "first appearance in the collection"). Stored reader-visible text in `te9_dev.feed_items` (published items and pending drafts) was retro-fixed by `scripts/migration-external-voice.sql`, which also rewrote the internal-voice reader questions in external voice ("Still relevant — or graveyard material?" → "Does it still hold up — or has the internet moved on?" etc.). Internal code comments and schema prose may keep "corpus" — only reader-visible copy is bound by this rule.
+
 ## Consequences
 
 - The display/URL mismatch (`/archive` serves the "listings" page) is **intentional** — do not "fix" it by renaming routes.
 - Internal vocabulary is unchanged: the DB corpus, `llms.ts` (`corpusOverviewMd()`), schema docs, and prose about the data still say "corpus"/"archive" where they refer to internals, not UI copy.
-- New user-facing copy should say "listings", never "corpus" or "archive" — see [sweep-every-render-path-when-renaming-display](../rules/sweep-every-render-path-when-renaming-display.md).
+- New user-facing copy should say "listings" (data surfaces) or "the collection" (Drum/digest copy), never "corpus" or "archive" — see [sweep-every-render-path-when-renaming-display](../rules/sweep-every-render-path-when-renaming-display.md).

@@ -51,3 +51,4 @@ _Major decisions and direction shifts (ADRs) will be listed here._
 - [Drum draw schedule made miss-proof (cron redundancy)](./drum-draw-schedule-made-miss-proof-cron-redundancy.md) - Context
 - [The Walk demoted to half frequency (20-day minimum gap) and its trail items made clickable](./the-walk-demoted-to-half-frequency-20-day-minimum.md) - Context
 - [Drum rotation never draws the same type twice in a row](./drum-rotation-never-draws-the-same-type-twice.md) - Context
+- [The Drum fully deactivated — master switch + disabled cron](./the-drum-deactivated.md) - Context
