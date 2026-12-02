@@ -24,14 +24,24 @@ const demoSlug = 'demo-report-by-tomorrow';
 if (await exists(demoSlug)) {
 	console.log('[seed] published demo post already exists — skipping posts');
 } else {
-	// real corpus picks: reporting/BI-shaped listings
-	const picks = await db.execute<{ id: number; title: string; url: string; domain: string | null; purpose: string | null }>(sql`
-		SELECT b.id, b.title, b.url, b.domain, a.purpose
-		FROM te9_dev.bookmarks b
-		LEFT JOIN te9_dev.bookmark_analysis a ON a.bookmark_id = b.id
-		WHERE a.purpose ILIKE ANY(ARRAY['%report%', '%dashboard%', '%bi %', '%analytics%'])
-		ORDER BY b.raindrop_created_at DESC
-		LIMIT 3`);
+	// real corpus picks via the same hybrid search the pipeline uses — naive
+	// keyword ILIKE matching surfaced irrelevant items (fixed 2026-12-02)
+	const { hybridSearch } = await import('../src/lib/server/search.js');
+	const pickQueries = [
+		'ask questions in plain english and get answers from your database',
+		'build charts and dashboards from data without coding',
+		'turn spreadsheet data into a shareable report fast'
+	];
+	const seen = new Set<number>();
+	const picks: Array<{ id: number; title: string; url: string; domain: string | null; purpose: string | null }> = [];
+	for (const q of pickQueries) {
+		const res = await hybridSearch(q, 1, 5);
+		for (const r of res.results ?? []) {
+			if (picks.length >= 3) break;
+			if (seen.has(r.id)) continue;
+			seen.add(r.id);
+		picks.push({ id: r.id, title: r.title, url: r.url, domain: r.domain ?? null, purpose: r.purpose ?? null });
+	}
 
 	const specBody = [
 		'# SPEC: build tomorrow-morning report',
