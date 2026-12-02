@@ -34,7 +34,8 @@ export interface Stack {
 	walk: WalkNeighbor[];
 }
 
-export async function getStack(id: number): Promise<Stack | null> {
+export async function getStack(id: number, opts: { drum?: boolean } = {}): Promise<Stack | null> {
+	const drum = opts.drum ?? true;
 	const rows = await db.execute<{
 		id: number;
 		title: string;
@@ -58,24 +59,7 @@ export async function getStack(id: number): Promise<Stack | null> {
 	const row = rows[0];
 	if (!row) return null;
 
-	// The Walk: embedding nearest neighbors (pgvector cosine), unranked —
-	// raw vector distance, no rerank. The serendipity layer, not a search.
-	const walk = await db.execute<{
-		id: number;
-		title: string;
-		url: string;
-		domain: string | null;
-		distance: number;
-	}>(sql`
-		SELECT b.id, b.title, b.url, b.domain,
-		       (e.embedding <=> src.embedding) AS distance
-		FROM te9_dev.bookmark_embeddings src
-		JOIN te9_dev.bookmark_embeddings e ON e.bookmark_id <> src.bookmark_id
-		JOIN te9_dev.bookmarks b ON b.id = e.bookmark_id
-		WHERE src.bookmark_id = ${id}
-		ORDER BY e.embedding <=> src.embedding
-		LIMIT 4`);
-
+	// drum deactivated? keep the listing page, drop the drum queries entirely
 	return {
 		listing: {
 			id: row.id,
@@ -89,7 +73,23 @@ export async function getStack(id: number): Promise<Stack | null> {
 			howToUse: row.how_to_use,
 			whenToUse: row.when_to_use
 		},
-		items: await listByListing(id),
-		walk
+		items: drum ? await listByListing(id) : [],
+		walk: drum
+			? await db.execute<{
+					id: number;
+					title: string;
+					url: string;
+					domain: string | null;
+					distance: number;
+				}>(sql`
+					SELECT b.id, b.title, b.url, b.domain,
+					       (e.embedding <=> src.embedding) AS distance
+					FROM te9_dev.bookmark_embeddings src
+					JOIN te9_dev.bookmark_embeddings e ON e.bookmark_id <> src.bookmark_id
+					JOIN te9_dev.bookmarks b ON b.id = e.bookmark_id
+					WHERE src.bookmark_id = ${id}
+					ORDER BY e.embedding <=> src.embedding
+					LIMIT 4`)
+			: []
 	};
 }

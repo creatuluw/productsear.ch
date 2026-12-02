@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { ARCHETYPES } from '$lib/archetypes';
+import { getFeedSettings } from '$lib/server/feed/queries';
 import type { RequestHandler } from './$types';
 
 // llms.txt — the curated index of this site for LLMs and AI agents
@@ -29,6 +30,18 @@ export const GET: RequestHandler = async () => {
 			`- [${a.name}](${ORIGIN}/collections/${a.slug}): listings tagged "${a.name.toLowerCase()}"`
 	).join('\n');
 
+	// the drum dark? drop its surfaces from the agent index entirely
+	const drum = (await getFeedSettings()).enabled;
+	const drumSurfaces = drum
+		? `- [The Drum](${ORIGIN}/feed): editorial cards on how a listing can change or enrich a life and its ambitions
+- [How the Drum works](${ORIGIN}/feed/methodology)
+- [RSS feed](${ORIGIN}/feed.xml): The Drum as RSS 2.0
+`
+		: '';
+	const drumNote = drum
+		? ' — same metadata, plus drum cards and embedding neighbors ("The Walk")'
+		: '';
+
 	const md = `# productsear.ch
 
 > Semantic search over a curated corpus of ${total.toLocaleString('en-US')} developer tools, digital products and open-source projects. Every entry carries purpose / how / when metadata so you can judge fit without opening the link.
@@ -44,10 +57,7 @@ export const GET: RequestHandler = async () => {
 - [Home / search](${ORIGIN}/): natural-language search; results explain what each listing does, how to use it, and when it fits
 - [Listings archive](${ORIGIN}/archive): every entry, newest first, paginated
 - [Collections](${ORIGIN}/collections): the corpus rolled up into ${ARCHETYPES.length} archetypes
-- [The Drum](${ORIGIN}/feed): one draw every 48h — editorial cards on how a listing can change or enrich a life and its ambitions
-- [How the Drum works](${ORIGIN}/feed/methodology)
-- [RSS feed](${ORIGIN}/feed.xml): The Drum as RSS 2.0
-- [llms.txt](${ORIGIN}/llms.txt): this file
+${drumSurfaces}- [llms.txt](${ORIGIN}/llms.txt): this file
 - [XML sitemap](${ORIGIN}/sitemap.xml): hub surfaces and the ${ARCHETYPES.length} collections (listing pages are crawled via the archive)
 
 ## Collections
@@ -57,7 +67,7 @@ ${collections}
 ## Data notes
 
 - ${recent.toLocaleString('en-US')} entries added in the last 30 days; corpus last synced ${synced}
-- Listing pages live at \`${ORIGIN}/listings/{id}\` — same metadata, plus drum cards and embedding neighbors ("The Walk")
+- Listing pages live at \`${ORIGIN}/listings/{id}\` — same metadata${drumNote}
 - Hybrid retrieval: pgvector cosine + PostgreSQL full-text, reciprocal-rank-fusion, cross-encoder reranked, relevance floor 0.45
 - robots.txt: AI crawlers explicitly welcome
 - Analytics are cookieless (Plausible); no tracking on API or markdown surfaces

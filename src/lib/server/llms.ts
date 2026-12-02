@@ -15,7 +15,7 @@ import {
 	methodologyLlmView,
 	searchLlmView
 } from '$lib/server/llmview';
-import { listPublished } from '$lib/server/feed/queries';
+import { listPublished, getFeedSettings } from '$lib/server/feed/queries';
 import { nextDueInfo } from '$lib/server/feed/rotation';
 import { getStack } from '$lib/server/feed/stack';
 
@@ -76,7 +76,8 @@ export async function corpusOverviewMd(): Promise<string> {
 		'- Search: `GET https://productsear.ch/api/search?q=<problem-shape>&page=N` — JSON; add `&format=md` for markdown output',
 		'- This page with a query: append `&q=<query>` to get rendered results',
 		'- Full usage guide: https://productsear.ch/skill.md',
-		'- Site map for agents: https://productsear.ch/llms.txt — RSS: https://productsear.ch/feed.xml',
+		'- Site map for agents: https://productsear.ch/llms.txt' +
+			((await getFeedSettings()).enabled ? ' — RSS: https://productsear.ch/feed.xml' : ''),
 		'- Browse by archetype: ' +
 			groups
 				.slice(0, 10)
@@ -197,18 +198,24 @@ export async function llmMarkdown(url: URL): Promise<Response | null> {
 	}
 
 	if (pathname === '/feed') {
+		// the drum dark? fall through — the page load 404s behind this
+		if (!(await getFeedSettings()).enabled) return null;
 		const items = await listPublished(50);
 		const due = await nextDueInfo();
 		return mdResponse(feedLlmView(items, due));
 	}
 
 	if (pathname === '/feed/methodology') {
+		if (!(await getFeedSettings()).enabled) return null;
 		return mdResponse(methodologyLlmView());
 	}
 
 	const listingMatch = pathname.match(/^\/listings\/(\d+)$/);
 	if (listingMatch) {
-		const stack = await getStack(Number(listingMatch[1]));
+		// drum dark → drumless stack (listing metadata only), still markdown
+		const stack = await getStack(Number(listingMatch[1]), {
+			drum: (await getFeedSettings()).enabled
+		});
 		if (!stack)
 			return new Response('listing not found\n', {
 				status: 404,

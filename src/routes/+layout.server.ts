@@ -6,6 +6,7 @@ import type { LayoutServerLoad } from './$types';
 export const load: LayoutServerLoad = async () => {
 	const settings = await getFeedSettings();
 	return {
+		feedEnabled: settings.enabled,
 		feedNav: settings.navEnabled,
 		feedHomepageCards: settings.homepageCardsEnabled
 	};

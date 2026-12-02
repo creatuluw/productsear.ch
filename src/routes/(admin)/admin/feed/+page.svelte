@@ -97,6 +97,10 @@
 			>{(data.settings.typeOrder.length > 0 ? data.settings.typeOrder : data.defaultOrder).join('\n')}</textarea>
 		</label>
 		<label class="flex items-center gap-2 font-mono text-xs text-ink-soft">
+			<input type="checkbox" name="enabled" checked={data.settings.enabled} class="accent-[var(--accent)]" />
+			<strong class="font-semibold">the drum — master switch</strong> (off = whole feature dark: /feed 404s, no draws, no RSS)
+		</label>
+		<label class="flex items-center gap-2 font-mono text-xs text-ink-soft">
 			<input type="checkbox" name="digest_enabled" checked={data.settings.digestEnabled} class="accent-[var(--accent)]" />
 			the digest (email edition via utobo) — currently dark by default
 		</label>

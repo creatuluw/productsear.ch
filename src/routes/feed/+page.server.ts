@@ -1,14 +1,18 @@
-import { listPublished } from '$lib/server/feed/queries';
+import { error } from '@sveltejs/kit';
+import { getFeedSettings, listPublished } from '$lib/server/feed/queries';
 import { nextDueInfo } from '$lib/server/feed/rotation';
 import { feedLlmView } from '$lib/server/llmview';
 import { FEED_TYPE_BY_SLUG, type FeedType } from '$lib/server/feed/types';
 import type { PageServerLoad } from './$types';
 
-// The Drum — the corpus feed. Stream of published items, newest first, plus
+// The Drum — the collection feed. Stream of published items, newest first, plus
 // the rotation state (cadence, next draw, next type) for the drum header.
 // Type display names are resolved server-side: +page.svelte must not import
 // from $lib/server (SvelteKit blocks it in client code).
 export const load: PageServerLoad = async ({ url }) => {
+	// master switch off — the drum is dark, the surface 404s
+	if (!(await getFeedSettings()).enabled) error(404, 'not found');
+
 	const typeInfo = await nextDueInfo();
 	const typeName = (t: FeedType) => FEED_TYPE_BY_SLUG.get(t)?.name ?? t;
 	// identical shape in both branches — SvelteKit types PageData from the union

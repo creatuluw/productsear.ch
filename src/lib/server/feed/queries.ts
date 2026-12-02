@@ -8,6 +8,8 @@ import { db } from '../db';
 import { DEFAULT_CADENCE_HOURS, type FeedItem, type FeedItemBody, type FeedType } from './types';
 
 export interface FeedSettings {
+	/** master switch — false takes the whole feature dark (2026-12-02) */
+	enabled: boolean;
 	cadenceHours: number;
 	digestEnabled: boolean;
 	typeOrder: FeedType[];
@@ -19,26 +21,32 @@ export interface FeedSettings {
 
 export async function getFeedSettings(): Promise<FeedSettings> {
 	const rows = await db.execute<{
+		enabled: boolean;
 		cadence_hours: number;
 		digest_enabled: boolean;
 		type_order: unknown;
 		nav_enabled: boolean;
 		homepage_cards_enabled: boolean;
 	}>(
-		sql`SELECT cadence_hours, digest_enabled, type_order, nav_enabled, homepage_cards_enabled FROM te9_dev.feed_settings WHERE id = true`
+		sql`SELECT enabled, cadence_hours, digest_enabled, type_order, nav_enabled, homepage_cards_enabled FROM te9_dev.feed_settings WHERE id = true`
 	);
 	const row = rows[0];
 	const order = (row?.type_order as FeedType[] | undefined) ?? [];
+	// master switch: enabled=false derives the visibility flags to false so the
+	// nav link, homepage cards and everything keyed on them go dark in one place
+	const enabled = row?.enabled ?? true;
 	return {
+		enabled,
 		cadenceHours: row?.cadence_hours ?? DEFAULT_CADENCE_HOURS,
 		digestEnabled: row?.digest_enabled ?? false,
 		typeOrder: order.length > 0 ? order : [],
-		navEnabled: row?.nav_enabled ?? true,
-		homepageCardsEnabled: row?.homepage_cards_enabled ?? true
+		navEnabled: enabled && (row?.nav_enabled ?? true),
+		homepageCardsEnabled: enabled && (row?.homepage_cards_enabled ?? true)
 	};
 }
 
 export async function updateFeedSettings(patch: {
+	enabled?: boolean;
 	cadenceHours?: number;
 	digestEnabled?: boolean;
 	typeOrder?: FeedType[];
@@ -47,6 +55,7 @@ export async function updateFeedSettings(patch: {
 }): Promise<void> {
 	await db.execute(sql`
 		UPDATE te9_dev.feed_settings SET
+			enabled = ${patch.enabled ?? sql`enabled`},
 			cadence_hours = ${patch.cadenceHours ?? sql`cadence_hours`},
 			digest_enabled = ${patch.digestEnabled ?? sql`digest_enabled`},
 			type_order = ${patch.typeOrder ? JSON.stringify(patch.typeOrder) : sql`type_order`}::jsonb,

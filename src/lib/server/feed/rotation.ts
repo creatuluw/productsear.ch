@@ -9,6 +9,8 @@ import { GENERATORS } from './generators';
 import { pulseEligible } from './generators/pulse';
 
 export interface DueInfo {
+	/** master switch — false takes the whole drum dark */
+	enabled: boolean;
 	due: boolean;
 	/** the type the rotation would draw next (null when no order) */
 	nextType: FeedType | null;
@@ -39,6 +41,7 @@ export async function nextDueInfo(): Promise<DueInfo> {
 	const pulseLeads = order.includes('pulse') && (await pulseEligible());
 
 	return {
+		enabled: settings.enabled,
 		due,
 		nextType: pulseLeads ? 'pulse' : order.length > 0 ? order[draws % order.length] : null,
 		lastDrawAt: last,
@@ -55,6 +58,9 @@ export async function nextDueInfo(): Promise<DueInfo> {
  */
 export async function drawNext(force = false): Promise<FeedItem | null> {
 	const info = await nextDueInfo();
+	// master switch off — the drum is dark: no draws, no drafts, no approval
+	// email (covers the cron slots and the admin draw-now alike)
+	if (!info.enabled) return null;
 	if (!force && !info.due) return null;
 
 	const draws = await totalDraws();

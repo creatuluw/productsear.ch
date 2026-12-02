@@ -23,7 +23,7 @@ const force = process.argv.includes('--force');
 const info = await nextDueInfo();
 const nameOf = (slug: string | null) => (slug ? (FEED_TYPE_BY_SLUG.get(slug)?.name ?? slug) : '—');
 console.log(
-	`[drum] cadence=${info.cadenceHours}h · order=[${info.typeOrder.join(', ')}] · ` +
+	`[drum] master=${info.enabled ? 'on' : 'OFF (feature deactivated)'} · cadence=${info.cadenceHours}h · order=[${info.typeOrder.join(', ')}] · ` +
 		`last draw=${info.lastDrawAt ?? 'never'} · next type=${nameOf(info.nextType)} · ` +
 		`next draw due at=${info.nextDrawAt ?? 'now'} (${info.due ? 'DUE' : 'waiting'})`
 );

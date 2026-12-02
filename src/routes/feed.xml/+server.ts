@@ -1,4 +1,5 @@
-import { listPublished } from '$lib/server/feed/queries';
+import { error } from '@sveltejs/kit';
+import { getFeedSettings, listPublished } from '$lib/server/feed/queries';
 import type { RequestHandler } from './$types';
 
 // The Drum as RSS 2.0 — announced site-wide via <link rel="alternate">
@@ -24,6 +25,8 @@ function rfc822(iso: string | null): string {
 }
 
 export const GET: RequestHandler = async () => {
+	// master switch off — the drum is dark, the feed 404s
+	if (!(await getFeedSettings()).enabled) error(404, 'not found');
 	const items = await listPublished(50);
 
 	const entries = items

@@ -70,6 +70,12 @@
 	}
 </script>
 
+<svelte:head>
+	{#if data?.feedEnabled}
+		<link rel="alternate" type="application/rss+xml" title="The Drum — productsear.ch" href="/feed.xml" />
+	{/if}
+</svelte:head>
+
 <div class="flex min-h-dvh flex-col">
 	<header
 		class="sticky top-0 z-20 border-b border-ink/10 bg-canvas/90 backdrop-blur supports-[backdrop-filter]:bg-canvas/75"

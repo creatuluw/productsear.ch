@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit';
 import { wantsRawMarkdown, llmMarkdown } from '$lib/server/llms';
+import { getFeedSettings } from '$lib/server/feed/queries';
 
 // ?view=llm content negotiation: LLM/API clients (no Accept: text/html, raw=1,
 // or an LLM/script user agent — see MARKDOWN_USER_AGENTS) get raw text/markdown
@@ -17,9 +18,9 @@ const PRIVATE_PREFIXES = ['/admin', '/api/auth', '/api/digest', '/digest'];
 
 const LINK_DISCOVERY = [
 	'</llms.txt>; rel="llms-txt"; type="text/markdown"',
-	'</sitemap.xml>; rel="sitemap"; type="application/xml"',
-	'</feed.xml>; rel="alternate"; type="application/rss+xml"; title="The Drum"'
-].join(', ');
+	'</sitemap.xml>; rel="sitemap"; type="application/xml"'
+];
+const LINK_RSS = '</feed.xml>; rel="alternate"; type="application/rss+xml"; title="The Drum"';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	// never intercept SvelteKit's client-navigation data requests (event.url is
@@ -35,7 +36,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 		res.headers.set('X-Robots-Tag', 'noindex, nofollow');
 	}
 	if ((res.headers.get('content-type') ?? '').includes('text/html')) {
-		res.headers.append('Link', LINK_DISCOVERY);
+		// the drum dark? its RSS advertisement drops out of discovery
+		const link = (await getFeedSettings()).enabled ? [...LINK_DISCOVERY, LINK_RSS] : LINK_DISCOVERY;
+		res.headers.append('Link', link.join(', '));
 	}
 	return res;
 };

@@ -1,4 +1,5 @@
 import { ARCHETYPES } from '$lib/archetypes';
+import { getFeedSettings } from '$lib/server/feed/queries';
 import type { RequestHandler } from './$types';
 
 // XML sitemap — hub surfaces + collections only. Individual listing pages are
@@ -18,7 +19,11 @@ function esc(s: string): string {
 }
 
 export const GET: RequestHandler = async () => {
-	const paths = ['/', '/archive', '/collections', '/feed', '/feed/methodology', '/skill.md'];
+	// the drum dark? drop its hub surfaces from the sitemap
+	const feedPaths = (await getFeedSettings()).enabled
+		? ['/feed', '/feed/methodology']
+		: [];
+	const paths = ['/', '/archive', '/collections', ...feedPaths, '/skill.md'];
 	const urls = paths.map((p) => `\t<url>\n\t\t<loc>${esc(ORIGIN + p)}</loc>\n\t</url>`);
 	for (const a of ARCHETYPES) {
 		urls.push(`\t<url>\n\t\t<loc>${esc(`${ORIGIN}/collections/${a.slug}`)}</loc>\n\t</url>`);
