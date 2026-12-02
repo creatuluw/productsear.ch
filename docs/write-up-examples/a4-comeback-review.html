@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>n8n, two years later: the automation tool that grew agents · spotlight example · productsear.ch</title>
+<style>
+/* Spotlight write-up examples — exact productsear.ch design system.
+   Tokens mirror src/app.css: OKLCH, neutrals tinted to hue 165, light + dark. */
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap');
+
+:root {
+	color-scheme: light;
+	--canvas: oklch(0.985 0.004 165);
+	--surface: oklch(0.995 0.003 165);
+	--ink: oklch(0.22 0.012 165);
+	--ink-soft: oklch(0.48 0.012 165);
+	--ink-faint: oklch(0.7 0.01 165);
+	--accent: oklch(0.468 0.303 264.2);
+	--accent-hover: oklch(0.411 0.264 264.2);
+	--success: oklch(0.55 0.11 165);
+	--danger: oklch(0.54 0.16 27);
+	--signal: oklch(0.68 0.14 70);
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--canvas: oklch(0.185 0.01 165);
+		--surface: oklch(0.225 0.012 165);
+		--ink: oklch(0.92 0.01 165);
+		--ink-soft: oklch(0.7 0.012 165);
+		--ink-faint: oklch(0.52 0.012 165);
+		--accent: oklch(0.72 0.15 264.2);
+		--accent-hover: oklch(0.78 0.14 264.2);
+		--success: oklch(0.75 0.12 165);
+		--danger: oklch(0.68 0.15 27);
+		--signal: oklch(0.78 0.14 70);
+	}
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+	background: var(--canvas);
+	color: var(--ink);
+	font-family: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+	font-weight: 400;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+/* top bar — mirrors the site's hairline header */
+.topbar { border-bottom: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); background: var(--surface); }
+.topbar-in { display: flex; align-items: baseline; gap: 14px; padding: 14px 24px; max-width: 760px; margin: 0 auto; }
+.brand { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.brand:hover { color: var(--accent); }
+.crumb { font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+
+main { padding: 44px 0 64px; }
+
+/* mono eyebrow — the site's label voice */
+.eyebrow {
+	font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+	color: var(--ink-faint);
+	display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.eyebrow .chip {
+	border: 1px solid color-mix(in oklch, var(--ink) 15%, transparent);
+	border-radius: 999px; padding: 2px 9px; color: var(--ink-soft); font-size: 10px;
+}
+
+h1 {
+	margin-top: 14px;
+	font-size: 32px; line-height: 1.18; font-weight: 700; letter-spacing: -0.025em;
+	color: var(--ink);
+}
+.standfirst {
+	margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--ink-soft); max-width: 65ch;
+}
+.meta {
+	margin-top: 16px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 11px; color: var(--ink-faint); line-height: 1.7;
+}
+.meta a { color: var(--ink-faint); }
+
+/* article body */
+.body { margin-top: 34px; }
+.body p { font-size: 15px; line-height: 1.7; color: var(--ink-soft); margin-top: 14px; max-width: 65ch; }
+.body p:first-child { margin-top: 0; }
+.body strong { color: var(--ink); font-weight: 600; }
+.body em { color: var(--ink); }
+.body a { color: var(--accent); text-decoration: none; }
+.body a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 2px; }
+.body h2 {
+	margin-top: 34px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink);
+}
+.body ul, .body ol { margin-top: 14px; padding-left: 20px; max-width: 62ch; }
+.body li { font-size: 15px; line-height: 1.65; color: var(--ink-soft); margin-top: 6px; }
+.body li strong { color: var(--ink); }
+
+/* question — the drum's reader-question voice, accent mono */
+.question {
+	margin-top: 30px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 12px; color: var(--accent); max-width: 65ch; line-height: 1.6;
+}
+
+/* listing card — the site's bounded card region */
+.card {
+	margin-top: 16px; border: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
+	border-radius: 10px; background: var(--surface); padding: 16px 18px;
+}
+.card .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card .card-title { font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.card .card-title a { color: var(--ink); }
+.card .card-title a:hover { color: var(--accent); }
+.card .card-domain { font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; color: var(--ink-faint); }
+.card .card-purpose { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.card .card-facts {
+	margin-top: 10px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 10px; color: var(--ink-faint); display: flex; gap: 14px; flex-wrap: wrap;
+}
+
+/* evidence box — real corpus numbers, data-forward */
+.evidence {
+	margin-top: 20px; border-left: 2px solid color-mix(in oklch, var(--accent) 45%, transparent);
+	padding: 10px 0 10px 16px;
+	font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 11px; line-height: 1.9;
+	color: var(--ink-soft);
+}
+.evidence .ev-label { color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; font-size: 9px; }
+
+/* comparison table */
+table { margin-top: 18px; width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+	text-align: left; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+	padding: 8px 10px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
+}
+td { padding: 10px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink-soft); vertical-align: top; line-height: 1.5; }
+td:first-child { font-weight: 600; color: var(--ink); }
+
+/* footer */
+footer { border-top: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); margin-top: 40px; }
+.footer-in {
+	max-width: 760px; margin: 0 auto; padding: 20px 24px;
+	font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; line-height: 1.8; color: var(--ink-faint);
+}
+
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+<a class="brand" href="https://productsear.ch">productsear.ch</a>
+<span class="crumb">spotlight · format example — not published</span>
+</div></header>
+<main class="wrap">
+	<div class="eyebrow">
+		<span class="chip">family a · single listing</span> format example 04/16 · comeback review
+	</div>
+	<h1>n8n, two years later: the automation tool that grew agents</h1>
+	<p class="standfirst">This listing was saved on 24 July 2023, back when n8n was "just" a fair-code workflow automation platform. More than two years later it's time to put an old save on trial: does it still deserve its place in a collection that now revolves around agents?</p>
+	<p class="meta">sources: te9_dev listing #-2 · saved 2023-07-24 · archetype: devops-deploy / automation-workflow · 863-day gap since save</p>
+
+	<div class="body">
+		<h2>Saved then — why it earned the bookmark</h2>
+		<p>In 2023 the case for n8n was simple: build, deploy, and manage workflows on a visual canvas with <strong>400+ integrations</strong>, self-hosted if you want, cloud if you don't. The collected how-to notes still hold — a one-line shell script gets you a local instance and the visual editor at localhost:5678. As an automation tool it was already a solid save.</p>
+
+		<h2>What changed since</h2>
+		<p>The reason this old bookmark matters again is in the listing's own title, which our current analysis now reads differently than it did in 2023: <strong>"workflow automation platform with native AI capabilities"</strong>. The canvas that used to wire webhooks to spreadsheets now builds and runs AI agents on it — the visual graph n8n always had turns out to be a natural shape for agent orchestration, and the self-hosting posture that was merely nice in 2023 is suddenly strategic once the workflows carry model traffic.</p>
+
+		<h2>Still relevant, or superseded?</h2>
+		<p>Not superseded — promoted. The corpus itself tells the story: this collection now holds <strong>98 automation-workflow listings</strong>, and most of the newer arrivals either imitate n8n's shape or plug into it. The category grew around the bookmark rather than past it. The honest caveat: if you want pure code-first agent orchestration, canvas-first tools will feel constrainy — that's a preference, not a defect.</p>
+
+		<h2>Verdict</h2>
+		<p>Keep. A 2023 save that walked into the agent era without changing its address — rare, and exactly why this collection re-triplies old bookmarks instead of treating them as sediment.</p>
+
+		<div class="evidence">
+			<span class="ev-label">corpus evidence</span><br>
+			automation-workflow: 98 listings · devops-deploy: 171 listings<br>
+			saved 2023-07-24 — one of the oldest active saves in the corpus (3,764 total listings)<br>
+			stack page: /listings/-2
+		</div>
+	</div>
+
+	<p class="question">Which of your own two-year-old bookmarks has quietly leveled up while you weren't looking? Worth a re-trial before you delete it.</p>
+</main>
+<footer><div class="footer-in">Spotlight format example — drafted from live te9_dev corpus data, 2026-11-19. Human-gated before any real publish. Format 04 of 16 in the Spotlight feature workflow.</div></footer>
+</body>
+</html>

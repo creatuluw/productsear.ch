@@ -87,7 +87,13 @@
 				{data.pending.length} pending suggestions
 			</p>
 		</div>
-		<div class="ml-auto flex gap-2">
+		<div class="ml-auto flex items-center gap-3">
+			<form method="POST" action="?/resolvepublic" use:enhance>
+				<label class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider cursor-pointer {data.resolvePublic ? 'text-accent' : 'text-ink-faint'}">
+					<input type="checkbox" name="resolve_public" checked={data.resolvePublic} class="accent-accent h-3.5 w-3.5" onchange="this.form.requestSubmit()" />
+					public
+				</label>
+			</form>
 			<form method="POST" action="?/sendballot" use:enhance>
 				<button type="submit" class={btnClass} title="Generate + email this week's 3 synopses"><Send size={13} /> send ballot</button>
 			</form>

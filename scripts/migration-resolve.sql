@@ -65,3 +65,8 @@ ALTER TABLE te9_dev.resolve_posts
 -- items its solutions were chosen from (queryable article <-> items link)
 ALTER TABLE te9_dev.resolve_posts
 	ADD COLUMN IF NOT EXISTS article_tags text[] NOT NULL DEFAULT '{}';
+
+-- resolve public toggle: when true, /resolve appears in the site nav for
+-- everyone (not just logged-in admins) and is listed in sitemap/llms.txt
+ALTER TABLE te9_dev.feed_settings
+	ADD COLUMN IF NOT EXISTS resolve_public boolean NOT NULL DEFAULT false;

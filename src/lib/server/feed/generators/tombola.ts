@@ -1,5 +1,5 @@
 // The Tombola — the drum pulls from the last 10 saves and narrates the one
-// most in tune with current corpus signals (spec Q9-B: corpus-derived scoring,
+// most in tune with current collection signals (spec Q9-B: corpus-derived scoring,
 // same brain as The Pulse). Score = how much the candidate's archetypes are
 // drifting upward in the last 30 days, plus a small recency nudge.
 
@@ -46,7 +46,7 @@ export async function generateTombola(): Promise<GeneratorResult | null> {
 
 	if (rows.length === 0) return null;
 
-	// corpus signal: how much each archetype appears in the last 30 days of saves
+	// collection signal: how much each archetype appears in the last 30 days of saves
 	const drift = await db.execute<{ archetype: string; n: number }>(sql`
 		SELECT t.archetype, count(*)::int AS n
 		FROM te9_dev.bookmarks b

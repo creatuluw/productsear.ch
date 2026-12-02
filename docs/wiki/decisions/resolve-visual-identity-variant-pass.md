@@ -11,7 +11,7 @@ timestamp: "2026-12-02T15:00:00.000Z"
 
 ## Context
 
-Grill Q14 (turn 14) asked what resolve should look like. Resolve is reading-first content — a five-tab structured article with long-form prose — not the app-like search surface the warm-paper instrument system was built for. The homepage redesign (2026-12-02) ran a live design-variant loop over real content, and the owner reverted the first styling take after a day before landing on the current two-state home (see [[decisions/old-styling-kept-home-page-is-two-state-catalog-hero-morphs-]]).
+Grill Q14 (turn 14) asked what resolve should look like. Resolve is reading-first content — a five-tab structured article with long-form prose — not the app-like search surface the warm-paper instrument system was built for. The homepage redesign (2026-12-02) ran a live design-variant loop over real content, and the owner reverted the first styling take after a day before landing on the current two-state home (see [[decisions/old-styling-kept-home-page-is-two-state-catalog]]).
 
 ## The choice
 

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend brief: what the last 30 days saved · spotlight example · productsear.ch</title>
+<style>
+/* Spotlight write-up examples — exact productsear.ch design system.
+   Tokens mirror src/app.css: OKLCH, neutrals tinted to hue 165, light + dark. */
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap');
+
+:root {
+	color-scheme: light;
+	--canvas: oklch(0.985 0.004 165);
+	--surface: oklch(0.995 0.003 165);
+	--ink: oklch(0.22 0.012 165);
+	--ink-soft: oklch(0.48 0.012 165);
+	--ink-faint: oklch(0.7 0.01 165);
+	--accent: oklch(0.468 0.303 264.2);
+	--accent-hover: oklch(0.411 0.264 264.2);
+	--success: oklch(0.55 0.11 165);
+	--danger: oklch(0.54 0.16 27);
+	--signal: oklch(0.68 0.14 70);
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--canvas: oklch(0.185 0.01 165);
+		--surface: oklch(0.225 0.012 165);
+		--ink: oklch(0.92 0.01 165);
+		--ink-soft: oklch(0.7 0.012 165);
+		--ink-faint: oklch(0.52 0.012 165);
+		--accent: oklch(0.72 0.15 264.2);
+		--accent-hover: oklch(0.78 0.14 264.2);
+		--success: oklch(0.75 0.12 165);
+		--danger: oklch(0.68 0.15 27);
+		--signal: oklch(0.78 0.14 70);
+	}
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+	background: var(--canvas);
+	color: var(--ink);
+	font-family: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+	font-weight: 400;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+/* top bar — mirrors the site's hairline header */
+.topbar { border-bottom: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); background: var(--surface); }
+.topbar-in { display: flex; align-items: baseline; gap: 14px; padding: 14px 24px; max-width: 760px; margin: 0 auto; }
+.brand { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.brand:hover { color: var(--accent); }
+.crumb { font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+
+main { padding: 44px 0 64px; }
+
+/* mono eyebrow — the site's label voice */
+.eyebrow {
+	font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+	color: var(--ink-faint);
+	display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.eyebrow .chip {
+	border: 1px solid color-mix(in oklch, var(--ink) 15%, transparent);
+	border-radius: 999px; padding: 2px 9px; color: var(--ink-soft); font-size: 10px;
+}
+
+h1 {
+	margin-top: 14px;
+	font-size: 32px; line-height: 1.18; font-weight: 700; letter-spacing: -0.025em;
+	color: var(--ink);
+}
+.standfirst {
+	margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--ink-soft); max-width: 65ch;
+}
+.meta {
+	margin-top: 16px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 11px; color: var(--ink-faint); line-height: 1.7;
+}
+.meta a { color: var(--ink-faint); }
+
+/* article body */
+.body { margin-top: 34px; }
+.body p { font-size: 15px; line-height: 1.7; color: var(--ink-soft); margin-top: 14px; max-width: 65ch; }
+.body p:first-child { margin-top: 0; }
+.body strong { color: var(--ink); font-weight: 600; }
+.body em { color: var(--ink); }
+.body a { color: var(--accent); text-decoration: none; }
+.body a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 2px; }
+.body h2 {
+	margin-top: 34px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink);
+}
+.body ul, .body ol { margin-top: 14px; padding-left: 20px; max-width: 62ch; }
+.body li { font-size: 15px; line-height: 1.65; color: var(--ink-soft); margin-top: 6px; }
+.body li strong { color: var(--ink); }
+
+/* question — the drum's reader-question voice, accent mono */
+.question {
+	margin-top: 30px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 12px; color: var(--accent); max-width: 65ch; line-height: 1.6;
+}
+
+/* listing card — the site's bounded card region */
+.card {
+	margin-top: 16px; border: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
+	border-radius: 10px; background: var(--surface); padding: 16px 18px;
+}
+.card .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card .card-title { font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.card .card-title a { color: var(--ink); }
+.card .card-title a:hover { color: var(--accent); }
+.card .card-domain { font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; color: var(--ink-faint); }
+.card .card-purpose { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.card .card-facts {
+	margin-top: 10px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 10px; color: var(--ink-faint); display: flex; gap: 14px; flex-wrap: wrap;
+}
+
+/* evidence box — real corpus numbers, data-forward */
+.evidence {
+	margin-top: 20px; border-left: 2px solid color-mix(in oklch, var(--accent) 45%, transparent);
+	padding: 10px 0 10px 16px;
+	font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 11px; line-height: 1.9;
+	color: var(--ink-soft);
+}
+.evidence .ev-label { color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; font-size: 9px; }
+
+/* comparison table */
+table { margin-top: 18px; width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+	text-align: left; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+	padding: 8px 10px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
+}
+td { padding: 10px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink-soft); vertical-align: top; line-height: 1.5; }
+td:first-child { font-weight: 600; color: var(--ink); }
+
+/* footer */
+footer { border-top: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); margin-top: 40px; }
+.footer-in {
+	max-width: 760px; margin: 0 auto; padding: 20px 24px;
+	font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; line-height: 1.8; color: var(--ink-faint);
+}
+
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+<a class="brand" href="https://productsear.ch">productsear.ch</a>
+<span class="crumb">spotlight · format example — not published</span>
+</div></header>
+<main class="wrap">
+	<div class="eyebrow">
+		<span class="chip">family c · data research</span> format example 12/16 · trend brief
+	</div>
+	<h1>Trend brief: what the last 30 days saved</h1>
+	<p class="standfirst">A short monthly read on what's newly entering the collection — <strong>458 saves across 148 domains in the last 30 days</strong> — and what the pattern implies. The Pulse tracks the drift; this is the drift, narrated.</p>
+	<p class="meta">sources: te9_dev bookmarks, saves 2026-10-20 → 2026-11-18 · corpus: 3,764 listings · brief date 2026-11-19</p>
+
+	<div class="body">
+		<h2>The headline number</h2>
+		<div class="evidence">
+			<span class="ev-label">last 30 days</span><br>
+			458 saves · 148 distinct domains · vs. 3,764 total listings — the collection grew ~12% in one month<br>
+			a double-digit monthly growth rate, sustained
+		</div>
+
+		<h2>The signal: agent infrastructure keeps pouring in</h2>
+		<p>The freshest saves are still heavily agent-flavored, but look <em>where</em> in the stack they land — no longer the agents themselves, but the scaffolding around them:</p>
+		<ul>
+			<li><strong>stagewise-io/klex</strong> (saved 2026-11-18) — the visual-agent team's next build; the segment that produced stagewise is already iterating</li>
+			<li><strong>agiresearch/AIOS</strong> (2026-11-18) — an academic agent-OS entry landing next to commercial ones like AgentOS; the researchers are now shipping too</li>
+			<li><strong>trypostit/trypost</strong> and <strong>madebywelch/guaca</strong> (both 2026-11-18) — new names in the collaboration/memory layer</li>
+			<li><strong>aiedwardyi/Wink</strong> (2026-11-18) — and one more, on the same day. Six saves on a single Tuesday is the cadence of a category mid-boom</li>
+		</ul>
+
+		<h2>The counter-signal: quiet corners</h2>
+		<p>The same 30 days also brought <strong>Limusic</strong>, an ad-free local YouTube Music player — a reminder that not every save is agent mania. The collection's diet stays mixed: infrastructure for work, tools for life. The mix is the health check; a collection saving only one category is a collection losing its edge.</p>
+
+		<h2>What to watch</h2>
+		<p>Whether the 148-domains figure holds above 120 next month. Domain diversity is the leading indicator: when the same 20 domains dominate the intake, the field is consolidating; when new domains keep appearing at this rate, it's still anyone's market. This month says: still anyone's.</p>
+
+		<div class="evidence">
+			<span class="ev-label">evidence trail</span><br>
+			458 saves/30d · 148 domains · newest save: 2026-11-18 (same-day at brief time)<br>
+			related pulse data: archetype drift movers feed The Drum monthly · this brief narrates the same table, weekly-cadence
+		</div>
+	</div>
+
+	<p class="question">What did <em>you</em> save this month? If nothing — was there really nothing worth keeping?</p>
+</main>
+<footer><div class="footer-in">Spotlight format example — drafted from live te9_dev corpus data, 2026-11-19. Human-gated before any real publish. Format 12 of 16 in the Spotlight feature workflow.</div></footer>
+</body>
+</html>

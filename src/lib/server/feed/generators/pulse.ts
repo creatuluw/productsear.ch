@@ -169,7 +169,7 @@ export async function buildPulseEdition(cal = pulseCalendar()): Promise<Generato
 
 	const rising = domains.map((d) => ({
 		label: `${d.domain} — ${d.n_cur} new saves`,
-		note: d.n_before === 0 ? 'first appearance in the corpus' : `only ${d.n_before} in the 10 months before`
+		note: d.n_before === 0 ? 'first appearance in the collection' : `only ${d.n_before} in the 10 months before`
 	}));
 
 	if (items.length === 0 && rising.length === 0) return null;

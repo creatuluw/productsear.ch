@@ -32,8 +32,8 @@ export const FEED_TYPES: FeedTypeDef[] = [
 	{ slug: 'pulse', name: 'The Pulse', blurb: 'what the saves said last month — archetype drift, rising domains; once a month, opening the month', implemented: true },
 	{ slug: 'resurrections', name: 'Resurrections', blurb: 'a save untouched for months gets a second life', implemented: true },
 	{ slug: 'walk', name: 'The Walk', blurb: 'a trail of listings connected by embedding hops', implemented: true },
-	{ slug: 'tombola', name: 'The Tombola', blurb: 'drawn from the last 10 saves, picked by corpus signals', implemented: true },
-	{ slug: 'floor', name: 'The Floor', blurb: 'what searchers wanted and the corpus cannot describe yet — themes only', implemented: true },
+	{ slug: 'tombola', name: 'The Tombola', blurb: 'drawn from the last 10 saves, picked by collection signals', implemented: true },
+	{ slug: 'floor', name: 'The Floor', blurb: 'what searchers wanted and the collection cannot describe yet — themes only', implemented: true },
 	{ slug: 'impress-the-boss', name: 'Impress the Boss', blurb: 'the artifact a listing produces for the role that benefits', implemented: true }
 ];
 

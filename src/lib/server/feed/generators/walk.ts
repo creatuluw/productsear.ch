@@ -94,10 +94,10 @@ export async function generateWalk(): Promise<GeneratorResult | null> {
 	return {
 		listingId: seed.id,
 		body: {
-			headline: `A ${trail.length}-step walk through the corpus, starting at “${seed.title}”`,
+			headline: `A ${trail.length}-step walk through the collection, starting at “${seed.title}”`,
 			standfirst: `No ranking, no rerank — each hop is the raw nearest neighbor in embedding space. ${trail.length - 1} geometric hops from one save to the next.`,
 			items,
-			question: 'Where would you have walked instead?'
+			question: 'Which hop surprised you?'
 		},
 		signals: {
 			generator: 'walk',

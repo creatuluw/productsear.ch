@@ -1,5 +1,5 @@
 // Resurrections — a save untouched for 300–900 days gets a second life.
-// Cheapest type in the drum: a date query plus a draft. The corpus knows the
+// Cheapest type in the drum: a date query plus a draft. The collection knows the
 // save date; "untouched" is honest phrasing around raindrop_created_at, since
 // the mirror carries no visit data.
 
@@ -60,7 +60,7 @@ export async function generateResurrection(): Promise<GeneratorResult | null> {
 			standfirst: `Saved ${months} month${months === 1 ? '' : 's'} ago and untouched since ${pick.created?.slice(0, 10) ?? 'then'}. Time to find out if it still deserves a place.`,
 			listing: { id: pick.id, title: pick.title, url: pick.url, domain: pick.domain, created: pick.created },
 			paragraphs: [what],
-			question: 'Still relevant — or graveyard material?'
+			question: 'Does it still hold up — or has the internet moved on?'
 		},
 		signals: {
 			generator: 'resurrections',

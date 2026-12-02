@@ -1,6 +1,6 @@
 // One Save — the daily habit anchor: one listing, one short paragraph on why
 // it was worth saving, one question to the reader. The LLM writes the voice;
-// the corpus supplies the facts (title, purpose, how/when analysis).
+// the collection supplies the facts (title, purpose, how/when analysis).
 
 import { sql } from 'drizzle-orm';
 import { db } from '../../db';

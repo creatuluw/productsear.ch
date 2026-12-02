@@ -101,7 +101,7 @@ export function buildDigestHtml(items: FeedItem[], sentWindow: { from: string | 
 		<td width="8" style="background:#0021FF;font-size:0;line-height:0;">&nbsp;</td>
 		<td style="padding-left:16px;">
 			<div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#262B27;">the drum</div>
-			<div style="margin-top:4px;font-family:Menlo,Consolas,monospace;font-size:12px;color:#9AA5A0;">${range} · what the corpus drew</div>
+			<div style="margin-top:4px;font-family:Menlo,Consolas,monospace;font-size:12px;color:#9AA5A0;">${range} · what the collection drew</div>
 		</td>
 	</tr></table>
 </td></tr>
@@ -110,7 +110,7 @@ export function buildDigestHtml(items: FeedItem[], sentWindow: { from: string | 
 </td></tr>
 <tr><td style="padding:16px 28px 28px;border-top:1px solid #e5e9e6;">
 	<div style="font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#9AA5A0;">
-		Every card is machine-drafted from the productsear.ch corpus — how it works:
+		Every card is machine-drafted from the productsear.ch collection — how it works:
 		<a href="https://productsear.ch/feed/methodology" style="color:#0021FF;">the methodology</a>.
 	</div>
 	<div style="margin-top:10px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#9AA5A0;">

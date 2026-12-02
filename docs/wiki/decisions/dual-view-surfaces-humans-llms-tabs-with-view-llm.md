@@ -3,6 +3,7 @@ type: Decision
 title: "Dual-view surfaces: humans | llms tabs with ?view=llm on every route"
 description: Context
 tags: [design, gui, llm-collaboration, compendium, url-driven-state]
+resource: src/lib/server/llms.ts
 status: accepted
 timestamp: "2026-11-01T00:45:34.032Z"
 ---

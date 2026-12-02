@@ -5,7 +5,7 @@ import { Resvg } from '@resvg/resvg-js';
 // OG receipt cards — designed image assets for Bluesky/social unfurls.
 // Hex identity colors are deliberate: an OG image is an asset, not app CSS,
 // so the semantic-token rule doesn't reach into SVG (see
-// docs/wiki/decisions/receipt-card-og-images-hand-built-svg-resvg-resvg-js-replace.md).
+// docs/wiki/decisions/receipt-card-og-images-hand-built-svg-resvg-resvg.md).
 // Fonts: self-hosted TTFs in static/fonts (Hanken Grotesk = content,
 // Martian Mono = data/labels — the site's two voices).
 const CANVAS = '#F9FBFA';

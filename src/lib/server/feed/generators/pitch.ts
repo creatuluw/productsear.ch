@@ -64,7 +64,7 @@ export async function generatePitch(): Promise<GeneratorResult | null> {
 			generator: 'target-user-pitch',
 			provider,
 			targetUser: data.targetUser,
-			voiceOrigin: 'synthetic persona — drafted from corpus analysis, not a human testimonial'
+			voiceOrigin: 'synthetic persona — drafted from collection analysis, not a human testimonial'
 		}
 	};
 }

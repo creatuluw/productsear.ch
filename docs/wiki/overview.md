@@ -2,7 +2,7 @@
 type: System Overview
 title: Overview
 description: What this project contains and its structure.
-timestamp: "2026-12-02T10:36:52.340Z"
+timestamp: "2026-12-02T16:06:10.321Z"
 ---
 
 # Overview
@@ -26,7 +26,7 @@ User-facing vocabulary (2026-11): the nav, homepage, and archive/collections hea
 Besides search, the app has (or had) editorial surfaces, all gated by flags in `te9_dev.feed_settings`:
 
 - **The Drum** (`src/lib/server/feed/`) — a corpus-narrated magazine feed of machine-drafted cards (11 item types, daily draw via GitHub Actions cron, email approval via utobo). **Fully deactivated on 2026-12-02** via the master switch + `disabled_manually` crons; data kept intact. See [the deactivation ADR](./decisions/the-drum-deactivated.md).
-- **Resolve** (in design, no code yet) — a weekly problem-blog: a five-tab structured article machine-drafted from a synopsis ballot, produced in the Railway deployment with owner skills on a volume. Spec lives at `docs/specs/resolve.md`; decisions under `decisions/resolve-*`.
+- **Resolve** (built, soft-launched with nav hidden) — a weekly problem-blog: a five-tab structured article machine-drafted end-to-end at `/resolve`. Pipeline: synopsis ballot email → three-stage selection funnel (LLM frame-first recall queries + case frame + analyst verdicts, validity gate ≥4 picks above 6/10 fit) → owner shortlist review → background drafting with skills shipped as Railway variables (`SKILL_*`, volume fallback) → email draft approval → Monday publish. Schema in `te9_dev.resolve_*` tables; code in `src/lib/server/resolve/`; spec at `docs/specs/resolve.md`; decisions under `decisions/resolve-*`.
 
 ## Project layout
 

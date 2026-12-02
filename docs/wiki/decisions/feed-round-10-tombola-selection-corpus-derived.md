@@ -15,6 +15,8 @@ timestamp: "2026-11-06T19:24:54.611Z"
 
 Round 10 of the corpus-feed brainstorm (2026-11-06). Answers the round-9 grill Q9 — the user's answer: *"q9 - b"*. See [[decisions/feed-round-9-cadence-1-item-2-days-admin]] for the cadence + Tombola-in context.
 
+*(2026-12-02: the Tombola's user-facing copy now says "collection signals" instead of "corpus signals" — display wording only, per [the listings-vocabulary decision](./user-facing-vocabulary-is-listings-display-terms.md); the mechanism is unchanged.)*
+
 ## Newly settled this round
 
 - **Tombola selection: corpus-derived (B).** The draw is scored automatically — archetype drift + Pulse signals rank the last 10 saves and pick the winner. Same brain as the Pulse, **zero new plumbing**: no manual admin toil (A) and no external trend ingestion (C). The Tombola shares the feed brain; no separate scoring dependency.

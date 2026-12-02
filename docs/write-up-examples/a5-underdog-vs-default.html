@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perplexica is the Perplexity you can own · spotlight example · productsear.ch</title>
+<style>
+/* Spotlight write-up examples — exact productsear.ch design system.
+   Tokens mirror src/app.css: OKLCH, neutrals tinted to hue 165, light + dark. */
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap');
+
+:root {
+	color-scheme: light;
+	--canvas: oklch(0.985 0.004 165);
+	--surface: oklch(0.995 0.003 165);
+	--ink: oklch(0.22 0.012 165);
+	--ink-soft: oklch(0.48 0.012 165);
+	--ink-faint: oklch(0.7 0.01 165);
+	--accent: oklch(0.468 0.303 264.2);
+	--accent-hover: oklch(0.411 0.264 264.2);
+	--success: oklch(0.55 0.11 165);
+	--danger: oklch(0.54 0.16 27);
+	--signal: oklch(0.68 0.14 70);
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--canvas: oklch(0.185 0.01 165);
+		--surface: oklch(0.225 0.012 165);
+		--ink: oklch(0.92 0.01 165);
+		--ink-soft: oklch(0.7 0.012 165);
+		--ink-faint: oklch(0.52 0.012 165);
+		--accent: oklch(0.72 0.15 264.2);
+		--accent-hover: oklch(0.78 0.14 264.2);
+		--success: oklch(0.75 0.12 165);
+		--danger: oklch(0.68 0.15 27);
+		--signal: oklch(0.78 0.14 70);
+	}
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+	background: var(--canvas);
+	color: var(--ink);
+	font-family: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+	font-weight: 400;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+/* top bar — mirrors the site's hairline header */
+.topbar { border-bottom: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); background: var(--surface); }
+.topbar-in { display: flex; align-items: baseline; gap: 14px; padding: 14px 24px; max-width: 760px; margin: 0 auto; }
+.brand { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.brand:hover { color: var(--accent); }
+.crumb { font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+
+main { padding: 44px 0 64px; }
+
+/* mono eyebrow — the site's label voice */
+.eyebrow {
+	font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+	color: var(--ink-faint);
+	display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.eyebrow .chip {
+	border: 1px solid color-mix(in oklch, var(--ink) 15%, transparent);
+	border-radius: 999px; padding: 2px 9px; color: var(--ink-soft); font-size: 10px;
+}
+
+h1 {
+	margin-top: 14px;
+	font-size: 32px; line-height: 1.18; font-weight: 700; letter-spacing: -0.025em;
+	color: var(--ink);
+}
+.standfirst {
+	margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--ink-soft); max-width: 65ch;
+}
+.meta {
+	margin-top: 16px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 11px; color: var(--ink-faint); line-height: 1.7;
+}
+.meta a { color: var(--ink-faint); }
+
+/* article body */
+.body { margin-top: 34px; }
+.body p { font-size: 15px; line-height: 1.7; color: var(--ink-soft); margin-top: 14px; max-width: 65ch; }
+.body p:first-child { margin-top: 0; }
+.body strong { color: var(--ink); font-weight: 600; }
+.body em { color: var(--ink); }
+.body a { color: var(--accent); text-decoration: none; }
+.body a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 2px; }
+.body h2 {
+	margin-top: 34px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink);
+}
+.body ul, .body ol { margin-top: 14px; padding-left: 20px; max-width: 62ch; }
+.body li { font-size: 15px; line-height: 1.65; color: var(--ink-soft); margin-top: 6px; }
+.body li strong { color: var(--ink); }
+
+/* question — the drum's reader-question voice, accent mono */
+.question {
+	margin-top: 30px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 12px; color: var(--accent); max-width: 65ch; line-height: 1.6;
+}
+
+/* listing card — the site's bounded card region */
+.card {
+	margin-top: 16px; border: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
+	border-radius: 10px; background: var(--surface); padding: 16px 18px;
+}
+.card .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card .card-title { font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.card .card-title a { color: var(--ink); }
+.card .card-title a:hover { color: var(--accent); }
+.card .card-domain { font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; color: var(--ink-faint); }
+.card .card-purpose { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.card .card-facts {
+	margin-top: 10px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 10px; color: var(--ink-faint); display: flex; gap: 14px; flex-wrap: wrap;
+}
+
+/* evidence box — real corpus numbers, data-forward */
+.evidence {
+	margin-top: 20px; border-left: 2px solid color-mix(in oklch, var(--accent) 45%, transparent);
+	padding: 10px 0 10px 16px;
+	font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 11px; line-height: 1.9;
+	color: var(--ink-soft);
+}
+.evidence .ev-label { color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; font-size: 9px; }
+
+/* comparison table */
+table { margin-top: 18px; width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+	text-align: left; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+	padding: 8px 10px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
+}
+td { padding: 10px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink-soft); vertical-align: top; line-height: 1.5; }
+td:first-child { font-weight: 600; color: var(--ink); }
+
+/* footer */
+footer { border-top: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); margin-top: 40px; }
+.footer-in {
+	max-width: 760px; margin: 0 auto; padding: 20px 24px;
+	font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; line-height: 1.8; color: var(--ink-faint);
+}
+
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+<a class="brand" href="https://productsear.ch">productsear.ch</a>
+<span class="crumb">spotlight · format example — not published</span>
+</div></header>
+<main class="wrap">
+	<div class="eyebrow">
+		<span class="chip">family a · single listing</span> format example 05/16 · underdog vs the default
+	</div>
+	<h1>Perplexica is the Perplexity you can own</h1>
+	<p class="standfirst">Everyone knows the AI answer engine with the blue logo. Almost nobody runs its open-source twin. Perplexica — saved into this collection in January 2025 and again in February 2026 — is an AI-powered search engine you host yourself, with the cited answers and none of the account.</p>
+	<p class="meta">sources: te9_dev listings #1343 (repo, saved 2025-01-14) · #711 (site, saved 2026-02-19) · related save #1301: Scira, open-source Perplexity alternative · archetype: rag-search</p>
+
+	<div class="body">
+		<h2>The default's tax</h2>
+		<p>Perplexity is excellent, and the tax is invisible until you look for it: an account, their index, their model routing, their logs, their availability. For most questions that's a fine trade. For sensitive questions — internal research, client work, anything you wouldn't paste into a third-party box — the tax is the whole bill.</p>
+
+		<h2>Where the underdog wins</h2>
+		<p>Perplexica is an <strong>open-source AI answering engine</strong> that combines web search with large language models — <strong>local or cloud</strong> — and returns answers with citations, on hardware you control. The collected purpose notes stress two things the default can't offer at any price: <strong>user privacy</strong> and model choice. You pick the brain; you keep the queries.</p>
+		<p>Telling detail from the collection: Perplexica appears <strong>twice</strong> — the GitHub repo saved January 2025, its site saved again February 2026 — a year apart, two separate convictions. Adjacent in the same semantic neighborhood: <strong>Scira</strong>, another open-source Perplexity-style engine, saved via OpenAlternative in February 2025. This isn't one odd bookmark; it's a small ecosystem.</p>
+
+		<h2>Where it honestly doesn't win</h2>
+		<p>Index quality. Perplexity runs a crawling and ranking operation at industrial scale; your self-hosted instance leans on whatever search backends you point it at. Expect weaker long-tail coverage, and expect to maintain the thing. If you ask nine questions a day and share none of them, the default wins on convenience.</p>
+
+		<h2>Who should switch</h2>
+		<p>Anyone answering questions <em>with</em> data they can't send to a third party, and anyone who wants an answer engine they can modify, embed, or resell. Everyone else: stay put and enjoy the free tier.</p>
+
+		<div class="evidence">
+			<span class="ev-label">corpus evidence</span><br>
+			rag-search archetype: 120 listings — answering engines, SERP APIs, retrieval tools<br>
+			Perplexica saved twice (2025-01-14 repo · 2026-02-19 site) · Scira alternative saved 2025-02-16<br>
+			stack pages: /listings/1343 · /listings/711 · /listings/1301
+		</div>
+	</div>
+
+	<p class="question">Which of your daily tools would you run yourself if the hosted version vanished tomorrow — and why don't you?</p>
+</main>
+<footer><div class="footer-in">Spotlight format example — drafted from live te9_dev corpus data, 2026-11-19. Human-gated before any real publish. Format 05 of 16 in the Spotlight feature workflow.</div></footer>
+</body>
+</html>

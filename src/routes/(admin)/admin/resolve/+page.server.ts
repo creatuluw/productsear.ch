@@ -13,6 +13,7 @@ import {
 	updatePostDraft
 } from '$lib/server/resolve/queries';
 import { approvePostById, draftArticle, ensureWeeklyBallot, rejectPostById, runSelection, sendWeeklyDigest } from '$lib/server/resolve/pipeline';
+import { getFeedSettings, updateFeedSettings } from '$lib/server/feed/queries';
 import { hybridSearch } from '$lib/server/search';
 import type { CandidateSet } from '$lib/server/resolve/types';
 import type { Actions, PageServerLoad } from './$types';
@@ -33,6 +34,7 @@ export const load: PageServerLoad = async () => {
 	const pending = await listSuggestionsByStatus(['pending'], 50);
 	const approvedSuggestions = await listSuggestionsByStatus(['approved'], 50);
 	const rejected = await listSuggestionsByStatus(['rejected'], 20);
+	const settings = await getFeedSettings();
 
 	return {
 		shortlists,
@@ -42,7 +44,8 @@ export const load: PageServerLoad = async () => {
 		ballot,
 		pending,
 		approvedSuggestions,
-		rejectedCount: rejected.length
+		rejectedCount: rejected.length,
+		resolvePublic: settings.resolvePublic
 	};
 };
 
@@ -182,6 +185,13 @@ export const actions: Actions = {
 			}
 		});
 		return { ok: true, saved: id };
+	},
+
+	resolvepublic: async ({ request }) => {
+		await requireAdmin(request.headers);
+		const pub = String((await request.formData()).get('resolve_public') ?? '') === 'on';
+		await updateFeedSettings({ resolvePublic: pub });
+		return { ok: true, resolvePublic: pub };
 	},
 
 	sendballot: async ({ request }) => {

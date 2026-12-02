@@ -36,7 +36,8 @@
 		{ href: '/', label: 'search' },
 		{ href: '/archive', label: 'listings' },
 		{ href: '/collections', label: 'collections' },
-		...(data?.feedNav !== false ? [{ href: '/feed', label: 'the drum' }] : [])
+		...(data?.feedNav !== false ? [{ href: '/feed', label: 'the drum' }] : []),
+		...(data?.resolvePublic ? [{ href: '/resolve', label: 'resolve' }] : [])
 	]);
 	const isActive = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);

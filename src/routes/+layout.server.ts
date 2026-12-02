@@ -8,6 +8,7 @@ export const load: LayoutServerLoad = async () => {
 	return {
 		feedEnabled: settings.enabled,
 		feedNav: settings.navEnabled,
-		feedHomepageCards: settings.homepageCardsEnabled
+		feedHomepageCards: settings.homepageCardsEnabled,
+		resolvePublic: settings.resolvePublic
 	};
 };

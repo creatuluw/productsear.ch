@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From nothing to a typed fullstack app in one command · spotlight example · productsear.ch</title>
+<style>
+/* Spotlight write-up examples — exact productsear.ch design system.
+   Tokens mirror src/app.css: OKLCH, neutrals tinted to hue 165, light + dark. */
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap');
+
+:root {
+	color-scheme: light;
+	--canvas: oklch(0.985 0.004 165);
+	--surface: oklch(0.995 0.003 165);
+	--ink: oklch(0.22 0.012 165);
+	--ink-soft: oklch(0.48 0.012 165);
+	--ink-faint: oklch(0.7 0.01 165);
+	--accent: oklch(0.468 0.303 264.2);
+	--accent-hover: oklch(0.411 0.264 264.2);
+	--success: oklch(0.55 0.11 165);
+	--danger: oklch(0.54 0.16 27);
+	--signal: oklch(0.68 0.14 70);
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--canvas: oklch(0.185 0.01 165);
+		--surface: oklch(0.225 0.012 165);
+		--ink: oklch(0.92 0.01 165);
+		--ink-soft: oklch(0.7 0.012 165);
+		--ink-faint: oklch(0.52 0.012 165);
+		--accent: oklch(0.72 0.15 264.2);
+		--accent-hover: oklch(0.78 0.14 264.2);
+		--success: oklch(0.75 0.12 165);
+		--danger: oklch(0.68 0.15 27);
+		--signal: oklch(0.78 0.14 70);
+	}
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+	background: var(--canvas);
+	color: var(--ink);
+	font-family: 'Hanken Grotesk', 'Segoe UI', system-ui, sans-serif;
+	font-weight: 400;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+/* top bar — mirrors the site's hairline header */
+.topbar { border-bottom: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); background: var(--surface); }
+.topbar-in { display: flex; align-items: baseline; gap: 14px; padding: 14px 24px; max-width: 760px; margin: 0 auto; }
+.brand { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.brand:hover { color: var(--accent); }
+.crumb { font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+
+main { padding: 44px 0 64px; }
+
+/* mono eyebrow — the site's label voice */
+.eyebrow {
+	font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+	color: var(--ink-faint);
+	display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.eyebrow .chip {
+	border: 1px solid color-mix(in oklch, var(--ink) 15%, transparent);
+	border-radius: 999px; padding: 2px 9px; color: var(--ink-soft); font-size: 10px;
+}
+
+h1 {
+	margin-top: 14px;
+	font-size: 32px; line-height: 1.18; font-weight: 700; letter-spacing: -0.025em;
+	color: var(--ink);
+}
+.standfirst {
+	margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--ink-soft); max-width: 65ch;
+}
+.meta {
+	margin-top: 16px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 11px; color: var(--ink-faint); line-height: 1.7;
+}
+.meta a { color: var(--ink-faint); }
+
+/* article body */
+.body { margin-top: 34px; }
+.body p { font-size: 15px; line-height: 1.7; color: var(--ink-soft); margin-top: 14px; max-width: 65ch; }
+.body p:first-child { margin-top: 0; }
+.body strong { color: var(--ink); font-weight: 600; }
+.body em { color: var(--ink); }
+.body a { color: var(--accent); text-decoration: none; }
+.body a:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 2px; }
+.body h2 {
+	margin-top: 34px; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink);
+}
+.body ul, .body ol { margin-top: 14px; padding-left: 20px; max-width: 62ch; }
+.body li { font-size: 15px; line-height: 1.65; color: var(--ink-soft); margin-top: 6px; }
+.body li strong { color: var(--ink); }
+
+/* question — the drum's reader-question voice, accent mono */
+.question {
+	margin-top: 30px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 12px; color: var(--accent); max-width: 65ch; line-height: 1.6;
+}
+
+/* listing card — the site's bounded card region */
+.card {
+	margin-top: 16px; border: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
+	border-radius: 10px; background: var(--surface); padding: 16px 18px;
+}
+.card .card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.card .card-title { font-size: 15px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.card .card-title a { color: var(--ink); }
+.card .card-title a:hover { color: var(--accent); }
+.card .card-domain { font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; color: var(--ink-faint); }
+.card .card-purpose { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--ink-soft); }
+.card .card-facts {
+	margin-top: 10px; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 10px; color: var(--ink-faint); display: flex; gap: 14px; flex-wrap: wrap;
+}
+
+/* evidence box — real corpus numbers, data-forward */
+.evidence {
+	margin-top: 20px; border-left: 2px solid color-mix(in oklch, var(--accent) 45%, transparent);
+	padding: 10px 0 10px 16px;
+	font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 11px; line-height: 1.9;
+	color: var(--ink-soft);
+}
+.evidence .ev-label { color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.08em; font-size: 9px; }
+
+/* comparison table */
+table { margin-top: 18px; width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+	text-align: left; font-family: 'Martian Mono', SFMono-Regular, monospace;
+	font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+	padding: 8px 10px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
+}
+td { padding: 10px; border-bottom: 1px solid color-mix(in oklch, var(--ink) 6%, transparent); color: var(--ink-soft); vertical-align: top; line-height: 1.5; }
+td:first-child { font-weight: 600; color: var(--ink); }
+
+/* footer */
+footer { border-top: 1px solid color-mix(in oklch, var(--ink) 10%, transparent); margin-top: 40px; }
+.footer-in {
+	max-width: 760px; margin: 0 auto; padding: 20px 24px;
+	font-family: 'Martian Mono', SFMono-Regular, monospace; font-size: 10px; line-height: 1.8; color: var(--ink-faint);
+}
+
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+<a class="brand" href="https://productsear.ch">productsear.ch</a>
+<span class="crumb">spotlight · format example — not published</span>
+</div></header>
+<main class="wrap">
+	<div class="eyebrow">
+		<span class="chip">family a · single listing</span> format example 02/16 · first-run guide
+	</div>
+	<h1>From nothing to a typed fullstack app in one command</h1>
+	<p class="standfirst">A hands-on first run with Better Fullstack — a scaffolding CLI saved into this collection in March 2026 that generates complete fullstack templates with <strong>270+ stack combinations</strong>. Ten minutes, one terminal, zero config archaeology.</p>
+	<p class="meta">sources: te9_dev listing #583 · saved 2026-03-14 · archetype: cloud-infra · try it: better-fullstack-web.vercel.app</p>
+
+	<div class="body">
+		<h2>What you'll end up with</h2>
+		<p>A complete, working fullstack application skeleton — frontend, backend, database wiring already connected — built from the stack you choose, not the stack somebody's boilerplate forced on you.</p>
+
+		<h2>Before you start</h2>
+		<ul>
+			<li><strong>Bun</strong> installed on your machine — the scaffolder runs through it</li>
+			<li>A terminal and roughly ten minutes</li>
+			<li>That's the whole list</li>
+		</ul>
+
+		<h2>Step 1 — run the scaffolder</h2>
+		<p>From your projects directory, run the command captured in our how-to notes:</p>
+		<p><strong><code>bun create better-fullstack@latest</code></strong></p>
+		<p>The CLI starts an interactive builder. This is where the tool earns its keep: instead of cloning a template and deleting what you don't need, you select your stack up front.</p>
+
+		<h2>Step 2 — choose your stack</h2>
+		<p>The interactive builder walks through the layers — frontend framework, backend, database — with <strong>270+ combinations</strong> available. Pick what your project actually needs; the generator wires the chosen pieces together so the app runs as a coherent whole rather than a Frankenstein of half-connected starter kits.</p>
+
+		<h2>Step 3 — first real change</h2>
+		<p>With the skeleton running, make your first feature change end-to-end: touch the frontend, the API route that feeds it, and the schema behind it. If you can move through all three layers in one sitting without fighting the scaffolding, the tool did its job — the point of the 270+ matrix is that the glue code is pre-verified per combination.</p>
+
+		<h2>Where to go deeper</h2>
+		<p>The hosted preview at better-fullstack-web.vercel.app lets you explore the stack matrix before committing a single directory name. When you're ready to build for real, the CLI path above is the whole ceremony.</p>
+
+		<div class="evidence">
+			<span class="ev-label">corpus evidence</span><br>
+			saved 2026-03-14 · cloud-infra archetype (141 listings)<br>
+			purpose field confirms: CLI-based scaffolding · 270+ customizable technology stacks<br>
+			stack page: /listings/583
+		</div>
+	</div>
+
+	<p class="question">How many weekends have you burned deleting boilerplate instead of building? That's the tax this cancels.</p>
+</main>
+<footer><div class="footer-in">Spotlight format example — drafted from live te9_dev corpus data, 2026-11-19. Human-gated before any real publish. Format 02 of 16 in the Spotlight feature workflow.</div></footer>
+</body>
+</html>

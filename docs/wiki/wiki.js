@@ -242,6 +242,7 @@ type: Decision
 title: Adopt agentos-sdk.dev visual design system
 description: Context
 tags: [design, frontend, styling, design-system]
+resource: src/app.css
 status: accepted
 timestamp: "2026-07-03T16:09:45.329Z"
 ---
@@ -790,6 +791,7 @@ type: Decision
 title: "Dual-view surfaces: humans | llms tabs with ?view=llm on every route"
 description: Context
 tags: [design, gui, llm-collaboration, compendium, url-driven-state]
+resource: src/lib/server/llms.ts
 status: accepted
 timestamp: "2026-11-01T00:45:34.032Z"
 ---
@@ -960,6 +962,8 @@ timestamp: "2026-11-06T19:24:54.611Z"
 ## Context
 
 Round 10 of the corpus-feed brainstorm (2026-11-06). Answers the round-9 grill Q9 — the user's answer: *"q9 - b"*. See [[decisions/feed-round-9-cadence-1-item-2-days-admin]] for the cadence + Tombola-in context.
+
+*(2026-12-02: the Tombola's user-facing copy now says "collection signals" instead of "corpus signals" — display wording only, per [the listings-vocabulary decision](./user-facing-vocabulary-is-listings-display-terms.md); the mechanism is unchanged.)*
 
 ## Newly settled this round
 
@@ -1495,7 +1499,7 @@ Resurfaces the receipt-cards primitive from the original magazine proposal, now 
 - Sharing primitive undecided — Receipt cards + Q5 answer close the last criteria gap.
 - Still unbuilt — no code yet; this record tracks proposal state only.
 `,
-  "decisions/home-search-redesigned-to-the-catalog-on-the-drafting-table-.md": `---
+  "decisions/home-search-redesigned-to-the-catalog.md": `---
 type: Decision
 title: Home/search redesigned to "the catalog" on "the drafting table" styling with white header
 description: **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/routes/+page.svelte\` a
@@ -1552,6 +1556,7 @@ type: Decision
 title: "Hybrid semantic search stack: pgvector + tsvector with RRF fusion"
 description: Context
 tags: [search, rag, architecture, stack, pgvector, postgres]
+resource: src/lib/server/search.ts
 status: accepted
 timestamp: "2026-07-03T14:41:28.829Z"
 ---
@@ -1650,9 +1655,10 @@ _Major decisions and direction shifts (ADRs) will be listed here._
 - [The Drum fully deactivated — master switch + disabled cron](./the-drum-deactivated.md) - Context
 - [Skills deployed via Railway volume, not repo](./skills-deployed-via-railway-volume-not-repo.md) - LLM skills are to be injected onto a Railway volume rather than stored in the repository, keeping the repo clean of skill artifacts. Recorded as an execution de
 - [Your take collapses into reader webform; article Suggestions absorbed](./your-take-webform-retracted.md) - User redefined "your take" as a reader-facing webform (solution ideas + future-article problems). This collides with the settled tab structure: the copy-paste L
-- [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](./home-search-redesigned-to-the-catalog-on-the-drafting-table-.md) - **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/routes/+page.svelte\` a
+- [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](./home-search-redesigned-to-the-catalog.md) - **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/routes/+page.svelte\` a
 - [Reader-driven topic sourcing with explicit reader credit](./reader-driven-topic-sourcing.md) - Weekly ballot topics are sourced from readers (with machine top-up), rather than being generated purely by the owner or algorithm. Reader-sourced topics must be
-- [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](./old-styling-kept-home-page-is-two-state-catalog-hero-morphs-.md) - **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa
+- [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](./old-styling-kept-home-page-is-two-state-catalog.md) - **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa
+- [Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion](./search-upgrade-rerank-3-lite-close-match-tier-or-folded-lexi.md) - Context
 `,
   "decisions/machine-readout-console-identity-for-view-llm.md": `---
 type: Decision
@@ -1687,13 +1693,13 @@ Isolating machine styling to one greppable layer (\`.md-machine\`) makes llm-vie
 - Any llm-view styling change goes in \`.md-machine\` (\`src/app.css\`) or \`src/lib/components/LlmDoc.svelte\`; human markdown surfaces keep \`.md\` untouched.
 - Verified commit \`0500b2d\`: all four raw surfaces (\`/\`, \`/?q=…\`, \`/archive\`, \`/compendium\`) still serve \`text/markdown\`; build green.
 `,
-  "decisions/old-styling-kept-home-page-is-two-state-catalog-hero-morphs-.md": `---
+  "decisions/old-styling-kept-home-page-is-two-state-catalog.md": `---
 type: Decision
 title: "Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search"
 description: "**Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa"
 tags: [frontend, design, homepage, morph, variate]
 status: accepted
-supersedes: home-search-redesigned-to-the-catalog-on-the-drafting-table-
+supersedes: home-search-redesigned-to-the-catalog
 timestamp: "2026-12-02T11:23:35.397Z"
 ---
 
@@ -1707,7 +1713,7 @@ timestamp: "2026-12-02T11:23:35.397Z"
 - **Any query → the original instrument layout** (per the owner's reference screenshot): the *same* input element morphs to the original full-width \`border-b-2\` underline (\`text-2xl\`, \`focus:border-accent\`), hero copy disappears, and the original two-column numbered result rows + status line + pagination render. The drawer still auto-opens during search.
 - **Morph mechanics**: CSS class swap on \`query\` state; \`.morph-box\` transitions \`max-width\` 260ms, \`.morph-input\` transitions \`padding\`/\`font-size\` 260ms (house curve \`cubic-bezier(.2,.7,.2,1)\`), underline color 200ms; \`prefers-reduced-motion\` disables all of it. Script logic (search, URL sync, drawer, pagination, LLM view) is untouched.
 
-**Supersedes.** The styling half of [[home-search-redesigned-to-the-catalog-on-the-drafting-table-]] (drafting-table palette, radius 0, \`--header-bg\` white header): all reverted. The catalog-hero half is kept but now serves as the resting state of this two-state design.
+**Supersedes.** The styling half of [[home-search-redesigned-to-the-catalog]] (drafting-table palette, radius 0, \`--header-bg\` white header): all reverted. The catalog-hero half is kept but now serves as the resting state of this two-state design.
 
 **Consequences.** \`git diff src/\` for the redesign is now confined to \`src/routes/+page.svelte\`. Passed-over directions remain dead: the console, the two-pane (page); the phosphor console, the print shop (style). Gallery preserved at \`.work/variate-2026-12-02/shots/\`.
 `,
@@ -2056,14 +2062,14 @@ Owner answered **(b) Friday-afternoon digest + approvals gate publication, Monda
 `,
   "decisions/resolve-drafting-runs-in-railway-volume.md": `---
 type: Decision
-title: Resolve drafting runs in the Railway deployment; skills ride a Railway volume, never the public repo
-description: "Resolve drafting runs inside the Railway deployment; the te9-writing/unslop/grill-with-docs skills ride a Railway volume synced from the owner's disk and never enter the public repo."
+title: Resolve drafting runs in the Railway deployment; skills deploy via Railway variables (volume fallback)
+description: "Resolve drafting runs inside the Railway deployment; the te9-writing/unslop skill contents ship as Railway environment variables (SKILL_*), with the SKILLS_DIR volume as fallback — never the public repo."
 tags: [resolve, deployment, railway, volume, skills, te9-writing, unslop, grill-with-docs, security]
 status: accepted
 timestamp: "2026-12-02T10:20:00.000Z"
 ---
 
-# Resolve drafting runs in the Railway deployment; skills ride a Railway volume
+# Resolve drafting runs in the Railway deployment; skills deploy via Railway variables
 
 ## Context
 
@@ -2072,9 +2078,10 @@ The resolve pipeline ([[decisions/resolve-pipeline-three-touchpoints]]) drafts a
 ## Choice
 
 - **Processing runs in the Railway deployment**, not GitHub Actions and not a local runner.
-- **All three skills live on a Railway volume** mounted into the deployment and injected outside git.
-- The **owner's local disk stays the single source of truth**; when a skill changes there is an explicit **sync step** (push to the volume).
-- The volume path is read from the environment (e.g. \`SKILLS_DIR\`), so the repo carries only the lookup, never the content.
+- **Skill contents ship as Railway environment variables** (superseding the volume plan — see below): \`SKILL_TE9_WRITING\` (voice + de-slop workflow), \`SKILL_TE9_STYLE\` (full writing style profile), \`SKILL_ANTISLOP\` (anti-slop guardrails), \`SKILL_UNSLOP\` (unslop skill). Production (service \`productsear.ch\` on plan te9.dev) has **no volume support**, so variables are the primary carrier.
+- \`loadSkillGuidance()\` in \`src/lib/server/resolve/pipeline.ts\` resolves each skill **volume-first, variables-second**: if \`SKILLS_DIR\` is set (local/self-hosted deployments with a mounted volume) the file is read from disk; otherwise the \`SKILL_*\` variable is used; if neither is available a warning lands on the reasoning trail and drafting proceeds unvoiced.
+- The **owner's local disk stays the single source of truth**; when a skill changes there is an explicit **sync step** (update the Railway variable).
+- The repo carries only the lookup code, never the content.
 
 ## Alternatives considered
 
@@ -2085,11 +2092,12 @@ The resolve pipeline ([[decisions/resolve-pipeline-three-touchpoints]]) drafts a
 
 ## Consequences
 
-- A sync step is now required whenever a skill changes on the owner's disk; stale-volume drift is a real failure mode to watch.
-- \`lint.mjs\` (from te9-writing) needs Node 20+ — the Railway image must provide it.
+- A sync step is now required whenever a skill changes on the owner's disk; a stale Railway variable is the drift failure mode to watch.
+- Variables have size limits — each skill is capped in the loader (\`max\` chars per source), so the condensed SKILL.md texts fit even the full style profile.
+- Missing skills degrade gracefully: warnings are recorded on the reasoning trail and the article drafts unvoiced (see [the drafting-fallback rule](../rules/drafting-fallback-for-unvoiced-prod-deploys.md)).
 - No CI drafting: the ballot/draft/digest flows all run inside the deployed service.
 - Skills are never in git history; the public repo stays clean.
-- See the **skills volume** glossary entry and \`docs/specs/resolve.md\` (Execution section).
+- See \`docs/specs/resolve.md\` (Execution section) and the Railway volume findings for the te9.dev plan (volumes are Pro-plan gated there — the reason variables won).
 `,
   "decisions/resolve-five-tabs-confirmed.md": `---
 type: Decision
@@ -2199,8 +2207,8 @@ Owner answered **(b) soft launch**:
 `,
   "decisions/resolve-pipeline-three-touchpoints.md": `---
 type: Decision
-title: Resolve production pipeline is machine-drafted end-to-end with three human touchpoints (synopsis choice, draft approval, weekly digest)
-description: "The resolve post is machine-drafted end-to-end, gated by three human touchpoints: a synopsis ballot email, a draft-approval button (email + draft page), and a weekly owner digest with anonymous metrics."
+title: Resolve production pipeline is machine-drafted end-to-end with four human touchpoints (synopsis choice, shortlist review, draft approval, weekly digest)
+description: "The resolve post is machine-drafted end-to-end, gated by four human touchpoints: a synopsis ballot email, an owner-reviewed candidate shortlist, a draft-approval button (email + draft page), and a weekly owner digest with anonymous metrics."
 tags: [resolve, blog, pipeline, approval, email, digest, analytics, search]
 status: accepted
 timestamp: "2026-12-02T10:00:00.000Z"
@@ -2216,9 +2224,10 @@ Grill Q2 asked who produces the weekly resolve post. The owner picked full machi
 
 The resolve article is **drafted entirely by machine, gated by three human touchpoints**:
 
-1. **Synopsis ballot** — before writing anything, the LLM emails the owner 5 resolve synopses; the owner clicks one.
-2. **Draft approval** — the chosen synopsis is drafted into a full article using **te9-writing** (owner's writing voice) + **unslop** (AI-tell strip); the owner gets a draft-link email and approves via a button in the email and on the draft page.
-3. **Weekly digest** — the owner receives a weekly digest of all articles with anonymous metrics (views, tab clicks, per-tab reading time, copy-to-clipboard usage) plus reader suggestions.
+1. **Synopsis ballot** — before writing anything, the LLM emails the owner 3 resolve synopses (exactly 3, self-explanatory); the owner clicks one.
+2. **Shortlist review** — after the selection funnel picks solution candidates, the owner reviews the picks/alternates in the admin Resolve section and confirms (or edits) them before any drafting happens; invalid selections (validity gate failed) are flagged and refused.
+3. **Draft approval** — the confirmed picks are drafted into a full article using **te9-writing** (owner's writing voice) + **unslop** (AI-tell strip); the owner gets a draft-link email and approves via a button in the email and on the draft page.
+4. **Weekly digest** — the owner receives a weekly digest of all articles with anonymous metrics (views, tab clicks, per-tab reading time, copy-to-clipboard usage) plus reader suggestions.
 
 Each article carries an archetype so per-article metrics accumulate into topic-popularity data, and articles referencing corpus packages/apps feed back into search so use-case/solution queries improve over time.
 
@@ -2227,7 +2236,7 @@ Each article carries an archetype so per-article metrics accumulate into topic-p
 - Reuses the Drum's proven inbox-native approval shape ([[decisions/drum-items-gate-on-email-approval-preview-approve]]) but with a ballot→draft→approve arc instead of per-item preview.
 - The fifth tab ("Suggest") feeds both future synopsis ballots and the weekly digest.
 - Requires anonymous per-article event tracking (views, tab clicks, per-tab read time, copy-to-clipboard) — a new analytics surface beyond the existing Plausible pageviews.
-- Execution-location question is still open: te9-writing + unslop live on the owner's local disk, which CI cannot read — see \`docs/specs/resolve.md\`.
+- Execution location is settled: drafting runs in the Railway deployment with skills carried by Railway variables (volume fallback) — see [the skills decision](./resolve-drafting-runs-in-railway-volume.md).
 `,
   "decisions/resolve-post-five-tab-structured-article.md": `---
 type: Decision
@@ -2337,7 +2346,7 @@ timestamp: "2026-12-02T15:00:00.000Z"
 
 ## Context
 
-Grill Q14 (turn 14) asked what resolve should look like. Resolve is reading-first content — a five-tab structured article with long-form prose — not the app-like search surface the warm-paper instrument system was built for. The homepage redesign (2026-12-02) ran a live design-variant loop over real content, and the owner reverted the first styling take after a day before landing on the current two-state home (see [[decisions/old-styling-kept-home-page-is-two-state-catalog-hero-morphs-]]).
+Grill Q14 (turn 14) asked what resolve should look like. Resolve is reading-first content — a five-tab structured article with long-form prose — not the app-like search surface the warm-paper instrument system was built for. The homepage redesign (2026-12-02) ran a live design-variant loop over real content, and the owner reverted the first styling take after a day before landing on the current two-state home (see [[decisions/old-styling-kept-home-page-is-two-state-catalog]]).
 
 ## The choice
 
@@ -2416,6 +2425,55 @@ The "your take" prompt is **derived at publish time and stored**. The drafting L
 - Post-publish article edits do **not** auto-refresh the prompt — the owner re-derives manually if needed.
 - No tab-4 LLM endpoint is required; the prompt is inert stored content.
 - Unblocks the methodology-distribution question: the stored prompt can embed the grill-with-docs instructions directly.
+`,
+  "decisions/search-upgrade-rerank-3-lite-close-match-tier-or-folded-lexi.md": `---
+type: Decision
+title: "Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion"
+description: Context
+tags: [search, rerank, relevance-floor, hybrid-search, rollback]
+status: accepted
+timestamp: "2026-12-02T16:21:31.362Z"
+---
+
+# Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion
+
+## Context
+
+The hero promises "Describe the problem. Get listings that solve it," but \`i need to deliver a report tomorrow\` returned exactly 1 result (score 0.48, floor 0.45). Research (docs/research/search-quality-research-2026-12.md) diagnosed three causes: \`plainto_tsquery\` AND-semantics emptying the lexical half for sentence queries (its degenerate ranking then poisoned RRF via arbitrary tie-breaks over full-corpus ranks), a hard absolute floor cliff on per-query score distributions, and a 1,200-char rerank doc truncation.
+
+## Choice (commit 046b5bb, restore point: tag \`restore/pre-search-upgrade-2026-12-02\`)
+
+1. **Rerank model → rerank-3-lite** (released 2026-09-30): drop-in, same API/price; score distributions calibrated to rerank-2.5, so \`RELEVANCE_FLOOR = 0.45\` carries over. Verified with \`scripts/calibrate-floor.ts\`: good-query tops 0.86–0.90, nonsense ceiling ≈0.37, floor 0.45 still separates.
+2. **Close-match tier**: band [0.36, 0.45) returned as \`closeResults\`/\`closeTotal\` and rendered under strong results on the homepage, **gated on at least one strong match existing** — nonsense queries can never surface anything (their top score sits below the floor, closing the band).
+3. **Lexical repair without new infra**: OR-fold \`plainto_tsquery\` lexemes (replace \`&\` with \`|\`) for the ranking half; ts_headline keeps the AND query for snippet precision. Each signal contributes its own top-100 (\`SIDE_K\`), fused with FULL OUTER JOIN so a doc absent from one side just earns that side's absence.
+4. **Rerank doc 1,200 → 4,000 chars** of page body (rerank-3's largest gains are on long documents).
+5. **Eval harness** \`scripts/eval-search.ts\`: runs real search_logs queries through the pipeline, reports thin-page rate / close-match coverage / latency, writes a labeling worksheet for human nDCG labeling.
+
+## Measured result
+
+- The failing query: 1 → **11 strong + 20 close** (Gotenberg PDF conversion, MDV HTML/PDF export, deep-research report generators, chartbrew reporting platform…), 1.5s local / 2.7s prod.
+- "url to markdown" (short query): unchanged quality — 49 strong, correct #1s.
+- Nonsense query: 0 strong / 0 close — noise rejection intact.
+- Eval over 40 real search_logs queries: 0% zero-strong pages, p50 812ms; OR-folding also helps typo/partial-typed queries ("video edut" → 49 strong).
+
+## Rollback (both independent)
+
+- Model only: Railway → set \`RERANK_MODEL=rerank-2.5-lite\` (env wins over the code default; triggers redeploy, ~1 min).
+- Full code: \`git reset --hard restore/pre-search-upgrade-2026-12-02 && git push --force origin main\`.
+- \`SearchResponse\` changes are additive (\`closeResults\`, \`closeTotal\`), so the env-only rollback is safe without a code revert.
+
+## Alternatives considered and deferred
+
+- **ParadeDB pg_search (BM25)**: measured best lexical half (0.735 vs 0.703 vector-alone on SciFact; ts_rank fusion 0.594), Railway has an official template — deferred until the labeling eval justifies the service migration. The OR-fold + per-side fusion repair is the no-migration interim.
+- **2048-dim re-embed** (RTEB #9 → ~#2 territory): deferred; ~$0.36 one-off, needs coordinated dim-contract change.
+- **Rerank query instructions**: skipped for now — instruction text may shift score distributions and invalidate the calibrated floor; revisit after labeling eval.
+- **Decision-model floor judge** (Perplexity Decider et al.): watchlist only.
+
+## Consequences
+
+- \`SearchResponse\` gained required \`closeResults\`/\`closeTotal\` (all consumers compile — svelte-check clean).
+- Resolve recall stages (floor override 0.2) are unaffected by the close tier by design; the rerank model change applies there too but is calibration-compatible.
+- Re-run \`scripts/calibrate-floor.ts\` after any rerank-model or corpus change; the labeling worksheet feeds the ParadeDB/dims decisions.
 `,
   "decisions/serve-the-llm-usage-guide-at-skill-md-and-distill.md": `---
 type: Decision
@@ -2917,7 +2975,7 @@ okf_version: "0.2"
 <!-- wiki-nav:start -->
 ## Navigation map
 
-Auto-generated detailed index of every docs/wiki/ concept — the map the LLM uses to locate information. 273 concept(s). Regenerated on init and on wiki_mark_synced. Generated 2026-12-02T11:30:00.404Z.
+Auto-generated detailed index of every docs/wiki/ concept — the map the LLM uses to locate information. 323 concept(s). Regenerated on init and on wiki_mark_synced. Generated 2026-12-02T16:07:32.329Z.
 
 Each entry: [title](concept-id.md) — description. Links are clickable in /wiki; pass the concept-id (link target minus .md) to wiki_get.
 
@@ -2934,6 +2992,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 
 - [agentos-sdk.dev design system extraction](pages/artifacts/agentos-sdk-dev-design-system-extraction.md) — Reference design system reverse-engineered from https://agentos-sdk.dev/, to be replicated on productsear.ch. Captures exact color tokens, typography, signature
 - [Browser gallery of design positions](pages/artifacts/browser-gallery-of-design-positions.md) — A single gallery page (\`build\` script generated, opened in the browser) showing every created design position with real screenshots from live runs against local
+- [Demo seed data (resolve)](pages/artifacts/demo-seed-data-resolve.md) — Seeded demo article \`resolve/demo-report-by-tomorrow\` (published, real corpus picks on tab 2 with archetype badge) plus an admin draft and suggestions. Clearly
 - [digital-products-repo index](pages/artifacts/digital-products-repo-index.md) — digital-products-repo index
 - [digital-products-repos activity split CSVs](pages/artifacts/digital-products-repos-activity-split-csvs.md) — The activity-checked split of the 2,896 missing-repo candidates into 1,145 active and 1,751 inactive CSVs, with fresh GitHub metadata and days-since-last-push.
 - [digital-products-repos-missing CSV](pages/artifacts/digital-products-repos-missing-csv.md) — CSV of 2,896 GitHub repos found by the repo-scan pipeline that are not yet bookmarked in te9_dev.bookmarks — ingestion candidates sorted by stars, with source Raindrop creation dates.
@@ -2979,14 +3038,17 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Receipt-card OG image route](pages/entities/receipt-card-og-image-route.md) — Receipt-card OG image route
 - [repo-scan pipeline](pages/entities/repo-scan-pipeline.md) — One-off checkpointed Node pipeline (\`.archive/repo-scan/\`) that matched all 4,224 bookmarks against open-source GitHub repos — provenance for the digital-products repo index
 - [Rerank service](pages/entities/rerank-service.md) — \`src/lib/server/rerank.ts\` — a thin client for the Voyage \`rerank-2.5-lite\` cross-encoder rerank API.
+- [Resolve content pipeline](pages/entities/resolve-content-pipeline.md) — New feature surface at \`/resolve\` (soft-launched, nav-hidden). Weekly loop: Monday ballot email (5 synopses) → click → background LLM draft (te9-writing + unslo
+- [Resolve selection funnel (three-stage shortlist algorithm)](pages/entities/resolve-selection-funnel-three-stage-shortlist.md) — The resolve feature's tab-2 selection is a three-stage funnel running frame-first: case frame → frame-aimed recall (LLM queries + tag-anchored searches) → analyst verdicts with a validity gate and article collection tags.
 - [Search diagnostics](pages/entities/search-diagnostics.md) — Search-quality diagnostic tooling shipped with the 2026-11-01 rerank fix: a trace script for the retrieval stages, a debug env flag for the rerank stage, and a 
 - [Search logging (search_logs)](pages/entities/search-logging-search-logs.md) — What it is
+- [Shortlist review stage (/admin/resolve candidates section)](pages/entities/shortlist-review-stage-admin-resolve-candidates.md) — A new owner review gate sits between the selection funnel and drafting: shortlist email → admin candidates section shows the case frame, analyst picks (fit badg
 - [The Digest (email digest pipeline)](pages/entities/the-digest-email-digest-pipeline.md) — The Digest (email digest pipeline)
 - [The Drum feed](pages/entities/the-drum-feed.md) — The Drum — productsear.ch's corpus-narrated magazine feed of 11 machine-drafted, email-gated item types — is fully deactivated since 2026-12-02 (master switch + disabled cron, data intact); see the deactivation ADR for re-arming.
 - [utobo email platform](pages/entities/utobo-email-platform.md) — utobo.com (**utobo Email**) — the external SaaS that provides productsear.ch's outbound email infrastructure: transactional email, newsletters, campaigns, and a
 - [utobo Email (transactional email service)](pages/entities/utobo-email-transactional-email-service.md) — **utobo Email** is the email service powering outbound (and optionally inbound) mail for productsear.ch — transactional, marketing, and sequences, built on AWS
 - [Utobo sending-domain DNS records](pages/entities/utobo-sending-domain-dns-records.md) — The four DNS records at GoDaddy that make productsear.ch a **verified sending domain on utobo** (utobo.com) — the email-sending infrastructure for the site. Wri
-- [Variate gallery backup at .work/variate-2026-12-02/shots/](pages/entities/variate-gallery-backup-at-work-variate-2026-12-02-shots.md) — All gallery screenshots plus shots of every round-A/B variant (including rejected ones: console, two-pane, phosphor console, print shop) are preserved at \`.work
+- [Variate gallery backup at .work/variate-2026-12-02/shots/](pages/entities/variate-gallery-backup-at-work-variate-2026-12-02.md) — All gallery screenshots plus shots of every round-A/B variant (including rejected ones: console, two-pane, phosphor console, print shop) are preserved at \`.work
 - [WaveLoader component](pages/entities/waveloader-component.md) — A CSS-only animated loading indicator shown in the latency gauge box while a search runs; it swaps to the \`{tookMs}ms\` latency readout when the search completes
 - [Page Templates](pages/TEMPLATES.md) — Reference templates for Concept, Entity, and Artifact pages. Follow these when using wiki_note_page.
 
@@ -3022,11 +3084,11 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched](decisions/feed-round-8-homepage-shows-3-latest-feed-cards.md) — Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched
 - [Feed round 9: cadence 1 item/2 days admin-configurable; The Tombola in as type #9; The Origin card pitched](decisions/feed-round-9-cadence-1-item-2-days-admin.md) — Context
 - [Feed stream runs on rotation (personalization post-accounts); The Pulse accepted; Receipt cards pitched (proposed)](decisions/feed-stream-runs-on-rotation-personalization-post.md) — Context
-- [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](decisions/home-search-redesigned-to-the-catalog-on-the-drafting-table-.md) — **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/routes/+page.svelte\` a
+- [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](decisions/home-search-redesigned-to-the-catalog.md) — **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/routes/+page.svelte\` a
 - [Homepage content/system-metadata split: auto-opening search drawer](decisions/homepage-content-system-metadata-split-auto.md) — **Context.** The homepage carried two system-metadata blocks inline in the page flow — the retrieval-methodology line (semantic + full-text · cross-encoder rera
 - [Hybrid semantic search stack: pgvector + tsvector with RRF fusion](decisions/hybrid-semantic-search-stack-pgvector-tsvector.md) — Context
 - [Machine-readout console identity for ?view=llm surfaces](decisions/machine-readout-console-identity-for-view-llm.md) — Context
-- [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](decisions/old-styling-kept-home-page-is-two-state-catalog-hero-morphs-.md) — **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa
+- [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](decisions/old-styling-kept-home-page-is-two-state-catalog.md) — **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa
 - [Product-search corpus pipeline is self-contained in productsear.ch](decisions/product-search-corpus-pipeline-is-self-contained.md) — Context
 - [Reader-driven topic sourcing with explicit reader credit](decisions/reader-driven-topic-sourcing.md) — Weekly ballot topics are sourced from readers (with machine top-up), rather than being generated purely by the owner or algorithm. Reader-sourced topics must be
 - [Receipt-card OG images: hand-built SVG + @resvg/resvg-js (replaces broken-outside-Vercel @vercel/og)](decisions/receipt-card-og-images-hand-built-svg-resvg-resvg.md) — Context
@@ -3035,19 +3097,19 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Rename compendium to collections (routes moved, 308 redirects)](decisions/rename-compendium-to-collections-routes-moved-308.md) — Context
 - [Repo-scan pipeline: cheapest-first phases; npm/PyPI registry lookups replace GitHub slug-guessing](decisions/repo-scan-pipeline-cheapest-first-phases-npm-pypi.md) — Context
 - [Reshape the corpus feed as a listings feed of item types: pitches, One Save, Two Futures (proposed)](decisions/reshape-the-corpus-feed-as-a-listings-feed.md) — Context
+- [Synopsis ballot is reader-driven with machine top-up; reader-sourced topics are credited in the article](decisions/resolve-ballot-reader-driven.md) — Suggest submissions auto-become synopsis-ballot candidates (deduped against past articles); the LLM tops up from corpus signals only when submissions are few, and any reader-sourced topic is credited explicitly in the published article.
 - [Digest lands Friday; approved articles publish Mondays — approval gates, schedule preferred](decisions/resolve-digest-friday-publish-mondays.md) — The weekly digest cockpit lands Friday afternoon; the owner's approve click is the only publish gate, and approved-and-waiting fresh articles publish on Monday by preference via a scheduled slot.
-- [Resolve drafting runs in the Railway deployment; skills ride a Railway volume, never the public repo](decisions/resolve-drafting-runs-in-railway-volume.md) — Resolve drafting runs inside the Railway deployment; the te9-writing/unslop/grill-with-docs skills ride a Railway volume synced from the owner's disk and never enter the public repo.
+- [Resolve drafting runs in the Railway deployment; skills deploy via Railway variables (volume fallback)](decisions/resolve-drafting-runs-in-railway-volume.md) — Resolve drafting runs inside the Railway deployment; the te9-writing/unslop skill contents ship as Railway environment variables (SKILL_*), with the SKILLS_DIR volume as fallback — never the public repo.
+- [Structure confirmed at five tabs — your take is the grilling prompt tab, Suggest is the single reader webform](decisions/resolve-five-tabs-confirmed.md) — Owner retracts the turn-8 "your take = webform" reading; the original five-tab structure stands. Your take is the copy-paste grilling prompt; Suggest is the one reader webform carrying both solution ideas and future problems.
 - [Resolve gets fresh dedicated tables, not feed_items reuse](decisions/resolve-fresh-tables-not-feed-items.md) — Context
 - [Resolve launches as a standalone soft-launch surface — /resolve + /resolve.xml, nav-hidden](decisions/resolve-launches-as-soft-launch-surface-nav-hidden.md) — Resolve ships at a standalone /resolve hub with its own RSS feed, included in sitemap and llms.txt but without a nav entry until the format proves out.
-- [Resolve production pipeline is machine-drafted end-to-end with three human touchpoints (synopsis choice, draft approval, weekly digest)](decisions/resolve-pipeline-three-touchpoints.md) — The resolve post is machine-drafted end-to-end, gated by three human touchpoints: a synopsis ballot email, a draft-approval button (email + draft page), and a weekly owner digest with anonymous metrics.
+- [Resolve production pipeline is machine-drafted end-to-end with four human touchpoints (synopsis choice, shortlist review, draft approval, weekly digest)](decisions/resolve-pipeline-three-touchpoints.md) — The resolve post is machine-drafted end-to-end, gated by four human touchpoints: a synopsis ballot email, an owner-reviewed candidate shortlist, a draft-approval button (email + draft page), and a weekly owner digest with anonymous metrics.
 - [Resolve post is a five-tab structured article, not a living update or plain essay](decisions/resolve-post-five-tab-structured-article.md) — A resolve post has five tabs — problem, solution paths, the spec, reader-addressed "your take", and a suggest intake for future problems.
-- [Structure confirmed at five tabs — your take is the grilling prompt tab, Suggest is the single reader webform](decisions/resolve-five-tabs-confirmed.md) — Owner retracts the turn-8 "your take = webform" reading; the original five-tab structure stands. Your take is the copy-paste grilling prompt; Suggest is the one reader webform carrying both solution ideas and future problems.
 - [Suggest intake is defended twice — mechanical intake defenses + owner approval via the digest; suggestions carry archetypes](decisions/resolve-suggest-defended-twice.md) — Reader suggestions are gated by mechanical intake defenses (rate limiting, honeypot, length caps, filtering) plus owner approval before they reach the ballot or digest surfacing; approval actions live inside the weekly digest email, and every suggestion is classified to an archetype for trend analysis.
-- [Synopsis ballot is reader-driven with machine top-up; reader-sourced topics are credited in the article](decisions/resolve-ballot-reader-driven.md) — Suggest submissions auto-become synopsis-ballot candidates (deduped against past articles); the LLM tops up from corpus signals only when submissions are few, and any reader-sourced topic is credited explicitly in the published article.
 - [Tab-2 picks are search-proposed with owner veto; the draft records a reasoning trail on a management surface](decisions/resolve-tab2-hybrid-picks.md) — Solution-path picks are proposed by corpus searches the drafting agent runs, the owner edits them on a draft page, and the draft stores a reasoning/provenance trace (queries, candidates, pick/drop rationale).
 - [Resolve visual identity — distinct editorial target, reached via a design-variant pass](decisions/resolve-visual-identity-variant-pass.md) — Resolve targets a distinct editorial identity (magazine/blog reading experience) inside the site's token system, but the base build ships on the existing warm-paper tokens; the distinct identity is achieved in a post-launch design-variant pass once real articles exist.
-- [Your take prompt derived at publish time and stored with the article](decisions/resolve-your-take-stored.md) — The drafting LLM derives the "your take" grilling prompt during drafting; the owner reviews and edits it on the draft surface before approval; it ships as tab-4 content in resolve_posts jsonb.
 - [Your take prompt embeds a self-contained grilling protocol](decisions/resolve-your-take-protocol-embedded.md) — The stored "your take" prompt carries a condensed interview/spec protocol inline, self-contained and fetch-free, condensed from the grill-with-docs skill on the skills volume.
+- [Your take prompt derived at publish time and stored with the article](decisions/resolve-your-take-stored.md) — The drafting LLM derives the "your take" grilling prompt during drafting; the owner reviews and edits it on the draft surface before approval; it ships as tab-4 content in resolve_posts jsonb.
 - [Serve the LLM usage guide at /skill.md and distill it into the llms-view preamble](decisions/serve-the-llm-usage-guide-at-skill-md-and-distill.md) — Context
 - [Set up utobo as transactional email sender for productsear.ch; DMARC downgraded to p=none (temporarily)](decisions/set-up-utobo-as-transactional-email-sender.md) — Context
 - [Shift visual design to instrument-grade precision-tool system (OKLCH)](decisions/shift-visual-design-to-instrument-grade-precision.md) — Context
@@ -3066,25 +3128,32 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 
 - [Attribute build failures before fixing; never touch a concurrent session's in-progress work](rules/attribute-build-failures-before-fixing-never.md) — **Guideline:** When a whole-project check (\`npm run build\`, typecheck) fails in this repo, attribute the errors **before** treating your own work as broken — an
 - [Back up and dry-run the restore before any destructive bulk delete](rules/back-up-and-dry-run-the-restore-before-any.md) — **Guideline:** Before a destructive bulk DELETE against \`te9_dev\` (e.g. wiping a table like \`feed_items\`), run the three-step interlock — and prove the restore 
+- [Ballot must always show 3 options with self-explanatory metadata](rules/ballot-must-always-show-3-options.md) — The ballot UI/backend should always present exactly 3 options, each with a description, excerpt, and title that are self-explanatory enough that the user can de
 - [Brainstorm pacing: one idea + one grill question per turn, branch ledger](rules/brainstorm-pacing-one-idea-one-grill-question-per.md) — **Guideline:** In ideation/brainstorm sessions with this user, do **not** batch multiple questions or a big idea menu into one turn. Each turn carries **exactly
+- [Case-frame requirements must drive corpus search queries](rules/case-frame-requirements-must-drive-corpus-search.md) — Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — not at topic drift.
 - [Check license before moving private assets into a public repo](rules/check-license-before-moving-private-assets.md) — Before committing any skill or profile file into this public repo, verify its license. Anything Proprietary (e.g. \`te9-writing\` / \`my-writing-style.md\`) must st
 - [Check the index before committing; use pathspec-scoped commits in repos with pre-staged changes](rules/check-the-index-before-committing-use-pathspec.md) — **Guideline:** Before running \`git commit\` in any repo — especially auxiliary/external repos like \`E:\\skills.te9.dev\` whose indexes accumulate unrelated pre-sta
 - [Commit with explicit pathspec when unrelated staged files exist](rules/commit-with-explicit-pathspec-when-unrelated.md) — When the worktree holds staged files from earlier sessions (here, 69 wiki renames), always pass an explicit pathspec to \`git commit\` — a bare \`git commit\` swept
 - [Corroborate product→repo matches with multi-signal checks; stars never validate homepage/npm links](rules/corroborate-product-repo-matches-with-multi-signal.md) — Guideline
 - [Diagnose search misses stage-by-stage before tuning](rules/diagnose-search-misses-stage-by-stage-before.md) — Guideline
+- [Drafting fallback for unvoiced prod deploys](rules/drafting-fallback-for-unvoiced-prod-deploys.md) — Until the Railway volume with te9-writing/unslop skills is mounted, run the drafting stage locally with \`SKILLS_DIR=E:\\skills.te9.dev\` (same DB, same emails) wh
 - [Every ?view=llm branch must render an LLM document — including no-parameter fallbacks](rules/every-view-llm-branch-must-render-an-llm-document.md) — **Guideline:** On any route honoring \`?view=llm\`, *every* code path — including the fallback branch where search params are absent — must return the LLM markdow
 - [Guard min-content width on wrapping-sensitive text](rules/guard-min-content-width-on-wrapping-sensitive-text.md) — **Guideline**: wide monospace faces (Martian Mono is ~15px/char at 18px) and unbreakable tokens (repo-style titles like \`owner/deepseek_ocr_app:\`) set large **m
 - [Instrument-grade design principles; avoid banned tells](rules/instrument-grade-design-principles-avoid-banned.md) — Guideline
 - [Interview questions ship with lettered options plus a proceed/notes/add-your-own round](rules/interview-questions-ship-with-lettered-options.md) — **Guideline:** In any planning/design interview with this user (grill-docs-style P2 rounds, feature scoping, content-brainstorm triage), never pose open-ended q
 - [Keep ?view=llm surfaces free of human UI chrome](rules/keep-view-llm-surfaces-free-of-human-ui-chrome.md) — **Guideline:** Any site-wide chrome added to \`src/routes/+layout.svelte\` — footers, mascots, banners, badges — must be **hidden on \`?view=llm\` surfaces**, so LL
+- [Never trust LLM JSON mode; use plain text for prose and normalize verdict vocabulary](rules/never-trust-llm-json-mode-use-plain-text.md) — During the Nov/Dec provider degradation, JSON mode returned invalid, empty, or mis-keyed payloads for both providers. Always assume: (1) verdict words vary by r
 - [OG endpoint assets must fail soft: lazy-read with try/catch, omit gracefully](rules/og-endpoint-assets-must-fail-soft-lazy-read-with.md) — **Guideline:** Any binary asset an OG/social-card renderer depends on (mascot PNG, fonts, future images) must be loaded **tolerantly**: a lazy (memoized) read w
 - [Pool-then-rerank with graceful fallback for retrieval](rules/pool-then-rerank-with-graceful-fallback-for.md) — Guideline
 - [Prepare and dry-run the rollback script before generating derived rows](rules/prepare-and-dry-run-the-rollback-script-before.md) — **Guideline:** When a bulk data mutation against \`te9_dev\` is committed for real (no rollback wrapper), write and dry-run-verify the undo script **before** gene
 - [Probe responsive overflow programmatically; don't eyeball screenshots](rules/probe-responsive-overflow-programmatically.md) — **Guideline:** For any responsive change, verify overflow by measurement, not by looking at screenshots. Build (\`npm run build\`), serve \`node build\` on a known 
 - [Redesign surfaces via the Gestalt diagnosis-then-map method](rules/redesign-surfaces-via-the-gestalt-diagnosis-then.md) — **Guideline:** When a redesign request lands ("make X read/enjoy better"), run the nine Gestalt principles (common region, closure, proximity, figure-ground, co
+- [Refuse to ship empty pipeline outputs; revert status instead](rules/refuse-to-ship-empty-pipeline-outputs-revert.md) — Never email/notify on empty content: the finalize step must guard against empty articles and revert the post to \`shortlist\` (or prior status) rather than sendin
 - [Reverse-engineer hosted component bundles into plain CSS, never add the dependency](rules/reverse-engineer-hosted-component-bundles-into.md) — **Guideline:** When a design reference is a hosted component bundle (21st.dev CDN, React component previews, similar), do **not** add the React dependency or po
 - [Rewrite delimiter-dense code blocks wholesale via the write path](rules/rewrite-delimiter-dense-code-blocks-wholesale-via.md) — Guideline
 - [Sanitize text at the embedding API boundary](rules/sanitize-text-at-the-embedding-api-boundary.md) — Guideline
+- [Seeds must use the real search pipeline, not naive keyword queries](rules/seeds-must-use-the-real-search-pipeline-not-naive.md) — Any seed/demo data generation should go through the same path the live pipeline uses (derive queries from the problem → hybrid search + rerank → LLM notes), nev
+- [Selection validity gate: ≥4 picks above 6/10 fit](rules/selection-validity-gate-4-picks-above-6-10-fit.md) — A resolve article is only valid if the pool produces **at least 4 picked items with fit score > 6/10**. One expansion round (6 queries, deeper pages, lower floo
 - [Skip HTML sanitizer for server-owned LLM output; add one if untrusted input flows in](rules/skip-html-sanitizer-for-server-owned-llm-output.md) — When rendering model output as HTML on the client (e.g. ask-mode answers parsed
 - [Style with semantic theme tokens only — never hardcode colors](rules/style-with-semantic-theme-tokens-only-never.md) — **Guideline:** Every color in components and raw CSS must reference the semantic theme tokens (\`var(--canvas)\`, \`var(--ink)\`, \`var(--accent)\`, …) — never hardco
 - [Sweep every render path when renaming display vocabulary](rules/sweep-every-render-path-when-renaming-display.md) — **Guideline:** When renaming display vocabulary on a SvelteKit surface, sweep **every render path**, not just visible body copy: \`<svelte:head><title>\`, sr-only
@@ -3101,7 +3170,12 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [agentos-sdk.dev is a light warm-paper theme, not dark](learnings/agentos-sdk-dev-is-a-light-warm-paper-theme-not.md) — When extracting the design system from https://agentos-sdk.dev/, the \`:root\` CSS contains leftover shadcn dark-mode HSL variables (e.g. \`--background: 240 10% 3
 - [All human searches flow through /api/search](learnings/all-human-searches-flow-through-api-search.md) — The homepage search is a client-side fetch to \`GET /api/search\` (not a server load), so instrumenting that one endpoint covers all human searches. The homepage'
 - [Analyzed metric 100%: analyzer fallback patch + what the metric actually counts](learnings/analyzed-metric-100-analyzer-fallback-patch-what.md) — Discovered 2026-11-06 while driving the homepage \`analyzed\` vital sign to 100%.
+- [Approval-link guard behaves correctly on double-click](learnings/approval-link-guard-behaves-correctly-on-double.md) — First click on a ballot action link wins; the second click is ignored by the guard. Two clicks producing the same result twice was expected behavior, not a bug
+- [Article↔tools mapping lives in candidates.picked[].listing_id](learnings/article-tools-mapping-lives-in-candidates-picked.md) — Per-article tech/tools answerability already exists: \`resolve_posts\` exposes \`archetype\`, \`candidates.frame\`, \`candidates.picked[]\` (with \`listing_id\`, fit scor
+- [Article validity scoring rules](learnings/article-validity-scoring-rules.md) — Articles qualify as goals/criteria/feature requirements only when matched to more than 3 collection items each scoring above 6/10. An article must then expand t
 - [Await dotenv imports; anchor .env path](learnings/await-dotenv-imports-anchor-env-path.md) — Two failures when \`missing-repos.js\` (a plain Node script in \`.archive/repo-scan/\`) loaded \`DATABASE_URL\`, discovered 2026-11-06:
+- [Ballot email had hardcoded copy and LLM-instruction leak](learnings/ballot-email-had-hardcoded-copy-and-llm.md) — Email intro was hardcoded as "Five resolve synopses" regardless of count sent, and candidate (a)'s synopsis leaked raw LLM-instruction text ("Expand into a full
+- [Ballot email token mismatch bug and fix](learnings/ballot-email-token-mismatch-bug-and-fix.md) — Ballot email choice links were signed with \`HMAC(ballotId)\` while the action route verified \`HMAC(ballotId:key)\`, so every choose-link bounced regardless of sec
 - [better-auth on SvelteKit adapter-node: zod4 + @opentelemetry/api must be installed](learnings/better-auth-on-sveltekit-adapter-node-zod4.md) — Two runtime crashes when deploying better-auth 1.7.18 in a SvelteKit @sveltejs/adapter-node build (2026-11-06):
 - [Bluesky caches og:image aggressively — bump a ?v=N cache-bust on card URLs after redesigns](learnings/bluesky-caches-og-image-aggressively-bump-a-v-n.md) — **The incident (2026-11-07, commit \`6b3aeb0\`):** after the receipt-card redesign, the user pasted a Bluesky compose screenshot showing the **old card** (missing
 - [Bluesky link-card cache is keyed by the shared URL — bust the share URL, not just og:image](learnings/bluesky-link-card-cache-is-keyed-by-the-shared.md) — **The mechanism (discovered 2026-11-07, commit \`80cadc8\`):** Bluesky's link-card cache is keyed by **the shared URL itself** (\`/listings/2274791\`), not by the \`
@@ -3110,20 +3184,27 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Browser defaults to dark color-scheme preference](learnings/browser-defaults-to-dark-color-scheme-preference.md) — The browser skill emulates a dark preferred color scheme by default, so screenshots render the dark theme unless light preference is explicitly emulated. Retake
 - [BrowserClaw owns IPv4 :9222; harness Chrome lands on IPv6 — discover CDP WS URL via curl, not undici fetch](learnings/browserclaw-owns-ipv4-9222-harness-chrome-lands-on.md) — Discovered 2026-11-03 while doing CDP-based visual QA of \`.archive/digital-products-repos.html\`:
 - [check-active.js: "active" is user-defined as pushed within 30 days; --resplit re-splits cached data without API calls](learnings/check-active-js-active-is-user-defined-as-pushed.md) — **The fact (set 2026-11-06, user-defined):** for the digital-products-repos activity split, the user explicitly redefined **ACTIVE = last push within the last 3
+- [Concurrent sessions can interleave commits on main](learnings/concurrent-sessions-can-interleave-commits-on-main.md) — A second session landed commit \`06234c0\` (resolve fix) after this session's earlier \`38f024f\`, so later commits sit on top of unrelated work. Before committing,
 - [Corpus schema facts: raindrop_created_at, analysis who/what/how/when fields, 1,320 messy categories](learnings/corpus-schema-facts-raindrop-created-at-analysis.md) — Discovered 2026-11-01 during the compendium-page design (facts homework before P2 interview).
 - [Covered-month guard uses signals.month on the last published pulse](learnings/covered-month-guard-uses-signals-month-on-the-last.md) — Idempotency of the monthly slot required a third gate: the last published Pulse's \`signals.month\` must differ from the label of the month being covered. Pending
 - [Dark theme token architecture: @theme inline + html.dark swap, no hardcoded oklch](learnings/dark-theme-token-architecture-theme-inline-html.md) — **The architecture (added 2026-11-06, commit c06dfe4):** theming works by swapping semantic vars on \`html.dark\`, not by \`dark:\` utilities.
 - [Deactivating a feature touches agent-facing surfaces too](learnings/deactivating-a-feature-touches-agent-surfaces.md) — The llms.ts markdown dispatcher serves hook content *before* routes run, so any feature gate on routes must also be applied there, plus llms.txt, RSS discovery
 - [Deliberately untracked paths: .archive/ is gitignored (holds .ghtoken); wave-loader-demo.html stays local-only](learnings/deliberately-untracked-paths-archive.md) — Discovered 2026-11-06 while committing/pushing the pipeline work (5 commits, \`1ac2b8e..bbd94b1\`).
 - [Deploy verification via unique copy as probe](learnings/deploy-verification-via-unique-copy-as-probe.md) — To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. \`/feed/methodology?view=llm\` returning new LLM-tw
+- [Deployment-crash alerts may be transient during rapid variable-setting sequences](learnings/deployment-crash-alerts-may-be-transient-during.md) — A 'Deployment crashed' alert observed during a rapid sequence of variable-setting deploys was an intermediate state, not a final failure. Check the latest deplo
+- [Weekly digest doubles as moderation approval cockpit](learnings/digest-doubles-as-moderation-cockpit.md) — The digest now serves two roles: metrics/report plus moderation queue. Pending suggestions appear in the digest for approval, with signed approval links (like t
 - [docs/write-up-examples/ folder structure and standalone rendering](learnings/docs-write-up-examples-folder-structure.md) — The \`docs/write-up-examples/\` folder contains 18 files: \`index.html\` (directory of all 16 format examples grouped into families A single-listing / B cluster / C
 - [Don't name a domain type Node in DOM-lib code — shadowing the global bites](learnings/don-t-name-a-domain-type-node-in-dom-lib-code.md) — With \`lib.dom\` in the tsconfig (SvelteKit default), declaring your own \`interface Node\` / \`type Node\` shadows the global DOM \`Node\`. Wherever both concepts touc
 - [Driving html-video (nexu-io) headlessly to render a product video](learnings/driving-html-video-nexu-io-headlessly-to-render-a.md) — When using **html-video** (https://github.com/nexu-io/html-video) to render a video about this app:
 - [Drizzle's sql tag expands JS arrays into a param tuple — not an array literal](learnings/drizzle-s-sql-tag-expands-js-arrays-into-a-param.md) — **The gotcha (2026-11-06, The Drum slice C):** interpolating a JS array into a drizzle \`sql\` template sends it as a list of separate bind parameters (a PG tuple
 - [Drizzle's sql tag has no .json() — use explicit JSON.stringify(...)::jsonb casts](learnings/drizzle-s-sql-tag-has-no-json-use-explicit-json.md) — Discovered 2026-11-06 during The Drum slice A seed (\`scripts/\` feeding \`feed_items\` jsonb payloads).
 - [Drum 24h cadence clock runs from the last draw — a manual redraw legitimately skips the next morning email](learnings/drum-24h-cadence-clock-runs-from-the-last-draw.md) — **The fact (established 2026-11-13 while answering "should I have gotten an email already?"):** the Drum approval-email cadence is a **24h clock measured from t
+- [DRUM_APPROVAL_SECRET must be set in prod](learnings/drum-approval-secret-must-be-set-in-prod.md) — Production ballot emails contained dead links until \`DRUM_APPROVAL_SECRET\` was set as a Railway variable. Old ballot emails' links are dead once the secret chan
+- [DRUM_APPROVAL_SECRET predates current setup](learnings/drum-approval-secret-predates-current-setup.md) — \`DRUM_APPROVAL_SECRET\` already exists in the productsear.ch service from the earlier 'Drum' era; its stale value is what breaks ballot email links. It must be e
 - [Drum prefers empty day over duplicate](learnings/drum-prefers-empty-day-over-duplicate.md) — When the no-repeat rule skips the reader's last-seen type and no other generator succeeds, the drum deliberately publishes nothing that day rather than a repeat
 - [Drum's deactivation shapes resolve's ops model](learnings/drum-s-deactivation-shapes-resolve-s-ops-model.md) — The Drum (previous daily generation pipeline) was deactivated because daily generation plus approval email gates were too much maintenance. Resolve's production
+- [Editing prod scripts via heredoc/string-patch mangles escapes and unicode](learnings/editing-prod-scripts-via-heredoc-string-patch.md) — Remote patching repeatedly failed on em-dash encoding mismatches, literal \`\\n\` vs newline escapes, and doubled statements from splices. Prefer writing a small A
+- [Empty-valid-JSON must trigger fallback cascade](learnings/empty-valid-json-must-trigger-fallback-cascade.md) — The selection funnel only fell back when JSON parsing *threw*; a valid response with an empty \`analysis\` array produced 0 picks and 0 alternates while looking s
 - [$env/dynamic/private breaks under plain tsx — use process.env in shared server modules](learnings/env-dynamic-private-breaks-under-plain-tsx-use.md) — SvelteKit's \`$env/dynamic/private\` is a **virtual module resolved only by the SvelteKit Vite pipeline**. Importing it from a standalone script run via \`tsx\` (e.
 - [Explicit outer SELECT silently drops columns carried by CTE \`scored.*\`](learnings/explicit-outer-select-silently-drops-columns.md) — The gotcha
 - [External crawler/analyzer lives at E:\\te9.dev — analyzer requires crawled content, processes 100 rows/run newest-first](learnings/external-crawler-analyzer-lives-at-e-te9-dev.md) — Discovered 2026-11-06 while answering "where is the sync/analysis pipeline?" (user's best guess: \`E:\\te9.dev\` — confirmed correct).
@@ -3133,6 +3214,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Fixed locally but never committed — verify HEAD bytes when prod diverges (OG font incident)](learnings/fixed-locally-but-never-committed-verify-head.md) — **The incident (2026-11-07, commit \`faf3818\`):** production Bluesky cards rendered with **all text missing** while the local working tree rendered fine. The rea
 - [Generator gates can't guarantee calendar cadence — rotation must cooperate](learnings/generator-gates-can-t-guarantee-calendar-cadence.md) — A generator-level gate (the Walk pattern) alone can't make an item appear at a calendar boundary: \`pulse\` is slot 0 in \`DEFAULT_TYPE_ORDER\`, so with 10 types a 
 - [Git Bash mangles /PID-style flags in taskkill — use //PID escaping and verify the port is freed](learnings/git-bash-mangles-pid-style-flags-in-taskkill-use.md) — Discovered 2026-11-06 while killing an orphaned preview server on port 3199 (exact-PID kill, per the global no-name-kill rule):
+- [Git Bash mangles Unix-style paths (MSYS conversion)](learnings/git-bash-mangles-unix-style-paths-msys-conversion.md) — Passing paths like \`/skills\` from Git Bash triggers MSYS path conversion, rewriting them into Windows paths and breaking CLI invocations. Disable the conversion
 - [GitHub Actions cron is UTC-only — Amsterdam-local schedules drift an hour with DST](learnings/github-actions-cron-is-utc-only-amsterdam-local.md) — **The fact (found 2026-11-12 while retiming the drum draw):** GitHub Actions \`schedule:\` accepts cron expressions in **UTC only** — there is no timezone paramet
 - [GitHub Actions invalid YAML: startup failure with zero jobs; the schedule silently never fires](learnings/github-actions-invalid-yaml-startup-failure-with.md) — **The gotcha (found 2026-11-09):** a \`run:\` value containing \`Drum draw:\` — a \`colon+space\` inside a plain (unquoted) YAML scalar — made \`.github/workflows/feed
 - [GitHub disables scheduled workflows after 60 days without commits — cron runs don't count](learnings/github-disables-scheduled-workflows-after-60-days.md) — GitHub automatically disables scheduled workflows after **60 days with no commits** to the repository. Scheduled (cron) runs do **not** count as activity — only
@@ -3144,37 +3226,60 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Headless Chrome clamps window width (~500px) — "390px" screenshots are crops, not reflows](learnings/headless-chrome-clamps-window-width-500px-390px.md) — When doing responsive visual QA via headless-Chrome screenshots:
 - [Headless-Chrome screenshots don't advance CSS animations — freeze frames with animation-play-state](learnings/headless-chrome-screenshots-don-t-advance-css.md) — When visually verifying CSS animations via headless-Chrome screenshots, letting the page "run" for a while (or relying on virtual time) does not reliably advanc
 - [Heredocs truncate when writing variant bodies](learnings/heredocs-truncate-when-writing-variant-bodies.md) — Large heredoc writes to \`.variate/\` variant bodies got mangled/truncated mid-content. Reliable pattern: write the body with the write tool, then concatenate wit
-- [Home page is a two-state design: hero init morphing to classic search results](learnings/home-page-is-a-two-state-design-hero-init-morphing-to-classi.md) — \`src/routes/+page.svelte\` keeps the catalog hero (promise headline, centered boxed search, example pills) as the init state. The *same* input element morphs — v
+- [Home page is a two-state design: hero init morphing to classic search results](learnings/home-page-is-a-two-state-design-hero-init.md) — \`src/routes/+page.svelte\` keeps the catalog hero (promise headline, centered boxed search, example pills) as the init state. The *same* input element morphs — v
 - [Homepage "analyzed" vital sign = analyzed/total ratio — bulk inserts regress it until the external analysis pass runs](learnings/homepage-analyzed-vital-sign-analyzed-total-ratio.md) — Discovered 2026-11-06 while diagnosing why https://productsear.ch/ showed \`analyzed\` = 81% (user reported the drop).
 - [In a FROM list, JOIN binds tighter than comma — put set-returning functions last](learnings/in-a-from-list-join-binds-tighter-than-comma-put.md) — **The gotcha (2026-11-06, Ambition Path query):** when a FROM list mixes comma joins and explicit JOINs, Postgres parses the JOIN as binding tighter than the co
+- [Interactive login has read-only access to project writes](learnings/interactive-login-has-read-only-access-to-project.md) — The user's interactive \`railway login\` could read the project but not write (volumes, variables) — this appears to be a workspace-role or plan restriction, not
 - [Interview brevity refinement: bare lettered options, no prose — "way too complex"](learnings/interview-brevity-refinement-bare-lettered.md) — **The refinement (2026-11-06, magazine-feed brainstorm round 2):** the lettered-options interview format from [[rules/interview-questions-ship-with-lettered-opt
+- [LLM helper return shapes: draftJson/draftText](learnings/llm-helper-return-shapes-draftjson-drafttext.md) — \`draftJson\` and \`draftText\` return \`{ data | text, provider }\` wrappers, not raw strings/values. Code consuming them directly as strings/objects breaks at type-
+- [LLM JSON output size correlates with malformed payload rate](learnings/llm-json-output-size-correlates-with-malformed.md) — Provider flakiness (z.ai/gateway) hits long JSON-mode outputs hardest. Shrinking JSON output (shorter per-candidate reasons) reduced malformed payloads. The fun
+- [LLM-output robustness layers in analyst parsing](learnings/llm-output-robustness-layers-in-analyst-parsing.md) — Analyst LLM responses are normalized defensively: verdict-vocabulary bucketing ("rejected"/"top pick"/"backup"), 0–1 vs 0–10 fit-scale normalization, ordinal-id
+- [LLM provider flakiness degrades ballot gracefully](learnings/llm-provider-flakiness-degrades-ballot-gracefully.md) — When both LLM providers fail (z.ai malformed JSON, gateway 503), the ballot top-up is skipped and the email ships with only the reader-sourced candidates. The "
 - [LLM usage skill lives outside the repo (E:\\skills.te9.dev\\productsear.ch\\SKILL.md) and must stay in sync](learnings/llm-usage-skill-lives-outside-the-repo-e-skills.md) — The fact
 - [llmview.ts / skill-doc.ts template literals contain escaped backticks; multi-hunk edit calls are atomic](learnings/llmview-ts-skill-doc-ts-template-literals-contain.md) — Discovered 2026-11-06 while renaming compendium → collections across the LLM-view surfaces.
 - [Local-only skills block CI-based generation](learnings/local-only-skills-block-ci-based-generation.md) — \`te9-writing\` (voice profile + deterministic \`lint.mjs\` linter requiring Node 20+) and \`unslop\` live only on \`E:\\skills.te9.dev\\\` — unreadable from GitHub Actio
+- [Local-signed ballot links fail in production (secret mismatch)](learnings/local-signed-ballot-links-fail-in-production.md) — The ballot trigger script runs locally and signs action links with the local \`DRUM_APPROVAL_SECRET\`, but production verifies tokens with production's secret — c
 - [MCP server names in .pi/mcp.json forbid dots — name them with letters/digits/_/- only](learnings/mcp-server-names-no-dots.md) — The dot gotcha (found 2026-11-05): pi rejects MCP server names containing characters outside \`[A-Za-z0-9_-]\`. The project's \`.pi/mcp.json\` named its database se
+- [Multiple recap sessions can share one wiki](learnings/multiple-recap-sessions-can-share-one-wiki.md) — A parallel session (homepage-variant work) writes to the same docs/wiki/. When cleaning filename-length warnings, only touch files owned by your own session (e.
 - [Negative synthetic ids for manual bookmarks-table inserts (never collide with the external sync)](learnings/negative-synthetic-ids-for-manual-bookmarks-table.md) — **The convention (set 2026-11-06):** when manually inserting rows into \`te9_dev.bookmarks\` (normally an external-sync mirror), use **negative synthetic ids**: \`
+- [Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format](learnings/old-format-ballots-may-be-re-sent-verbatim-only.md) — The expanded 3-option ballot format (synopsis + excerpt per candidate) only applies to ballots generated after the format rewrite. Old ballots already in the in
 - [opacity-0 elements still occupy layout space — closed tipboxes caused 54px of phantom overflow](learnings/opacity-0-elements-still-occupy-layout-space.md) — Discovered 2026-11-06 while probing 54px of hidden horizontal overflow on 390px phones: the three closed tipboxes were hidden with \`opacity: 0\` but kept their f
+- [Phantom-module imports are the recurring build failure mode](learnings/phantom-module-imports-are-the-recurring-build.md) — Multiple modules (rejectPost in queries, the scheduler's imports) were written against functions that don't exist in this codebase. Always verify query/helper n
 - [pi reads project MCP config from .pi/mcp.json — root .mcp.json is ignored](learnings/pi-project-mcp-config-location.md) — The gotcha (found 2026-11-06 while debugging why \`/mcp\` showed no servers):
 - [pi loads every standalone .md in .agents/skills/ as a skill named after its parent dir; slash commands live in .pi/prompts/](learnings/pi-skill-name-fallback-and-prompts-dir.md) — Two related facts about how pi loads project-level agent config, discovered 2026-11-06 while fixing a \`commands\` collision warning:
+- [Pick quality is bounded by corpus coverage](learnings/pick-quality-is-bounded-by-corpus-coverage.md) — Even the real hybrid search can only surface the closest available item; if the collection lacks a strong match for a problem, results degrade silently. The rea
 - [Postgres FTS "word too long" NOTICE for >2047-char tokens is harmless](learnings/postgres-fts-word-too-long-notice-for-2047-char.md) — When populating a \`tsvector\` / \`search_tsv\` column, Postgres may emit a NOTICE like:
 - [postgres-js db.execute() returns rows directly, not { rows }](learnings/postgres-js-db-execute-returns-rows-directly-not.md) — When using Drizzle's postgres-js driver, \`db.execute(sql\\\`...\\\`)\` returns the **row array directly**, not an object with a \`.rows\` property (unlike the \`pg\`/nod
 - [postgres-js double-encodes plain strings sent to jsonb — use sql.json()](learnings/postgres-js-double-encodes-plain-strings-sent-to.md) — When writing to a \`jsonb\` column through Drizzle's postgres-js driver using a raw \`sql\` template, passing a plain JS string makes postgres-js serialize it as a
 - [Production runs Railway commits only — local uncommitted work is invisible on the live site](learnings/production-runs-railway-commits-only-local.md) — **Discovered 2026-11-06** when the user reported "I don't see an icon to log into the admin" on https://productsear.ch/:
+- [Production skills live on mounted volume](learnings/production-skills-live-on-mounted-volume.md) — Production deploys now mount volume \`productsear.ch-volume\` at \`/skills\` with \`SKILLS_DIR=/skills\`, containing 4 files: \`te9-writing/SKILL.md\`, \`my-writing-styl
 - [Public repo blocks committing proprietary te9-writing skill](learnings/public-repo-blocks-proprietary-writing-skills.md) — The repo is **public**, and the \`te9-writing\` skill carries a Proprietary license containing the user's full personal style profile (\`my-writing-style.md\`). Com
 - [Railpack (Railway build driver) requires a start command](learnings/railpack-railway-build-driver-requires-a-start.md) — Railpack is Railway's default build driver (v0.30.0 at time of writing). It infers the start command for a Node app by checking, in order:
+- [Railway API token creation lives in Account Settings, not the docs page](learnings/railway-api-token-creation-lives-in-account.md) — Railway's docs page at https://docs.railway.com/integrations/api only *lists* existing workspace tokens. Actual token creation happens under profile icon → Acco
+- [Railway API token format and validation](learnings/railway-api-token-format-and-validation.md) — Valid Railway API tokens start with \`railway_\` and are longer than ~52 characters; a 52-char token failing even \`whoami\` indicates it was truncated or created a
+- [Railway CLI logged into wrong account blocks volume setup](learnings/railway-cli-logged-into-wrong-account-blocks.md) — The local \`railway\` CLI is authenticated as the "Monstrous" account, not the creatuluw account that owns the productsear.ch project. Volume creation/mounting fo
 - [Railway CLI sets env vars via the \`variable set\` subcommand — the --set flag is legacy](learnings/railway-cli-sets-env-vars-via-the-variable-set.md) — **The gotcha (found 2026-11-12 while wiring \`DRUM_APPROVAL_SECRET\` across environments):** on Railway CLI 5.x (5.62.1), setting env vars goes through the **\`var
+- [Railway CLI writes are read-scoped under current login](learnings/railway-cli-writes-are-read-scoped-under-current.md) — Attempts to write Railway variables (including secrets and volumes) via the CLI fail with access-gating even under the user's logged-in token — it's read-scoped
+- [Railway token truncation gotcha](learnings/railway-token-truncation-gotcha.md) — A previously supplied RAILWAY_TOKEN was 52 chars and truncated, causing API auth failures. Valid Railway tokens start with \`railway_\` and must be copied in full
+- [Railway volumes are Pro-plan gated on te9.dev](learnings/railway-volumes-are-pro-plan-gated-on-te9-dev.md) — Creating a Railway volume for the te9.dev project fails with a generic 'You do not have access' error — this is a plan-gate message, not a permissions bug: volu
+- [Railway workspace tokens: dashed box is the create affordance](learnings/railway-workspace-tokens-dashed-box.md) — On the Railway workspace tokens page, the empty dashed 'No workspace tokens' box is itself the click target for creating a token — there may not be an obvious s
 - [Raindrop→DB sync runs outside this repo; published page count sums all collections](learnings/raindrop-db-sync-runs-outside-this-repo-published.md) — **Architecture:** The \`te9_dev.bookmarks\` table (and \`bookmark_content\`, \`bookmark_analysis\`) is a **read-only mirror populated by an EXTERNAL Raindrop-sync pro
 - [Relevance floor 0.45 sits exactly in the measured gap between noise and matches](learnings/relevance-floor-0-45-sits-exactly-in-the-measured.md) — \`RELEVANCE_FLOOR = 0.45\` in \`src/lib/server/search.ts\` is not a guess — it was calibrated (2026-11-01) against real rerank-2.5-lite score distributions using \`s
 - [Rename passes must update inbound links](learnings/rename-passes-must-update-inbound-links.md) — A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus wrong \`../../\` depth
 - [Repo carries dirty files from other parallel sessions](learnings/repo-dirty-files-parallel-sessions.md) — The working tree contains changes from multiple concurrent sessions: \`src/app.css\` and the layout were reverted to git HEAD to restore the old style, while \`src
+- [Reporting article invalid because corpus lacks BI/data-analytics tooling](learnings/reporting-article-invalid-because-corpus-lacks.md) — The reporting paradox case is not a pipeline bug — the corpus itself is thin on BI/reporting tools. Gate correctly returns \`valid=false\` with only 1 pick above
+- [Rerank floor too high can silently empty the candidate pool](learnings/rerank-floor-too-high-can-silently-empty.md) — During funnel probing, JSON-mode query derivation failed (z.ai malformed + gateway 503), leaving only the raw title query — whose rerank floor of 0.45 filtered
 - [Resolve publishing model: approvals gate, Monday preferred](learnings/resolve-publish-monday-preferred.md) — Publishing of \`/resolve\` articles is governed by the owner's approvals process: an article cannot be published until its approvals are met. Fresh articles with 
 - [resolve public-surface decision pending: soft launch recommended](learnings/resolve-soft-launch-posture-pending.md) — The Griller recommendation for resolve's launch posture is option (b): standalone \`/resolve\` route with its own RSS, sitemap, and llms.txt discovery wiring, but
 - [Search Demand Memo is the unique differentiator](learnings/search-demand-memo-is-the-unique-differentiator.md) — Of the 16 spotlight formats, only the Search Demand Memo (C3) can't be replicated by competitors — it's built from the \`search_logs\` table, which only this proj
 - [Search logging must be fire-and-forget](learnings/search-logging-must-be-fire-and-forget.md) — Logging inserts into the search path follow the same contract as the existing \`search_misses\` insert: never awaited, never thrown into the caller — a logging fa
+- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](learnings/search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md) — Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow" 
+- [SearchResult already carries url](learnings/searchresult-already-carries-url.md) — \`SearchResult\` includes a \`url\` field, so seeds don't need a second query to link picks — simplifies seed code.
 - [SELECT DISTINCT ... ORDER BY random() is illegal in Postgres](learnings/select-distinct-order-by-random-is-illegal.md) — **The rule:** with \`SELECT DISTINCT\`, every \`ORDER BY\` expression must appear in the select list. \`random()\` is not in the list, so Postgres rejects the query w
 - [Site accent is #0021FF = oklch(0.468 0.303 264.2), 7.89:1 AA-safe](learnings/site-accent-is-0021ff-oklch-0-468-0-303-264-2-7-89.md) — The site-wide accent (set 2026-11-01) is \`#0021FF\`, expressed in the OKLCH token system as:
 - [Site styling tokens live in src/app.css](learnings/site-styling-tokens-live-in-src-app-css.md) — The canonical design system for productsear.ch pages is extracted from \`src/app.css\`: Hanken Grotesk + Martian Mono fonts, OKLCH warm-paper palette, \`#0021FF\` a
 - [Skill SKILL.md description must quote colons to avoid YAML nested-mapping errors](learnings/skill-skill-md-description-must-quote-colons-to.md) — In \`.agents/skills/*/SKILL.md\`, a plain-scalar \`description:\` value containing \`: \` (colon-space — e.g. from embedded text like \`Triggers:\` or \`Use when:\`) caus
+- [Skills deploy via Railway variables, not volumes](learnings/skills-deploy-via-railway-variables-not-volumes.md) — Production (Railway service \`productsear.ch\` on plan te9.dev) has no volume support, so the skills voice pipeline reads skill contents from Railway environment
 - [Spam intake now gates article content, not just the digest](learnings/spam-intake-gates-articles-now.md) — Because reader submissions feed the weekly ballot directly, a spam wave pollutes both the ballot and the published digest/articles. This was identified as the s
 - [Splitting npm dependency versions: direct dep for the new, pinned deps nest auto](learnings/splitting-npm-dependency-versions-direct-dep.md) — When different versions of a package must coexist (npm hoists only ONE version to top-level node_modules), declare the newer one as a direct dependency — packag
 - [Spotlight pipeline maps to existing stored fields](learnings/spotlight-pipeline-maps-to-existing-stored-fields.md) — Every spotlight structure can be drafted by an LLM from fields the corpus already stores (purpose/howToUse/whenToUse/analysis, embeddings, feed history) plus se
@@ -3195,6 +3300,8 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Transparent-cutout QA: previews don't honor alpha — verify the alpha channel programmatically](learnings/transparent-cutout-qa-previews-don-t-honor-alpha.md) — When producing a transparent cutout of the [[product-search-mascot-illo-character-pack]] (or any character) for web use, the cutout engine warns of possible **m
 - [TS interfaces lack implicit index signatures — type aliases have them](learnings/ts-interfaces-lack-implicit-index-signatures-type.md) — **The rule (hit 2026-11-06 in The Drum slice C):** a TypeScript \`interface\` is **not** assignable to \`Record<string, unknown>\` — \`Index signature for type 'stri
 - [Two-layer deactivation pattern for periodic features](learnings/two-layer-deactivation-pattern.md) — House precedent (Digest, then Drum): layer 1 is a master settings gate in the DB (\`feed_settings.enabled\`) so code stays deployed and reversible; layer 2 is \`gh
+- [updatePostDraft has a status guard that silently no-ops](learnings/updatepostdraft-has-a-status-guard-that-silently.md) — \`updatePostDraft\` only merges when the post status is \`drafting\` or \`draft\` (WHERE clause). A post still in \`shortlist\` causes drafted tabs to be silently dropp
+- [User's local RAILWAY_TOKEN was rejected](learnings/user-s-local-railway-token-was-rejected.md) — The \`RAILWAY_TOKEN\` the user added to \`.env\` is dead (rejected by Railway) — it cannot be used for Railway writes from the assistant side. Variable setup had to
 - [Utobo API key provisioning: dashboard path, shown once, Send-only scope](learnings/utobo-api-key-provisioning-dashboard-path-shown.md) — **The how-to (settled 2026-11-06 while wiring The Digest's sends):** the utobo API key for \`UTOBO_EMAIL_API_KEY\` is created in the **email.utobo.com** dashboard
 - [UTOBO_EMAIL_API_KEY was missing from the Railway runtime — local-send success masked the prod gap](learnings/utobo-email-api-key-was-missing-from-the-railway.md) — **The incident (2026-11-12, "Generate new produced no new approval email"):** The Drum approval send failed silently in production — Railway logs showed \`[feed]
 - [Variate card sidecar fails in sandbox (exit 3)](learnings/variate-card-sidecar-fails-in-sandbox-exit-3.md) — The \`.variate\` flip-card sidecar cannot start in this environment (exit 3, sandbox-blocked). Variant switching still works fully — the user just reloads localho
@@ -3204,10 +3311,11 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Voyage rerank-2.5-lite has run-to-run rank variance (±2 positions)](learnings/voyage-rerank-2-5-lite-has-run-to-run-rank.md) — The gotcha
 - [W2 rename playbook: 92-slug sweep touched 5 surfaces](learnings/w2-rename-playbook-92-slug-sweep.md) — Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links silently break:
 - [Walk item URLs were already stored, only human renderer ignored them](learnings/walk-item-urls-were-already-stored-only-human.md) — Walk body items have carried \`body.items[].url\` in the DB all along (including the three live rows), but \`+page.svelte\` rendered \`li.label\` as plain text. The \`
-- [Weekly digest doubles as moderation approval cockpit](learnings/digest-doubles-as-moderation-cockpit.md) — The digest now serves two roles: metrics/report plus moderation queue. Pending suggestions appear in the digest for approval, with signed approval links (like t
 - [When LLM providers are down, the drum degenerates into consecutive Walk items](learnings/when-llm-providers-are-down-the-drum-degenerates.md) — **The fact (established 2026-11-18):** when the LLM drafting chain is down, The Drum's round-robin degenerates into **consecutive Walk items** — the same type d
 - [wiki_note_* auto-converts wikilinks to relative links — cross-folder references need path-qualified slugs](learnings/wiki-note-auto-converts-wikilinks-to-relative.md) — Discovered 2026-11-06 while creating the [[utobo-email-transactional-email-service]] entity page and cross-linking it to the utobo sending-domain ADR in \`docs/w
 - [Wiki validator validates against HEAD, not the worktree](learnings/wiki-validator-validates-against-head.md) — The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors may be false alarms
+- [Windows console codepage can break status prints without affecting the underlying write](learnings/windows-console-codepage-can-break-status-prints.md) — A file write landed successfully even though the accompanying Python status print crashed due to console codepage limitations (non-ASCII output on Windows). A p
+- [Windows shell gotchas for seed scripts](learnings/windows-shell-gotchas-for-seed-scripts.md) — On this Windows machine: multi-line heredocs get truncated and Python-string escapes get eaten by the python shim, so inline string surgery in seed scripts fail
 - [Wiping feed_items: due = max(created_at), rotation resets, empty state degrades gracefully](learnings/wiping-feed-items-due-max-created-at-rotation.md) — Discovered 2026-11-07 while wiping all Drum items and handing the surface back to the normal draw flow.
 - [Write-up example corpus data](learnings/write-up-example-corpus-data.md) — Real database data grounds the 16 format examples: n8n saved July 2023 (comeback), Perplexica saved twice, ai-coding-agent saves grew 3 (2022) → 492 (2026), day
 
@@ -3314,6 +3422,42 @@ Discovered 2026-11-06 while driving the homepage \`analyzed\` vital sign to 100%
 
 **Steady-state behavior:** the external Raindrop sync adds rows continuously (4,360 → 4,372 during this run) — they arrive unanalyzed and briefly dip the metric until the nightly crawl → analyze → archetypes → embed chain catches up (~100 rows/run). The title/excerpt fallback guarantees even un-crawlable arrivals reach analysis, so the metric converges back to 100% daily instead of stalling at ~93%.
 `,
+  "learnings/approval-link-guard-behaves-correctly-on-double.md": `---
+type: Learning
+title: Approval-link guard behaves correctly on double-click
+description: First click on a ballot action link wins; the second click is ignored by the guard. Two clicks producing the same result twice was expected behavior, not a bug 
+tags: [drum-approval, idempotency]
+timestamp: "2026-12-02T13:38:14.223Z"
+---
+
+# Approval-link guard behaves correctly on double-click
+
+First click on a ballot action link wins; the second click is ignored by the guard. Two clicks producing the same result twice was expected behavior, not a bug — the bug was only the invalid signature.
+`,
+  "learnings/article-tools-mapping-lives-in-candidates-picked.md": `---
+type: Learning
+title: "Article↔tools mapping lives in candidates.picked[].listing_id"
+description: "Per-article tech/tools answerability already exists: \`resolve_posts\` exposes \`archetype\`, \`candidates.frame\`, \`candidates.picked[]\` (with \`listing_id\`, fit scor"
+tags: [metadata, schema, search-index]
+timestamp: "2026-12-02T15:49:44.077Z"
+---
+
+# Article↔tools mapping lives in candidates.picked[].listing_id
+
+Per-article tech/tools answerability already exists: \`resolve_posts\` exposes \`archetype\`, \`candidates.frame\`, \`candidates.picked[]\` (with \`listing_id\`, fit score, rationale), \`candidates.alternates[]\`, \`reasoning_trail\`, and provenance (\`reader_sourced\`, \`source_suggestion_id\`). Known gap: published articles are not yet embedded into the search index, and there is no materialized \`resolve_article_tools\` view — spec-deferred next increments.
+`,
+  "learnings/article-validity-scoring-rules.md": `---
+type: Learning
+title: Article validity scoring rules
+description: Articles qualify as goals/criteria/feature requirements only when matched to more than 3 collection items each scoring above 6/10. An article must then expand t
+tags: [matching, scoring, validation]
+timestamp: "2026-12-02T15:35:01.450Z"
+---
+
+# Article validity scoring rules
+
+Articles qualify as goals/criteria/feature requirements only when matched to more than 3 collection items each scoring above 6/10. An article must then expand toward 10 total items: any shortfall below 10 is filled by alternatives (e.g. 3 strong matches require 7 alternatives), and alternatives may never score below 3/10.
+`,
   "learnings/await-dotenv-imports-anchor-env-path.md": `---
 type: Learning
 title: Await dotenv imports; anchor .env path
@@ -3331,6 +3475,30 @@ Two failures when \`missing-repos.js\` (a plain Node script in \`.archive/repo-s
 2. **chdir breaks discovery**: \`process.chdir('repo-scan')\` before \`dotenv.config()\` makes dotenv look for \`.env\` in the new cwd, where there is none. Anchor the path explicitly: \`dotenv.config({ path: path.resolve(import.meta.dirname, '../../.env') })\`.
 
 Related but distinct: [[env-dynamic-private-breaks-under-plain-tsx-use]] covers \`$env/dynamic/private\` vs \`process.env\`; this covers dotenv *loading* in scripts that change cwd.
+`,
+  "learnings/ballot-email-had-hardcoded-copy-and-llm.md": `---
+type: Learning
+title: Ballot email had hardcoded copy and LLM-instruction leak
+description: Email intro was hardcoded as "Five resolve synopses" regardless of count sent, and candidate (a)'s synopsis leaked raw LLM-instruction text ("Expand into a full
+tags: [email, templates, bugfix]
+timestamp: "2026-12-02T13:38:14.255Z"
+---
+
+# Ballot email had hardcoded copy and LLM-instruction leak
+
+Email intro was hardcoded as "Five resolve synopses" regardless of count sent, and candidate (a)'s synopsis leaked raw LLM-instruction text ("Expand into a full problem synopsis"). Fixed in commit \`c205526\`.
+`,
+  "learnings/ballot-email-token-mismatch-bug-and-fix.md": `---
+type: Learning
+title: Ballot email token mismatch bug and fix
+description: "Ballot email choice links were signed with \`HMAC(ballotId)\` while the action route verified \`HMAC(ballotId:key)\`, so every choose-link bounced regardless of sec"
+tags: [email, hmac, ballot]
+timestamp: "2026-12-02T14:19:58.560Z"
+---
+
+# Ballot email token mismatch bug and fix
+
+Ballot email choice links were signed with \`HMAC(ballotId)\` while the action route verified \`HMAC(ballotId:key)\`, so every choose-link bounced regardless of secrets. Fix (\`51aec5b\`): the action route now accepts both token forms.
 `,
   "learnings/better-auth-on-sveltekit-adapter-node-zod4.md": `---
 type: Learning
@@ -3496,6 +3664,18 @@ timestamp: "2026-11-06T09:02:30.378Z"
 
 **The trap:** the wiki artifact page [[digital-products-repos-activity-split-csvs]] still documents the *old* 12-month run (1,145 active / 1,751 inactive). Those counts do NOT reflect the 30-day definition — after a \`--resplit\` run the active CSV shrinks sharply. Trust \`activity_status\` + \`days_since_last_push\` in the CSVs (and the script header) over the page's snapshot counts.
 `,
+  "learnings/concurrent-sessions-can-interleave-commits-on-main.md": `---
+type: Learning
+title: Concurrent sessions can interleave commits on main
+description: A second session landed commit \`06234c0\` (resolve fix) after this session's earlier \`38f024f\`, so later commits sit on top of unrelated work. Before committing,
+tags: [git, workflow]
+timestamp: "2026-12-02T12:32:32.408Z"
+---
+
+# Concurrent sessions can interleave commits on main
+
+A second session landed commit \`06234c0\` (resolve fix) after this session's earlier \`38f024f\`, so later commits sit on top of unrelated work. Before committing, rebase/inspect HEAD — history may contain other sessions' commits.
+`,
   "learnings/corpus-schema-facts-raindrop-created-at-analysis.md": `---
 type: Learning
 title: "Corpus schema facts: raindrop_created_at, analysis who/what/how/when fields, 1,320 messy categories"
@@ -3610,6 +3790,18 @@ timestamp: "2026-11-25T09:48:46.977Z"
 # Deploy verification via unique copy as probe
 
 To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. \`/feed/methodology?view=llm\` returning new LLM-twin text). If it renders, the deploy is live.
+`,
+  "learnings/deployment-crash-alerts-may-be-transient-during.md": `---
+type: Learning
+title: Deployment-crash alerts may be transient during rapid variable-setting sequences
+description: A 'Deployment crashed' alert observed during a rapid sequence of variable-setting deploys was an intermediate state, not a final failure. Check the latest deplo
+tags: [devops, deployment, alerting]
+timestamp: "2026-12-02T14:11:04.301Z"
+---
+
+# Deployment-crash alerts may be transient during rapid variable-setting sequences
+
+A 'Deployment crashed' alert observed during a rapid sequence of variable-setting deploys was an intermediate state, not a final failure. Check the latest deployment status on prod before reacting to crash emails — the most recent deploy in a burst supersedes earlier alerts.
 `,
   "learnings/digest-doubles-as-moderation-cockpit.md": `---
 type: Learning
@@ -3733,6 +3925,30 @@ Observed sequence (Nov 12–14, 2026): waku card drawn manually 17:04 Amsterdam 
 
 **Resolution (2026-11-13, commit \`b9ccb22\`):** the watch item shipped the same day — the schedule is now **miss-proof**: morning attempts at 04:03 / 05:03 / 06:03 UTC plus an evening catch-up at 16:03 UTC, all behind the cadence gate (only the first past-due attempt draws; redundant attempts no-op) — see [[decisions/drum-draw-schedule-made-miss-proof-cron-redundancy]]. The same push re-registers the cron schedules with GitHub, and the cadence anchor was rewound so the drum comes due exactly at 05:03 UTC (06:03 Amsterdam CET): the manual-redraw drift described above is now corrected by re-anchoring the clock rather than left to self-align.
 `,
+  "learnings/drum-approval-secret-must-be-set-in-prod.md": `---
+type: Learning
+title: DRUM_APPROVAL_SECRET must be set in prod
+description: Production ballot emails contained dead links until \`DRUM_APPROVAL_SECRET\` was set as a Railway variable. Old ballot emails' links are dead once the secret chan
+tags: [railway, drum, secrets]
+timestamp: "2026-12-02T13:40:34.965Z"
+---
+
+# DRUM_APPROVAL_SECRET must be set in prod
+
+Production ballot emails contained dead links until \`DRUM_APPROVAL_SECRET\` was set as a Railway variable. Old ballot emails' links are dead once the secret changes — resend rather than troubleshooting links.
+`,
+  "learnings/drum-approval-secret-predates-current-setup.md": `---
+type: Learning
+title: DRUM_APPROVAL_SECRET predates current setup
+description: \`DRUM_APPROVAL_SECRET\` already exists in the productsear.ch service from the earlier 'Drum' era; its stale value is what breaks ballot email links. It must be e
+tags: [railway, env-vars]
+timestamp: "2026-12-02T13:50:38.021Z"
+---
+
+# DRUM_APPROVAL_SECRET predates current setup
+
+\`DRUM_APPROVAL_SECRET\` already exists in the productsear.ch service from the earlier 'Drum' era; its stale value is what breaks ballot email links. It must be edited in place rather than created as a new variable.
+`,
   "learnings/drum-prefers-empty-day-over-duplicate.md": `---
 type: Learning
 title: Drum prefers empty day over duplicate
@@ -3758,6 +3974,30 @@ timestamp: "2026-12-02T09:46:39.441Z"
 # Drum's deactivation shapes resolve's ops model
 
 The Drum (previous daily generation pipeline) was deactivated because daily generation plus approval email gates were too much maintenance. Resolve's production workflow must be decided explicitly (hand-written vs hybrid vs machine + email gate) since it dictates whether Drum plumbing (\`feed_items\`, drafting, email approval) can be reused or a fresh content model is needed.
+`,
+  "learnings/editing-prod-scripts-via-heredoc-string-patch.md": `---
+type: Learning
+title: Editing prod scripts via heredoc/string-patch mangles escapes and unicode
+description: Remote patching repeatedly failed on em-dash encoding mismatches, literal \`\\n\` vs newline escapes, and doubled statements from splices. Prefer writing a small A
+tags: [ops, editing]
+timestamp: "2026-12-02T15:25:55.053Z"
+---
+
+# Editing prod scripts via heredoc/string-patch mangles escapes and unicode
+
+Remote patching repeatedly failed on em-dash encoding mismatches, literal \`\\n\` vs newline escapes, and doubled statements from splices. Prefer writing a small ASCII-only fixer script to a file (using chr() concatenation for tricky literals) and running it, rather than inline heredoc edits.
+`,
+  "learnings/empty-valid-json-must-trigger-fallback-cascade.md": `---
+type: Learning
+title: Empty-valid-JSON must trigger fallback cascade
+description: The selection funnel only fell back when JSON parsing *threw*; a valid response with an empty \`analysis\` array produced 0 picks and 0 alternates while looking s
+tags: [selection-funnel]
+timestamp: "2026-12-02T15:25:54.982Z"
+---
+
+# Empty-valid-JSON must trigger fallback cascade
+
+The selection funnel only fell back when JSON parsing *threw*; a valid response with an empty \`analysis\` array produced 0 picks and 0 alternates while looking successful. Treat empty verdict lists as a failure and cascade to ranking fallbacks.
 `,
   "learnings/env-dynamic-private-breaks-under-plain-tsx-use.md": `---
 type: Learning
@@ -3925,6 +4165,18 @@ taskkill //PID <pid> //T //F
 \`\`\`
 
 **Always verify the kill took effect** — re-run \`netstat -ano | findstr :<port>\` (or check the PID is gone) before trusting that the port is free. The escaped-flags lesson generalizes to any Windows CLI invoked from Git Bash with \`/FLAG\`-style arguments.
+`,
+  "learnings/git-bash-mangles-unix-style-paths-msys-conversion.md": `---
+type: Learning
+title: Git Bash mangles Unix-style paths (MSYS conversion)
+description: Passing paths like \`/skills\` from Git Bash triggers MSYS path conversion, rewriting them into Windows paths and breaking CLI invocations. Disable the conversion
+tags: [git-bash, windows, cli]
+timestamp: "2026-12-02T13:33:52.231Z"
+---
+
+# Git Bash mangles Unix-style paths (MSYS conversion)
+
+Passing paths like \`/skills\` from Git Bash triggers MSYS path conversion, rewriting them into Windows paths and breaking CLI invocations. Disable the conversion (e.g. \`MSYS_NO_PATHCONV=1\`) when passing POSIX-looking paths to remote/CLI tools.
 `,
   "learnings/github-actions-cron-is-utc-only-amsterdam-local.md": `---
 type: Learning
@@ -4147,7 +4399,7 @@ timestamp: "2026-12-02T10:48:51.953Z"
 
 Large heredoc writes to \`.variate/\` variant bodies got mangled/truncated mid-content. Reliable pattern: write the body with the write tool, then concatenate with the shared head portion.
 `,
-  "learnings/home-page-is-a-two-state-design-hero-init-morphing-to-classi.md": `---
+  "learnings/home-page-is-a-two-state-design-hero-init.md": `---
 type: Learning
 title: "Home page is a two-state design: hero init morphing to classic search results"
 description: \`src/routes/+page.svelte\` keeps the catalog hero (promise headline, centered boxed search, example pills) as the init state. The *same* input element morphs — v
@@ -4250,8 +4502,64 @@ parses as \`ba, (generate_series(...) JOIN bookmarks ON ...)\` — the JOIN is a
 - [Spam intake now gates article content, not just the digest](./spam-intake-gates-articles-now.md) - Because reader submissions feed the weekly ballot directly, a spam wave pollutes both the ballot and the published digest/articles. This was identified as the s
 - [Weekly digest doubles as moderation approval cockpit](./digest-doubles-as-moderation-cockpit.md) - The digest now serves two roles: metrics/report plus moderation queue. Pending suggestions appear in the digest for approval, with signed approval links (like t
 - [Resolve publishing model: approvals gate, Monday preferred](./resolve-publish-monday-preferred.md) - Publishing of \`/resolve\` articles is governed by the owner's approvals process: an article cannot be published until its approvals are met. Fresh articles with
-- [Home page is a two-state design: hero init morphing to classic search results](./home-page-is-a-two-state-design-hero-init-morphing-to-classi.md) - \`src/routes/+page.svelte\` keeps the catalog hero (promise headline, centered boxed search, example pills) as the init state. The *same* input element morphs — v
+- [Home page is a two-state design: hero init morphing to classic search results](./home-page-is-a-two-state-design-hero-init.md) - \`src/routes/+page.svelte\` keeps the catalog hero (promise headline, centered boxed search, example pills) as the init state. The *same* input element morphs — v
 - [Repo carries dirty files from other parallel sessions](./repo-dirty-files-parallel-sessions.md) - The working tree contains changes from multiple concurrent sessions: \`src/app.css\` and the layout were reverted to git HEAD to restore the old style, while \`src
+- [Multiple recap sessions can share one wiki](./multiple-recap-sessions-can-share-one-wiki.md) - A parallel session (homepage-variant work) writes to the same docs/wiki/. When cleaning filename-length warnings, only touch files owned by your own session (e.
+- [LLM helper return shapes: draftJson/draftText](./llm-helper-return-shapes-draftjson-drafttext.md) - \`draftJson\` and \`draftText\` return \`{ data | text, provider }\` wrappers, not raw strings/values. Code consuming them directly as strings/objects breaks at type-
+- [Windows shell gotchas for seed scripts](./windows-shell-gotchas-for-seed-scripts.md) - On this Windows machine: multi-line heredocs get truncated and Python-string escapes get eaten by the python shim, so inline string surgery in seed scripts fail
+- [Phantom-module imports are the recurring build failure mode](./phantom-module-imports-are-the-recurring-build.md) - Multiple modules (rejectPost in queries, the scheduler's imports) were written against functions that don't exist in this codebase. Always verify query/helper n
+- [SearchResult already carries url](./searchresult-already-carries-url.md) - \`SearchResult\` includes a \`url\` field, so seeds don't need a second query to link picks — simplifies seed code.
+- [Pick quality is bounded by corpus coverage](./pick-quality-is-bounded-by-corpus-coverage.md) - Even the real hybrid search can only surface the closest available item; if the collection lacks a strong match for a problem, results degrade silently. The rea
+- [Concurrent sessions can interleave commits on main](./concurrent-sessions-can-interleave-commits-on-main.md) - A second session landed commit \`06234c0\` (resolve fix) after this session's earlier \`38f024f\`, so later commits sit on top of unrelated work. Before committing,
+- [Rerank floor too high can silently empty the candidate pool](./rerank-floor-too-high-can-silently-empty.md) - During funnel probing, JSON-mode query derivation failed (z.ai malformed + gateway 503), leaving only the raw title query — whose rerank floor of 0.45 filtered
+- [LLM JSON output size correlates with malformed payload rate](./llm-json-output-size-correlates-with-malformed.md) - Provider flakiness (z.ai/gateway) hits long JSON-mode outputs hardest. Shrinking JSON output (shorter per-candidate reasons) reduced malformed payloads. The fun
+- [Railway CLI logged into wrong account blocks volume setup](./railway-cli-logged-into-wrong-account-blocks.md) - The local \`railway\` CLI is authenticated as the "Monstrous" account, not the creatuluw account that owns the productsear.ch project. Volume creation/mounting fo
+- [LLM provider flakiness degrades ballot gracefully](./llm-provider-flakiness-degrades-ballot-gracefully.md) - When both LLM providers fail (z.ai malformed JSON, gateway 503), the ballot top-up is skipped and the email ships with only the reader-sourced candidates. The "
+- [Railway volumes are Pro-plan gated on te9.dev](./railway-volumes-are-pro-plan-gated-on-te9-dev.md) - Creating a Railway volume for the te9.dev project fails with a generic 'You do not have access' error — this is a plan-gate message, not a permissions bug: volu
+- [Git Bash mangles Unix-style paths (MSYS conversion)](./git-bash-mangles-unix-style-paths-msys-conversion.md) - Passing paths like \`/skills\` from Git Bash triggers MSYS path conversion, rewriting them into Windows paths and breaking CLI invocations. Disable the conversion
+- [Local-signed ballot links fail in production (secret mismatch)](./local-signed-ballot-links-fail-in-production.md) - The ballot trigger script runs locally and signs action links with the local \`DRUM_APPROVAL_SECRET\`, but production verifies tokens with production's secret — c
+- [Railway CLI writes are read-scoped under current login](./railway-cli-writes-are-read-scoped-under-current.md) - Attempts to write Railway variables (including secrets and volumes) via the CLI fail with access-gating even under the user's logged-in token — it's read-scoped
+- [Approval-link guard behaves correctly on double-click](./approval-link-guard-behaves-correctly-on-double.md) - First click on a ballot action link wins; the second click is ignored by the guard. Two clicks producing the same result twice was expected behavior, not a bug
+- [Ballot email had hardcoded copy and LLM-instruction leak](./ballot-email-had-hardcoded-copy-and-llm.md) - Email intro was hardcoded as "Five resolve synopses" regardless of count sent, and candidate (a)'s synopsis leaked raw LLM-instruction text ("Expand into a full
+- [Skills deploy via Railway variables, not volumes](./skills-deploy-via-railway-variables-not-volumes.md) - Production (Railway service \`productsear.ch\` on plan te9.dev) has no volume support, so the skills voice pipeline reads skill contents from Railway environment
+- [User's local RAILWAY_TOKEN was rejected](./user-s-local-railway-token-was-rejected.md) - The \`RAILWAY_TOKEN\` the user added to \`.env\` is dead (rejected by Railway) — it cannot be used for Railway writes from the assistant side. Variable setup had to
+- [DRUM_APPROVAL_SECRET must be set in prod](./drum-approval-secret-must-be-set-in-prod.md) - Production ballot emails contained dead links until \`DRUM_APPROVAL_SECRET\` was set as a Railway variable. Old ballot emails' links are dead once the secret chan
+- [Railway API token format and validation](./railway-api-token-format-and-validation.md) - Valid Railway API tokens start with \`railway_\` and are longer than ~52 characters; a 52-char token failing even \`whoami\` indicates it was truncated or created a
+- [Interactive login has read-only access to project writes](./interactive-login-has-read-only-access-to-project.md) - The user's interactive \`railway login\` could read the project but not write (volumes, variables) — this appears to be a workspace-role or plan restriction, not
+- [Railway token truncation gotcha](./railway-token-truncation-gotcha.md) - A previously supplied RAILWAY_TOKEN was 52 chars and truncated, causing API auth failures. Valid Railway tokens start with \`railway_\` and must be copied in full
+- [DRUM_APPROVAL_SECRET predates current setup](./drum-approval-secret-predates-current-setup.md) - \`DRUM_APPROVAL_SECRET\` already exists in the productsear.ch service from the earlier 'Drum' era; its stale value is what breaks ballot email links. It must be e
+- [Railway workspace tokens: dashed box is the create affordance](./railway-workspace-tokens-dashed-box.md) - On the Railway workspace tokens page, the empty dashed 'No workspace tokens' box is itself the click target for creating a token — there may not be an obvious s
+- [Railway API token creation lives in Account Settings, not the docs page](./railway-api-token-creation-lives-in-account.md) - Railway's docs page at https://docs.railway.com/integrations/api only *lists* existing workspace tokens. Actual token creation happens under profile icon → Acco
+- [Production skills live on mounted volume](./production-skills-live-on-mounted-volume.md) - Production deploys now mount volume \`productsear.ch-volume\` at \`/skills\` with \`SKILLS_DIR=/skills\`, containing 4 files: \`te9-writing/SKILL.md\`, \`my-writing-styl
+- [Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format](./old-format-ballots-may-be-re-sent-verbatim-only.md) - The expanded 3-option ballot format (synopsis + excerpt per candidate) only applies to ballots generated after the format rewrite. Old ballots already in the in
+- [Deployment-crash alerts may be transient during rapid variable-setting sequences](./deployment-crash-alerts-may-be-transient-during.md) - A 'Deployment crashed' alert observed during a rapid sequence of variable-setting deploys was an intermediate state, not a final failure. Check the latest deplo
+- [Windows console codepage can break status prints without affecting the underlying write](./windows-console-codepage-can-break-status-prints.md) - A file write landed successfully even though the accompanying Python status print crashed due to console codepage limitations (non-ASCII output on Windows). A p
+- [Ballot email token mismatch bug and fix](./ballot-email-token-mismatch-bug-and-fix.md) - Ballot email choice links were signed with \`HMAC(ballotId)\` while the action route verified \`HMAC(ballotId:key)\`, so every choose-link bounced regardless of sec
+- [updatePostDraft has a status guard that silently no-ops](./updatepostdraft-has-a-status-guard-that-silently.md) - \`updatePostDraft\` only merges when the post status is \`drafting\` or \`draft\` (WHERE clause). A post still in \`shortlist\` causes drafted tabs to be silently dropp
+- [Empty-valid-JSON must trigger fallback cascade](./empty-valid-json-must-trigger-fallback-cascade.md) - The selection funnel only fell back when JSON parsing *threw*; a valid response with an empty \`analysis\` array produced 0 picks and 0 alternates while looking s
+- [Editing prod scripts via heredoc/string-patch mangles escapes and unicode](./editing-prod-scripts-via-heredoc-string-patch.md) - Remote patching repeatedly failed on em-dash encoding mismatches, literal \`\\n\` vs newline escapes, and doubled statements from splices. Prefer writing a small A
+- [Article validity scoring rules](./article-validity-scoring-rules.md) - Articles qualify as goals/criteria/feature requirements only when matched to more than 3 collection items each scoring above 6/10. An article must then expand t
+- [Reporting article invalid because corpus lacks BI/data-analytics tooling](./reporting-article-invalid-because-corpus-lacks.md) - The reporting paradox case is not a pipeline bug — the corpus itself is thin on BI/reporting tools. Gate correctly returns \`valid=false\` with only 1 pick above
+- [Article↔tools mapping lives in candidates.picked[].listing_id](./article-tools-mapping-lives-in-candidates-picked.md) - Per-article tech/tools answerability already exists: \`resolve_posts\` exposes \`archetype\`, \`candidates.frame\`, \`candidates.picked[]\` (with \`listing_id\`, fit scor
+- [LLM-output robustness layers in analyst parsing](./llm-output-robustness-layers-in-analyst-parsing.md) - Analyst LLM responses are normalized defensively: verdict-vocabulary bucketing ("rejected"/"top pick"/"backup"), 0–1 vs 0–10 fit-scale normalization, ordinal-id
+- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](./search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md) - Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow"
+- [Lexical half of search breaks on sentence queries due to plainto_tsquery AND](./lexical-half-of-search-breaks-on-sentence-queries-due-to-pla.md) - \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion
+- [ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options](./paradedb-pg-search-and-voyage-rerank-3-are-the-new-mid-2026-.md) - ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-ar
+- [Tags stored as JSON-text, not text[]](./tags-stored-as-json-text-not-text.md) - In the items DB, \`tags\` is a TEXT column containing a JSON array (e.g. \`["data analytics"]\`), so it must be parsed via \`::jsonb\` (or \`jsonb_array_elements_text\`
+- [NULL article_tags from JSON.stringify(undefined)](./null-article-tags-from-json-stringify-undefined.md) - Crash root cause: passing \`JSON.stringify(undefined)\` into an \`array_agg\` over an empty set yields NULL \`article_tags\`. Fixed with a COALESCE fallback. When agg
+- [Tag-anchored recall outperforms text search alone](./tag-anchored-recall-outperforms-text-search-alone.md) - Adding a tag mix to the matching algorithm (tag-anchored recall + tag-match boost on top of RRF/embedding/cross-query signals) materially improved selection qua
+`,
+  "learnings/interactive-login-has-read-only-access-to-project.md": `---
+type: Learning
+title: Interactive login has read-only access to project writes
+description: The user's interactive \`railway login\` could read the project but not write (volumes, variables) — this appears to be a workspace-role or plan restriction, not 
+tags: [railway, permissions]
+timestamp: "2026-12-02T13:46:12.980Z"
+---
+
+# Interactive login has read-only access to project writes
+
+The user's interactive \`railway login\` could read the project but not write (volumes, variables) — this appears to be a workspace-role or plan restriction, not a CLI bug. Pasting variables via the dashboard bypasses this limitation.
 `,
   "learnings/interview-brevity-refinement-bare-lettered.md": `---
 type: Learning
@@ -4274,6 +4582,66 @@ timestamp: "2026-11-06T18:54:35.832Z"
 **Evidence:** two consecutive rejections in the same day — first the free-form interview, then the lettered-with-characterizations version. The user answers fast and accurately to bare letters; elaboration in the question is friction, not help.
 
 **Related:** the questions were for the [[decisions/add-a-corpus-narrated-magazine-feed]] brainstorm (voice, idea triage, anonymized-queries policy, repo-obituary tone, writing budget, share targets, audience priority).
+`,
+  "learnings/lexical-half-of-search-breaks-on-sentence-queries-due-to-pla.md": `---
+type: Learning
+title: Lexical half of search breaks on sentence queries due to plainto_tsquery AND
+description: \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion
+tags: [search, postgres, rrf]
+timestamp: "2026-12-02T16:07:50.488Z"
+---
+
+# Lexical half of search breaks on sentence queries due to plainto_tsquery AND
+
+\`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion then adds noise and can score worse than vector-only. This is the root cause of ultra-low hit counts, compounded by the hard \`RELEVANCE_FLOOR = 0.45\` creating a cliff (e.g. 1 result @ 0.48) instead of a gradual drop.
+`,
+  "learnings/llm-helper-return-shapes-draftjson-drafttext.md": `---
+type: Learning
+title: "LLM helper return shapes: draftJson/draftText"
+description: \`draftJson\` and \`draftText\` return \`{ data | text, provider }\` wrappers, not raw strings/values. Code consuming them directly as strings/objects breaks at type-
+tags: [llm, types]
+timestamp: "2026-12-02T11:59:59.034Z"
+---
+
+# LLM helper return shapes: draftJson/draftText
+
+\`draftJson\` and \`draftText\` return \`{ data | text, provider }\` wrappers, not raw strings/values. Code consuming them directly as strings/objects breaks at type-check. Pipeline code (pipeline.ts) was rewritten wholesale to unwrap these.
+`,
+  "learnings/llm-json-output-size-correlates-with-malformed.md": `---
+type: Learning
+title: LLM JSON output size correlates with malformed payload rate
+description: Provider flakiness (z.ai/gateway) hits long JSON-mode outputs hardest. Shrinking JSON output (shorter per-candidate reasons) reduced malformed payloads. The fun
+tags: [llm, robustness, json]
+timestamp: "2026-12-02T12:51:20.239Z"
+---
+
+# LLM JSON output size correlates with malformed payload rate
+
+Provider flakiness (z.ai/gateway) hits long JSON-mode outputs hardest. Shrinking JSON output (shorter per-candidate reasons) reduced malformed payloads. The funnel degrades through JSON mode → tolerant plain-text fallback → ranking-order last resort, and a strict regex parser can parse 0 lines if the model's fallback format doesn't match — parsers on LLM plain-text output must be tolerant.
+`,
+  "learnings/llm-output-robustness-layers-in-analyst-parsing.md": `---
+type: Learning
+title: LLM-output robustness layers in analyst parsing
+description: "Analyst LLM responses are normalized defensively: verdict-vocabulary bucketing ("rejected"/"top pick"/"backup"), 0–1 vs 0–10 fit-scale normalization, ordinal-id"
+tags: [llm, parsing, robustness]
+timestamp: "2026-12-02T15:49:44.150Z"
+---
+
+# LLM-output robustness layers in analyst parsing
+
+Analyst LLM responses are normalized defensively: verdict-vocabulary bucketing ("rejected"/"top pick"/"backup"), 0–1 vs 0–10 fit-scale normalization, ordinal-id tolerance, and a cascade parse (JSON → plain-text → ranking order). Keeps model variance from losing pool candidates.
+`,
+  "learnings/llm-provider-flakiness-degrades-ballot-gracefully.md": `---
+type: Learning
+title: LLM provider flakiness degrades ballot gracefully
+description: When both LLM providers fail (z.ai malformed JSON, gateway 503), the ballot top-up is skipped and the email ships with only the reader-sourced candidates. The "
+tags: [resilience, ballot]
+timestamp: "2026-12-02T13:27:29.590Z"
+---
+
+# LLM provider flakiness degrades ballot gracefully
+
+When both LLM providers fail (z.ai malformed JSON, gateway 503), the ballot top-up is skipped and the email ships with only the reader-sourced candidates. The "fewer beats padding" rule means a 2-candidate ballot is acceptable and goes out as-is.
 `,
   "learnings/llm-usage-skill-lives-outside-the-repo-e-skills.md": `---
 type: Learning
@@ -4326,6 +4694,18 @@ timestamp: "2026-12-02T10:00:41.295Z"
 
 \`te9-writing\` (voice profile + deterministic \`lint.mjs\` linter requiring Node 20+) and \`unslop\` live only on \`E:\\skills.te9.dev\\\` — unreadable from GitHub Actions. The Drum's repo-obituaries feature was previously deferred for exactly this reason. Any LLM drafting pipeline must choose an execution home: local runner, committing/publishing skills, hybrid local-orchestration + CI drafting, or reusing the deactivated Drum infra (Railway cron) with hosted skill copies.
 `,
+  "learnings/local-signed-ballot-links-fail-in-production.md": `---
+type: Learning
+title: Local-signed ballot links fail in production (secret mismatch)
+description: The ballot trigger script runs locally and signs action links with the local \`DRUM_APPROVAL_SECRET\`, but production verifies tokens with production's secret — c
+tags: [railway, drum-approval, secrets]
+timestamp: "2026-12-02T13:38:14.159Z"
+---
+
+# Local-signed ballot links fail in production (secret mismatch)
+
+The ballot trigger script runs locally and signs action links with the local \`DRUM_APPROVAL_SECRET\`, but production verifies tokens with production's secret — clicks bounce as "invalid or expired link". Fix: set production's \`DRUM_APPROVAL_SECRET\` to match local (via Railway dashboard), then re-send.
+`,
   "learnings/mcp-server-names-no-dots.md": `---
 type: Learning
 title: MCP server names in .pi/mcp.json forbid dots — name them with letters/digits/_/- only
@@ -4344,6 +4724,18 @@ Warning: MCP servers need attention:
 \`\`\`
 
 Fix: rename to \`db-productsearch\`. Rule of thumb: derive MCP server names from the domain but strip dots (\`db-productsearch\`, \`skills-te9-dev\`), never copy the domain verbatim. After editing \`.pi/mcp.json\`, run \`/reload\` then \`/mcp\` to confirm all servers connect.
+`,
+  "learnings/multiple-recap-sessions-can-share-one-wiki.md": `---
+type: Learning
+title: Multiple recap sessions can share one wiki
+description: A parallel session (homepage-variant work) writes to the same docs/wiki/. When cleaning filename-length warnings, only touch files owned by your own session (e.
+tags: [wiki-hygiene, concurrency]
+timestamp: "2026-12-02T11:31:40.511Z"
+---
+
+# Multiple recap sessions can share one wiki
+
+A parallel session (homepage-variant work) writes to the same docs/wiki/. When cleaning filename-length warnings, only touch files owned by your own session (e.g. resolve-session files) and leave the parallel session's files alone, since it manages its own renames/references.
 `,
   "learnings/negative-synthetic-ids-for-manual-bookmarks-table.md": `---
 type: Learning
@@ -4365,6 +4757,30 @@ Why this works:
 
 Caveat: if the external sync is ever switched to full DELETE+reload (instead of upsert-by-raindrop_id), mirror rows vanish — keep the generating SQL re-runnable. First applied by \`scripts/insert-missing-repos-active-30d.sql\` (see [[insert-missing-repos-active-30d-sql]]).
 `,
+  "learnings/null-article-tags-from-json-stringify-undefined.md": `---
+type: Learning
+title: NULL article_tags from JSON.stringify(undefined)
+description: "Crash root cause: passing \`JSON.stringify(undefined)\` into an \`array_agg\` over an empty set yields NULL \`article_tags\`. Fixed with a COALESCE fallback. When agg"
+tags: [sql, gotcha]
+timestamp: "2026-12-02T16:14:09.751Z"
+---
+
+# NULL article_tags from JSON.stringify(undefined)
+
+Crash root cause: passing \`JSON.stringify(undefined)\` into an \`array_agg\` over an empty set yields NULL \`article_tags\`. Fixed with a COALESCE fallback. When aggregating tags over possibly-empty sets, always COALESCE the aggregate result.
+`,
+  "learnings/old-format-ballots-may-be-re-sent-verbatim-only.md": `---
+type: Learning
+title: Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format
+description: The expanded 3-option ballot format (synopsis + excerpt per candidate) only applies to ballots generated after the format rewrite. Old ballots already in the in
+tags: [ballot, email-pipeline]
+timestamp: "2026-12-02T14:11:04.239Z"
+---
+
+# Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format
+
+The expanded 3-option ballot format (synopsis + excerpt per candidate) only applies to ballots generated after the format rewrite. Old ballots already in the inbox were built with the old truncated-text format and can be re-sent verbatim, including raw instruction leaks and typos like 'synopsiss'. When reviewing a ballot, check its send time against the rewrite to know which format rules apply, and regenerate stale-format ballots rather than trying to interpret them.
+`,
   "learnings/opacity-0-elements-still-occupy-layout-space.md": `---
 type: Learning
 title: opacity-0 elements still occupy layout space — closed tipboxes caused 54px of phantom overflow
@@ -4380,6 +4796,30 @@ Discovered 2026-11-06 while probing 54px of hidden horizontal overflow on 390px 
 Fix pattern: \`display: none\` when closed, and when open clamp to the viewport with the \`translate\` property — it composes with the centering \`transform\` instead of overriding it.
 
 Applies to any fade/tooltip/drawer positioned partially offscreen: hidden states must be verified with [[rules/probe-responsive-overflow-programmatically-don-t-eyeball-sc]], not the eye.
+`,
+  "learnings/paradedb-pg-search-and-voyage-rerank-3-are-the-new-mid-2026-.md": `---
+type: Learning
+title: ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options
+description: ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-ar
+tags: [search, voyage, paradedb, railway]
+timestamp: "2026-12-02T16:07:50.550Z"
+---
+
+# ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options
+
+ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-architecture). Voyage rerank-3 (released Sep 2026) is score-calibrated to rerank-2.5 so the 0.45 floor survives migration, with biggest gains on long documents. Explicitly rejected: separate vector DB, SPLADE, ColBERT, self-hosted embedders — architecture shape is fine for the corpus size.
+`,
+  "learnings/phantom-module-imports-are-the-recurring-build.md": `---
+type: Learning
+title: Phantom-module imports are the recurring build failure mode
+description: Multiple modules (rejectPost in queries, the scheduler's imports) were written against functions that don't exist in this codebase. Always verify query/helper n
+tags: [build, svelte-check]
+timestamp: "2026-12-02T11:59:59.183Z"
+---
+
+# Phantom-module imports are the recurring build failure mode
+
+Multiple modules (rejectPost in queries, the scheduler's imports) were written against functions that don't exist in this codebase. Always verify query/helper names against the real modules before writing dependent files; type-check caught them all.
 `,
   "learnings/pi-project-mcp-config-location.md": `---
 type: Learning
@@ -4431,6 +4871,18 @@ Claude-Code-style command templates (\`$ARGUMENTS\`, "# /foo Command" titles) ar
 Unquoted colons in frontmatter \`description:\` broke YAML parsing again — this time in a **prompt template** (\`autoresearch.md\`), not just SKILL.md (see [[skill-skill-md-description-must-quote-colons-to]]). The rule generalizes: quote any frontmatter \`description:\` containing \`: \`, in \`.agents/skills/*/SKILL.md\` *and* \`.pi/prompts/*.md\`.
 
 Verification: pi's own loaders report \`project commands\`, \`diagnostics\`, and \`skill collisions\` — all clean after the fix (\`/reload\` to pick up).
+`,
+  "learnings/pick-quality-is-bounded-by-corpus-coverage.md": `---
+type: Learning
+title: Pick quality is bounded by corpus coverage
+description: Even the real hybrid search can only surface the closest available item; if the collection lacks a strong match for a problem, results degrade silently. The rea
+tags: [search, admin]
+timestamp: "2026-12-02T12:21:29.572Z"
+---
+
+# Pick quality is bounded by corpus coverage
+
+Even the real hybrid search can only surface the closest available item; if the collection lacks a strong match for a problem, results degrade silently. The reasoning trail on the draft surface is the place to spot weak corpus coverage before approving picks.
 `,
   "learnings/postgres-fts-word-too-long-notice-for-2047-char.md": `---
 type: Learning
@@ -4510,6 +4962,18 @@ The admin console code, icon, and login flow were fully built and working locall
 
 **Also note:** concurrent sessions keep in-flight changes in this repo's tree — commit with strict pathspecs excluding others' work (see the check-index rule), then poll the deployment to SUCCESS before verifying production behavior.
 `,
+  "learnings/production-skills-live-on-mounted-volume.md": `---
+type: Learning
+title: Production skills live on mounted volume
+description: "Production deploys now mount volume \`productsear.ch-volume\` at \`/skills\` with \`SKILLS_DIR=/skills\`, containing 4 files: \`te9-writing/SKILL.md\`, \`my-writing-styl"
+tags: [devops, writing-skills]
+timestamp: "2026-12-02T13:59:54.959Z"
+---
+
+# Production skills live on mounted volume
+
+Production deploys now mount volume \`productsear.ch-volume\` at \`/skills\` with \`SKILLS_DIR=/skills\`, containing 4 files: \`te9-writing/SKILL.md\`, \`my-writing-style.md\`, \`references/anti-slop.md\`, \`unslop/SKILL.md\`. Folder uploads to the volume time out; upload individual files the pipeline actually reads instead.
+`,
   "learnings/public-repo-blocks-proprietary-writing-skills.md": `---
 type: Learning
 title: Public repo blocks committing proprietary te9-writing skill
@@ -4553,6 +5017,42 @@ Static sites can instead set \`RAILPACK_SPA_OUTPUT_DIR\` to the built-files dire
 
 The fix that unblocked the Railway deploy was simply adding the \`start\` script — Railpack then runs \`npm install\` → \`npm run build\` → \`node build\`.
 `,
+  "learnings/railway-api-token-creation-lives-in-account.md": `---
+type: Learning
+title: Railway API token creation lives in Account Settings, not the docs page
+description: "Railway's docs page at https://docs.railway.com/integrations/api only *lists* existing workspace tokens. Actual token creation happens under profile icon → Acco"
+tags: [railway, tokens, devops]
+timestamp: "2026-12-02T13:55:29.999Z"
+---
+
+# Railway API token creation lives in Account Settings, not the docs page
+
+Railway's docs page at https://docs.railway.com/integrations/api only *lists* existing workspace tokens. Actual token creation happens under profile icon → Account Settings → Tokens, which offers a workspace dropdown (or 'No workspace' for personal-account scope).
+`,
+  "learnings/railway-api-token-format-and-validation.md": `---
+type: Learning
+title: Railway API token format and validation
+description: Valid Railway API tokens start with \`railway_\` and are longer than ~52 characters; a 52-char token failing even \`whoami\` indicates it was truncated or created a
+tags: [railway, devops]
+timestamp: "2026-12-02T13:46:12.946Z"
+---
+
+# Railway API token format and validation
+
+Valid Railway API tokens start with \`railway_\` and are longer than ~52 characters; a 52-char token failing even \`whoami\` indicates it was truncated or created at the wrong scope. Tokens are created via dashboard under the workspace (Settings → API Tokens).
+`,
+  "learnings/railway-cli-logged-into-wrong-account-blocks.md": `---
+type: Learning
+title: Railway CLI logged into wrong account blocks volume setup
+description: The local \`railway\` CLI is authenticated as the "Monstrous" account, not the creatuluw account that owns the productsear.ch project. Volume creation/mounting fo
+tags: [railway, deploy]
+timestamp: "2026-12-02T13:27:29.540Z"
+---
+
+# Railway CLI logged into wrong account blocks volume setup
+
+The local \`railway\` CLI is authenticated as the "Monstrous" account, not the creatuluw account that owns the productsear.ch project. Volume creation/mounting for the drafting skills (SKILLS_DIR) fails silently until the user re-runs \`railway login\`.
+`,
   "learnings/railway-cli-sets-env-vars-via-the-variable-set.md": `---
 type: Learning
 title: Railway CLI sets env vars via the \`variable set\` subcommand — the --set flag is legacy
@@ -4573,6 +5073,54 @@ railway variables set KEY=VALUE               # alias works too
 The old flag form (\`railway variables --set "KEY=VALUE"\`) still exists but is marked **legacy** ("use 'variable set' instead") and failed in practice when invoked with quoted pairs from Git Bash.
 
 GitHub-side counterpart for Actions secrets: \`gh secret set NAME --body "..."\` (requires the \`repo\` scope + admin). The full shared-secret wiring across all three surfaces used: \`railway variable set\` + \`gh secret set\` + local \`.env\` edit — the value must match everywhere when GitHub-minted tokens must verify against the Railway-served production endpoint.
+`,
+  "learnings/railway-cli-writes-are-read-scoped-under-current.md": `---
+type: Learning
+title: Railway CLI writes are read-scoped under current login
+description: Attempts to write Railway variables (including secrets and volumes) via the CLI fail with access-gating even under the user's logged-in token — it's read-scoped
+tags: [railway, cli, deploy]
+timestamp: "2026-12-02T13:38:14.195Z"
+---
+
+# Railway CLI writes are read-scoped under current login
+
+Attempts to write Railway variables (including secrets and volumes) via the CLI fail with access-gating even under the user's logged-in token — it's read-scoped. Variable changes must go through the Railway dashboard manually, which triggers automatic redeploy.
+`,
+  "learnings/railway-token-truncation-gotcha.md": `---
+type: Learning
+title: Railway token truncation gotcha
+description: A previously supplied RAILWAY_TOKEN was 52 chars and truncated, causing API auth failures. Valid Railway tokens start with \`railway_\` and must be copied in full
+tags: [railway, deploy]
+timestamp: "2026-12-02T13:50:37.964Z"
+---
+
+# Railway token truncation gotcha
+
+A previously supplied RAILWAY_TOKEN was 52 chars and truncated, causing API auth failures. Valid Railway tokens start with \`railway_\` and must be copied in full into the local \`.env\` before Railway ops can run.
+`,
+  "learnings/railway-volumes-are-pro-plan-gated-on-te9-dev.md": `---
+type: Learning
+title: Railway volumes are Pro-plan gated on te9.dev
+description: "Creating a Railway volume for the te9.dev project fails with a generic 'You do not have access' error — this is a plan-gate message, not a permissions bug: volu"
+tags: [railway, deployment]
+timestamp: "2026-12-02T13:33:52.189Z"
+---
+
+# Railway volumes are Pro-plan gated on te9.dev
+
+Creating a Railway volume for the te9.dev project fails with a generic 'You do not have access' error — this is a plan-gate message, not a permissions bug: volumes require the Pro plan. Workaround: run the drafting stage locally (skills + prod DB + email credentials are available locally), so no Railway changes are needed for article #1.
+`,
+  "learnings/railway-workspace-tokens-dashed-box.md": `---
+type: Learning
+title: "Railway workspace tokens: dashed box is the create affordance"
+description: On the Railway workspace tokens page, the empty dashed 'No workspace tokens' box is itself the click target for creating a token — there may not be an obvious s
+tags: [railway, tokens]
+timestamp: "2026-12-02T13:52:46.569Z"
+---
+
+# Railway workspace tokens: dashed box is the create affordance
+
+On the Railway workspace tokens page, the empty dashed 'No workspace tokens' box is itself the click target for creating a token — there may not be an obvious separate button. Token is shown only once after creation and must be copied immediately.
 `,
   "learnings/raindrop-db-sync-runs-outside-this-repo-published.md": `---
 type: Learning
@@ -4640,6 +5188,30 @@ timestamp: "2026-12-02T11:24:02.455Z"
 
 The working tree contains changes from multiple concurrent sessions: \`src/app.css\` and the layout were reverted to git HEAD to restore the old style, while \`src/routes/+page.svelte\` (catalog home) remains uncommitted alongside pre-existing feed/wiki edits that belong to other sessions. When committing home-page work, scope commits to only the files this session touched — don't sweep in unrelated dirty files.
 `,
+  "learnings/reporting-article-invalid-because-corpus-lacks.md": `---
+type: Learning
+title: Reporting article invalid because corpus lacks BI/data-analytics tooling
+description: The reporting paradox case is not a pipeline bug — the corpus itself is thin on BI/reporting tools. Gate correctly returns \`valid=false\` with only 1 pick above 
+tags: [corpus, reporting, raindrop]
+timestamp: "2026-12-02T15:49:44.034Z"
+---
+
+# Reporting article invalid because corpus lacks BI/data-analytics tooling
+
+The reporting paradox case is not a pipeline bug — the corpus itself is thin on BI/reporting tools. Gate correctly returns \`valid=false\` with only 1 pick above 6/10. Fix path: add 2-3 strong reporting tools to Raindrop, sync, then hit re-run selection on the invalid card in \`/admin/resolve\`.
+`,
+  "learnings/rerank-floor-too-high-can-silently-empty.md": `---
+type: Learning
+title: Rerank floor too high can silently empty the candidate pool
+description: During funnel probing, JSON-mode query derivation failed (z.ai malformed + gateway 503), leaving only the raw title query — whose rerank floor of 0.45 filtered 
+tags: [resolve, search, robustness]
+timestamp: "2026-12-02T12:51:20.178Z"
+---
+
+# Rerank floor too high can silently empty the candidate pool
+
+During funnel probing, JSON-mode query derivation failed (z.ai malformed + gateway 503), leaving only the raw title query — whose rerank floor of 0.45 filtered the entire pool. Recall stages now use a floor of 0.2 so wide-net recall isn't killed by a single surviving weak query. Judgment strictness belongs in the LLM analysis stage, not the mechanical recall filter.
+`,
   "learnings/resolve-publish-monday-preferred.md": `---
 type: Learning
 title: "Resolve publishing model: approvals gate, Monday preferred"
@@ -4689,6 +5261,40 @@ timestamp: "2026-11-18T15:50:53.934Z"
 # Search logging must be fire-and-forget
 
 Logging inserts into the search path follow the same contract as the existing \`search_misses\` insert: never awaited, never thrown into the caller — a logging failure cannot slow or break a search. Extend this pattern for any future telemetry.
+`,
+  "learnings/search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md": `---
+type: Learning
+title: "Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor"
+description: "Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow" "
+tags: [search, research, rerank, bm25, voyage, relevance-floor, hybrid-search]
+timestamp: "2026-12-02T16:07:30.264Z"
+---
+
+# Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor
+
+Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow" → 1 strong match @ 0.48 vs hero promise. Key findings (Dec 2026):
+
+1. **Diagnosis of the 1-hit page**: (a) \`plainto_tsquery\` AND-semantics empties the lexical half for sentence queries (measured elsewhere: 274/300 empty); degenerate text ranking + full-corpus RRF lets arbitrary tie-breaks promote junk; (b) hard \`RELEVANCE_FLOOR=0.45\` on uncalibrated per-query score distributions cliff-edges borderline queries; (c) reranker sees only 1200 chars of body.
+2. **Voyage rerank-3 / rerank-3-lite** (Sep 30 2026) is a drop-in upgrade for rerank-2.5(-lite): same API/price/context, **score distributions calibrated to 2.5 so the 0.45 floor survives**, biggest gains on long documents; reranking atop voyage-4-large adds +6.38% NDCG@10.
+3. **voyage-4-large is under-used at 1024 dims**: RTEB #9 @1024 → #6 @2048 → #2 @2048 with evolved (query instruction) prompts. Re-embed of ~4.8k listings ≈ $0.36.
+4. **ts_rank + vector RRF measured WORSE than vector alone** (0.594 vs 0.703 SciFact); BM25 fusion (ParadeDB pg_search) measured best (0.735). Railway ships an official ParadeDB deploy template — pg_search+pgvector in one image. Interim no-infra fixes: OR-fold plainto lexemes, per-side LIMIT before fusion, setweight+ts_rank_cd, k=60→10.
+5. **HyDE/query rewriting 2026 consensus**: targeted only (register mismatch = our exact case), search both original+rewrite and fuse, cache rewrites; never always-on.
+6. **Decision models** (Perplexity Decider etc., Nov 2026) match Voyage Rerank 3 quality at 20–45% cost on reasoning-heavy queries — a candidate calibrated floor judge; watchlist.
+7. Not recommended: separate vector DB, SPLADE/pg_sparse, ColBERT late-interaction, self-hosted open embedders (no GPU infra), Cohere Rerank 5 unless calibration becomes critical.
+
+Evaluation protocol before changes: 50–100 labeled queries from search_logs (include sentence-form problem queries), track strong-match-count distribution ("1-hit page rate"), one Tier-1 change at a time, re-run scripts/calibrate-floor.ts after any rerank model change.
+`,
+  "learnings/searchresult-already-carries-url.md": `---
+type: Learning
+title: SearchResult already carries url
+description: \`SearchResult\` includes a \`url\` field, so seeds don't need a second query to link picks — simplifies seed code.
+tags: [seed]
+timestamp: "2026-12-02T12:21:29.539Z"
+---
+
+# SearchResult already carries url
+
+\`SearchResult\` includes a \`url\` field, so seeds don't need a second query to link picks — simplifies seed code.
 `,
   "learnings/select-distinct-order-by-random-is-illegal.md": `---
 type: Learning
@@ -4759,6 +5365,18 @@ In \`.agents/skills/*/SKILL.md\`, a plain-scalar \`description:\` value containi
 - Duplicate \`name:\` values across skill dirs collide; the first one found wins and the rest are silently skipped. Give each variant a unique \`name:\` (e.g. \`deep-research-v2\`, \`deep-research-v3\`) so all load.
 
 Run pi's skill-list check after editing frontmatter to confirm all skills load.
+`,
+  "learnings/skills-deploy-via-railway-variables-not-volumes.md": `---
+type: Learning
+title: Skills deploy via Railway variables, not volumes
+description: Production (Railway service \`productsear.ch\` on plan te9.dev) has no volume support, so the skills voice pipeline reads skill contents from Railway environment 
+tags: [railway, deploy, skills]
+timestamp: "2026-12-02T13:40:34.877Z"
+---
+
+# Skills deploy via Railway variables, not volumes
+
+Production (Railway service \`productsear.ch\` on plan te9.dev) has no volume support, so the skills voice pipeline reads skill contents from Railway environment variables instead: \`SKILL_TE9_WRITING\`, \`SKILL_TE9_STYLE\`, \`SKILL_ANTISLOP\`, \`SKILL_UNSLOP\`. Pipeline falls back to env vars when the volume path is unavailable.
 `,
   "learnings/spam-intake-gates-articles-now.md": `---
 type: Learning
@@ -4992,6 +5610,30 @@ timestamp: "2026-12-02T10:49:38.345Z"
 
 The \`article_suggestions\` schema (one table vs. two, \`kind\` field), reader surfaces, and digest surfacing logic all remain blocked until the final tab count is confirmed. Priorities: prompt derivation timing, ballot sourcing, suggestion moderation, digest mechanics, tone/design, methodology distribution are all still open after tab structure.
 `,
+  "learnings/tag-anchored-recall-outperforms-text-search-alone.md": `---
+type: Learning
+title: Tag-anchored recall outperforms text search alone
+description: Adding a tag mix to the matching algorithm (tag-anchored recall + tag-match boost on top of RRF/embedding/cross-query signals) materially improved selection qua
+tags: [matching, recall]
+timestamp: "2026-12-02T16:14:09.794Z"
+---
+
+# Tag-anchored recall outperforms text search alone
+
+Adding a tag mix to the matching algorithm (tag-anchored recall + tag-match boost on top of RRF/embedding/cross-query signals) materially improved selection quality — the reporting article moved from generic 'essay-and-dashboards' picks to fit-9 spreadsheet/agent-office tools. Corpus tags aligned with the article frame should always feed recall.
+`,
+  "learnings/tags-stored-as-json-text-not-text.md": `---
+type: Learning
+title: "Tags stored as JSON-text, not text[]"
+description: "In the items DB, \`tags\` is a TEXT column containing a JSON array (e.g. \`["data analytics"]\`), so it must be parsed via \`::jsonb\` (or \`jsonb_array_elements_text\`"
+tags: [db, tags]
+timestamp: "2026-12-02T16:14:09.706Z"
+---
+
+# Tags stored as JSON-text, not text[]
+
+In the items DB, \`tags\` is a TEXT column containing a JSON array (e.g. \`["data analytics"]\`), so it must be parsed via \`::jsonb\` (or \`jsonb_array_elements_text\`) when used in SQL joins/recall queries. Contrast: \`resolve_posts.article_tags\` is a native \`text[]\`.
+`,
   "learnings/the-digest-is-deactivated-at-two-layers-feature.md": `---
 type: Learning
 title: The Digest is deactivated at two layers (feature gate + disabled cron); re-arm procedure documented
@@ -5128,6 +5770,30 @@ timestamp: "2026-12-02T09:29:50.660Z"
 # Two-layer deactivation pattern for periodic features
 
 House precedent (Digest, then Drum): layer 1 is a master settings gate in the DB (\`feed_settings.enabled\`) so code stays deployed and reversible; layer 2 is \`gh workflow disable <cron>.yml\` on GitHub (status \`disabled_manually\`). Re-enabling needs no deploy: admin console toggle + \`gh workflow enable\`.
+`,
+  "learnings/updatepostdraft-has-a-status-guard-that-silently.md": `---
+type: Learning
+title: updatePostDraft has a status guard that silently no-ops
+description: \`updatePostDraft\` only merges when the post status is \`drafting\` or \`draft\` (WHERE clause). A post still in \`shortlist\` causes drafted tabs to be silently dropp
+tags: [db, drafting]
+timestamp: "2026-12-02T15:25:54.930Z"
+---
+
+# updatePostDraft has a status guard that silently no-ops
+
+\`updatePostDraft\` only merges when the post status is \`drafting\` or \`draft\` (WHERE clause). A post still in \`shortlist\` causes drafted tabs to be silently dropped with no error. Reset status to \`drafting\` before calling, or relax the guard.
+`,
+  "learnings/user-s-local-railway-token-was-rejected.md": `---
+type: Learning
+title: User's local RAILWAY_TOKEN was rejected
+description: The \`RAILWAY_TOKEN\` the user added to \`.env\` is dead (rejected by Railway) — it cannot be used for Railway writes from the assistant side. Variable setup had to
+tags: [railway, env, gotcha]
+timestamp: "2026-12-02T13:40:34.921Z"
+---
+
+# User's local RAILWAY_TOKEN was rejected
+
+The \`RAILWAY_TOKEN\` the user added to \`.env\` is dead (rejected by Railway) — it cannot be used for Railway writes from the assistant side. Variable setup had to go through the dashboard via a generated paste file (\`.work/railway-variables-to-paste.txt\`).
 `,
   "learnings/utobo-api-key-provisioning-dashboard-path-shown.md": `---
 type: Learning
@@ -5355,6 +6021,30 @@ timestamp: "2026-11-25T09:38:49.659Z"
 
 The wiki link validator flags links against the committed (HEAD) tree. After an uncommitted rename wave exists on disk, 'stale link' errors may be false alarms — stage the pending renames first, then re-validate, and only then repair genuinely broken links. Also note: a substring check like \`'/'+'docs/wiki/'\` on repo-relative paths misses matches; filter on the correct prefix form.
 `,
+  "learnings/windows-console-codepage-can-break-status-prints.md": `---
+type: Learning
+title: Windows console codepage can break status prints without affecting the underlying write
+description: A file write landed successfully even though the accompanying Python status print crashed due to console codepage limitations (non-ASCII output on Windows). A p
+tags: [windows, gotcha]
+timestamp: "2026-12-02T14:11:04.339Z"
+---
+
+# Windows console codepage can break status prints without affecting the underlying write
+
+A file write landed successfully even though the accompanying Python status print crashed due to console codepage limitations (non-ASCII output on Windows). A print failure does not imply the write failed; verify the artifact itself rather than trusting the print error.
+`,
+  "learnings/windows-shell-gotchas-for-seed-scripts.md": `---
+type: Learning
+title: Windows shell gotchas for seed scripts
+description: "On this Windows machine: multi-line heredocs get truncated and Python-string escapes get eaten by the python shim, so inline string surgery in seed scripts fail"
+tags: [windows, seeding, gotcha]
+timestamp: "2026-12-02T11:59:59.103Z"
+---
+
+# Windows shell gotchas for seed scripts
+
+On this Windows machine: multi-line heredocs get truncated and Python-string escapes get eaten by the python shim, so inline string surgery in seed scripts fails unpredictably. Reliable pattern: write the script to a file and run it, and pre-compute JSON strings before embedding them in SQL template literals (avoids nested-template/semicolon parsing issues).
+`,
   "learnings/wiping-feed-items-due-max-created-at-rotation.md": `---
 type: Learning
 title: "Wiping feed_items: due = max(created_at), rotation resets, empty state degrades gracefully"
@@ -5399,28 +6089,35 @@ okf_version: "0.2"
 Auto-generated digest of the most recent conventions, decisions, rules and
 development patterns, plus architecture and global patterns — newest first.
 The actual files live in the wiki subfolders; follow the links (clickable in /wiki).
-Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T11:30:00.448Z.
+Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T16:21:31.389Z.
 
 ## Recent Decisions
 
+- [Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion](decisions/search-upgrade-rerank-3-lite-close-match-tier-or-folded-lexi.md) — Context (2026-12-02)
 - [Resolve visual identity — distinct editorial target, reached via a design-variant pass](decisions/resolve-visual-identity-variant-pass.md) — Resolve targets a distinct editorial identity (magazine/blog reading experience) inside the site's token system, but the base build ships on… (2026-12-02)
 - [Suggest intake is defended twice — mechanical intake defenses + owner approval via the digest; suggestions carry archetypes](decisions/resolve-suggest-defended-twice.md) — Reader suggestions are gated by mechanical intake defenses (rate limiting, honeypot, length caps, filtering) plus owner approval before they… (2026-12-02)
 - [Digest lands Friday; approved articles publish Mondays — approval gates, schedule preferred](decisions/resolve-digest-friday-publish-mondays.md) — The weekly digest cockpit lands Friday afternoon; the owner's approve click is the only publish gate, and approved-and-waiting fresh article… (2026-12-02)
 - [Synopsis ballot is reader-driven with machine top-up; reader-sourced topics are credited in the article](decisions/resolve-ballot-reader-driven.md) — Suggest submissions auto-become synopsis-ballot candidates (deduped against past articles); the LLM tops up from corpus signals only when su… (2026-12-02)
 - [Structure confirmed at five tabs — your take is the grilling prompt tab, Suggest is the single reader webform](decisions/resolve-five-tabs-confirmed.md) — Owner retracts the turn-8 "your take = webform" reading; the original five-tab structure stands. Your take is the copy-paste grilling prompt… (2026-12-02)
-- [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](decisions/old-styling-kept-home-page-is-two-state-catalog-hero-morphs-.md) — **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **… (2026-12-02)
+- [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](decisions/old-styling-kept-home-page-is-two-state-catalog.md) — **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **… (2026-12-02)
 - [Your take prompt embeds a self-contained grilling protocol](decisions/resolve-your-take-protocol-embedded.md) — The stored "your take" prompt carries a condensed interview/spec protocol inline, self-contained and fetch-free, condensed from the grill-wi… (2026-12-02)
 - [Reader-driven topic sourcing with explicit reader credit](decisions/reader-driven-topic-sourcing.md) — Weekly ballot topics are sourced from readers (with machine top-up), rather than being generated purely by the owner or algorithm. Reader-so… (2026-12-02)
 - [Your take prompt derived at publish time and stored with the article](decisions/resolve-your-take-stored.md) — The drafting LLM derives the "your take" grilling prompt during drafting; the owner reviews and edits it on the draft surface before approva… (2026-12-02)
-- [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](decisions/home-search-redesigned-to-the-catalog-on-the-drafting-table-.md) — **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/ro… (2026-12-02)
+- [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](decisions/home-search-redesigned-to-the-catalog.md) — **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/ro… (2026-12-02)
 - [Resolve launches as a standalone soft-launch surface — /resolve + /resolve.xml, nav-hidden](decisions/resolve-launches-as-soft-launch-surface-nav-hidden.md) — Resolve ships at a standalone /resolve hub with its own RSS feed, included in sitemap and llms.txt but without a nav entry until the format … (2026-12-02)
 - [Your take collapses into reader webform; article Suggestions absorbed](decisions/your-take-webform-retracted.md) — User redefined "your take" as a reader-facing webform (solution ideas + future-article problems). This collides with the settled tab structu… (2026-12-02)
 - [Tab-2 picks are search-proposed with owner veto; the draft records a reasoning trail on a management surface](decisions/resolve-tab2-hybrid-picks.md) — Solution-path picks are proposed by corpus searches the drafting agent runs, the owner edits them on a draft page, and the draft stores a re… (2026-12-02)
 - [Resolve gets fresh dedicated tables, not feed_items reuse](decisions/resolve-fresh-tables-not-feed-items.md) — Context (2026-12-02)
-- [Resolve drafting runs in the Railway deployment; skills ride a Railway volume, never the public repo](decisions/resolve-drafting-runs-in-railway-volume.md) — Resolve drafting runs inside the Railway deployment; the te9-writing/unslop/grill-with-docs skills ride a Railway volume synced from the own… (2026-12-02)
 
 ## Active Rules
 
+- [Case-frame requirements must drive corpus search queries](rules/case-frame-requirements-must-drive-corpus-search.md) — Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — … (2026-12-02)
+- [Selection validity gate: ≥4 picks above 6/10 fit](rules/selection-validity-gate-4-picks-above-6-10-fit.md) — A resolve article is only valid if the pool produces **at least 4 picked items with fit score > 6/10**. One expansion round (6 queries, deep… (2026-12-02)
+- [Refuse to ship empty pipeline outputs; revert status instead](rules/refuse-to-ship-empty-pipeline-outputs-revert.md) — Never email/notify on empty content: the finalize step must guard against empty articles and revert the post to \`shortlist\` (or prior status… (2026-12-02)
+- [Never trust LLM JSON mode; use plain text for prose and normalize verdict vocabulary](rules/never-trust-llm-json-mode-use-plain-text.md) — During the Nov/Dec provider degradation, JSON mode returned invalid, empty, or mis-keyed payloads for both providers. Always assume: (1) ver… (2026-12-02)
+- [Ballot must always show 3 options with self-explanatory metadata](rules/ballot-must-always-show-3-options.md) — The ballot UI/backend should always present exactly 3 options, each with a description, excerpt, and title that are self-explanatory enough … (2026-12-02)
+- [Drafting fallback for unvoiced prod deploys](rules/drafting-fallback-for-unvoiced-prod-deploys.md) — Until the Railway volume with te9-writing/unslop skills is mounted, run the drafting stage locally with \`SKILLS_DIR=E:\\skills.te9.dev\` (same… (2026-12-02)
+- [Seeds must use the real search pipeline, not naive keyword queries](rules/seeds-must-use-the-real-search-pipeline-not-naive.md) — Any seed/demo data generation should go through the same path the live pipeline uses (derive queries from the problem → hybrid search + rera… (2026-12-02)
 - [Visually verify every variate position](rules/visually-verify-every-variate-position.md) — svelte-check doesn't cover \`.variate/\` (outside \`src/\`), so typecheck is not enough. Always switch each position in, watch the dev server, a… (2026-12-02)
 - [Check license before moving private assets into a public repo](rules/check-license-before-moving-private-assets.md) — Before committing any skill or profile file into this public repo, verify its license. Anything Proprietary (e.g. \`te9-writing\` / \`my-writin… (2026-12-02)
 - [Verify feature-flag flips in both states on a test port before deploy](rules/verify-feature-flag-flips-in-both-states.md) — When flipping a feature off/on via settings flag, run a prod build on a local test port and verify the ON state renders fully and the OFF st… (2026-12-02)
@@ -5439,13 +6136,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T11
 - [Prepare and dry-run the rollback script before generating derived rows](rules/prepare-and-dry-run-the-rollback-script-before.md) — **Guideline:** When a bulk data mutation against \`te9_dev\` is committed for real (no rollback wrapper), write and dry-run-verify the undo sc… (2026-11-06)
 - [Validate generated SQL inserts with a rollback-wrapped dry run against the live DB](rules/validate-generated-sql-inserts-with-a-rollback.md) — **Guideline:** Before declaring a generated/hand-written INSERT or migration SQL file ready to run, execute it against the real database ins… (2026-11-06)
 - [Corroborate product→repo matches with multi-signal checks; stars never validate homepage/npm links](rules/corroborate-product-repo-matches-with-multi-signal.md) — Guideline (2026-11-03)
-- [Sweep every render path when renaming display vocabulary](rules/sweep-every-render-path-when-renaming-display.md) — **Guideline:** When renaming display vocabulary on a SvelteKit surface, sweep **every render path**, not just visible body copy: \`<svelte:he… (2026-11-03)
-- [Keep ?view=llm surfaces free of human UI chrome](rules/keep-view-llm-surfaces-free-of-human-ui-chrome.md) — **Guideline:** Any site-wide chrome added to \`src/routes/+layout.svelte\` — footers, mascots, banners, badges — must be **hidden on \`?view=ll… (2026-11-01)
-- [Reverse-engineer hosted component bundles into plain CSS, never add the dependency](rules/reverse-engineer-hosted-component-bundles-into.md) — **Guideline:** When a design reference is a hosted component bundle (21st.dev CDN, React component previews, similar), do **not** add the Re… (2026-11-01)
-- [Every ?view=llm branch must render an LLM document — including no-parameter fallbacks](rules/every-view-llm-branch-must-render-an-llm-document.md) — **Guideline:** On any route honoring \`?view=llm\`, *every* code path — including the fallback branch where search params are absent — must re… (2026-11-01)
-- [Rewrite delimiter-dense code blocks wholesale via the write path](rules/rewrite-delimiter-dense-code-blocks-wholesale-via.md) — Guideline (2026-11-01)
-- [Guard min-content width on wrapping-sensitive text](rules/guard-min-content-width-on-wrapping-sensitive-text.md) — **Guideline**: wide monospace faces (Martian Mono is ~15px/char at 18px) and unbreakable tokens (repo-style titles like \`owner/deepseek_ocr_… (2026-11-01)
-- [Diagnose search misses stage-by-stage before tuning](rules/diagnose-search-misses-stage-by-stage-before.md) — Guideline (2026-11-01)
 
 ## Preferences & Conventions
 
@@ -5453,26 +6143,26 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T11
 
 ## Recent Learnings — development patterns
 
-- [Repo carries dirty files from other parallel sessions](learnings/repo-dirty-files-parallel-sessions.md) — The working tree contains changes from multiple concurrent sessions: \`src/app.css\` and the layout were reverted to git HEAD to restore the o… (2026-12-02)
-- [Home page is a two-state design: hero init morphing to classic search results](learnings/home-page-is-a-two-state-design-hero-init-morphing-to-classi.md) — \`src/routes/+page.svelte\` keeps the catalog hero (promise headline, centered boxed search, example pills) as the init state. The *same* inpu… (2026-12-02)
-- [Resolve publishing model: approvals gate, Monday preferred](learnings/resolve-publish-monday-preferred.md) — Publishing of \`/resolve\` articles is governed by the owner's approvals process: an article cannot be published until its approvals are met. … (2026-12-02)
-- [Weekly digest doubles as moderation approval cockpit](learnings/digest-doubles-as-moderation-cockpit.md) — The digest now serves two roles: metrics/report plus moderation queue. Pending suggestions appear in the digest for approval, with signed ap… (2026-12-02)
-- [Spam intake now gates article content, not just the digest](learnings/spam-intake-gates-articles-now.md) — Because reader submissions feed the weekly ballot directly, a spam wave pollutes both the ballot and the published digest/articles. This was… (2026-12-02)
-- [--header-bg semantic token for themable header](learnings/header-bg-semantic-token-for-themable-header.md) — The sticky header in \`+layout.svelte\` consumes a new semantic token \`--header-bg\` as \`bg-header-bg/90\` with backdrop blur — never a hardcode… (2026-12-02)
-- [Tab structure decision blocks submissions schema design](learnings/tab-structure-blocks-schema.md) — The \`article_suggestions\` schema (one table vs. two, \`kind\` field), reader surfaces, and digest surfacing logic all remain blocked until the… (2026-12-02)
-- [Browser defaults to dark color-scheme preference](learnings/browser-defaults-to-dark-color-scheme-preference.md) — The browser skill emulates a dark preferred color scheme by default, so screenshots render the dark theme unless light preference is explici… (2026-12-02)
-- [Heredocs truncate when writing variant bodies](learnings/heredocs-truncate-when-writing-variant-bodies.md) — Large heredoc writes to \`.variate/\` variant bodies got mangled/truncated mid-content. Reliable pattern: write the body with the write tool, … (2026-12-02)
-- [Variate card sidecar fails in sandbox (exit 3)](learnings/variate-card-sidecar-fails-in-sandbox-exit-3.md) — The \`.variate\` flip-card sidecar cannot start in this environment (exit 3, sandbox-blocked). Variant switching still works fully — the user … (2026-12-02)
-- [resolve public-surface decision pending: soft launch recommended](learnings/resolve-soft-launch-posture-pending.md) — The Griller recommendation for resolve's launch posture is option (b): standalone \`/resolve\` route with its own RSS, sitemap, and llms.txt d… (2026-12-02)
-- [Public repo blocks committing proprietary te9-writing skill](learnings/public-repo-blocks-proprietary-writing-skills.md) — The repo is **public**, and the \`te9-writing\` skill carries a Proprietary license containing the user's full personal style profile (\`my-wri… (2026-12-02)
-- [Local-only skills block CI-based generation](learnings/local-only-skills-block-ci-based-generation.md) — \`te9-writing\` (voice profile + deterministic \`lint.mjs\` linter requiring Node 20+) and \`unslop\` live only on \`E:\\skills.te9.dev\\\` — unreadab… (2026-12-02)
-- [Drum's deactivation shapes resolve's ops model](learnings/drum-s-deactivation-shapes-resolve-s-ops-model.md) — The Drum (previous daily generation pipeline) was deactivated because daily generation plus approval email gates were too much maintenance. … (2026-12-02)
-- [grill-with-docs skill is a thin dispatcher](learnings/grill-with-docs-skill-is-a-thin-dispatcher.md) — \`E:\\skills.te9.dev\\grill-with-docs\\SKILL.md\` is not a monolithic prompt: it dispatches by calling the Skill tool twice, once for 'grilling' … (2026-12-02)
-- [Two-layer deactivation pattern for periodic features](learnings/two-layer-deactivation-pattern.md) — House precedent (Digest, then Drum): layer 1 is a master settings gate in the DB (\`feed_settings.enabled\`) so code stays deployed and revers… (2026-12-02)
-- [Deactivating a feature touches agent-facing surfaces too](learnings/deactivating-a-feature-touches-agent-surfaces.md) — The llms.ts markdown dispatcher serves hook content *before* routes run, so any feature gate on routes must also be applied there, plus llms… (2026-12-02)
-- [Deploy verification via unique copy as probe](learnings/deploy-verification-via-unique-copy-as-probe.md) — To confirm Railway is serving the new build, grep production for copy that only exists in the new commit (e.g. \`/feed/methodology?view=llm\` … (2026-11-25)
-- [W2 rename playbook: 92-slug sweep touched 5 surfaces](learnings/w2-rename-playbook-92-slug-sweep.md) — Full cleanup of >50-char stems (2026-11-20) established this repo's rename playbook — every W2 fix must cover all five surfaces or links sil… (2026-11-25)
-- [Rename passes must update inbound links](learnings/rename-passes-must-update-inbound-links.md) — A prior session's filename-shortening pass renamed files but not inbound links, leaving stale long-filename links across entity pages (plus … (2026-11-25)
+- [Tag-anchored recall outperforms text search alone](learnings/tag-anchored-recall-outperforms-text-search-alone.md) — Adding a tag mix to the matching algorithm (tag-anchored recall + tag-match boost on top of RRF/embedding/cross-query signals) materially im… (2026-12-02)
+- [NULL article_tags from JSON.stringify(undefined)](learnings/null-article-tags-from-json-stringify-undefined.md) — Crash root cause: passing \`JSON.stringify(undefined)\` into an \`array_agg\` over an empty set yields NULL \`article_tags\`. Fixed with a COALESC… (2026-12-02)
+- [Tags stored as JSON-text, not text[]](learnings/tags-stored-as-json-text-not-text.md) — In the items DB, \`tags\` is a TEXT column containing a JSON array (e.g. \`["data analytics"]\`), so it must be parsed via \`::jsonb\` (or \`jsonb_… (2026-12-02)
+- [ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options](learnings/paradedb-pg-search-and-voyage-rerank-3-are-the-new-mid-2026-.md) — ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (i… (2026-12-02)
+- [Lexical half of search breaks on sentence queries due to plainto_tsquery AND](learnings/lexical-half-of-search-breaks-on-sentence-queries-due-to-pla.md) — \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/de… (2026-12-02)
+- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](learnings/search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md) — Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver… (2026-12-02)
+- [LLM-output robustness layers in analyst parsing](learnings/llm-output-robustness-layers-in-analyst-parsing.md) — Analyst LLM responses are normalized defensively: verdict-vocabulary bucketing ("rejected"/"top pick"/"backup"), 0–1 vs 0–10 fit-scale norma… (2026-12-02)
+- [Article↔tools mapping lives in candidates.picked[].listing_id](learnings/article-tools-mapping-lives-in-candidates-picked.md) — Per-article tech/tools answerability already exists: \`resolve_posts\` exposes \`archetype\`, \`candidates.frame\`, \`candidates.picked[]\` (with \`l… (2026-12-02)
+- [Reporting article invalid because corpus lacks BI/data-analytics tooling](learnings/reporting-article-invalid-because-corpus-lacks.md) — The reporting paradox case is not a pipeline bug — the corpus itself is thin on BI/reporting tools. Gate correctly returns \`valid=false\` wit… (2026-12-02)
+- [Article validity scoring rules](learnings/article-validity-scoring-rules.md) — Articles qualify as goals/criteria/feature requirements only when matched to more than 3 collection items each scoring above 6/10. An articl… (2026-12-02)
+- [Editing prod scripts via heredoc/string-patch mangles escapes and unicode](learnings/editing-prod-scripts-via-heredoc-string-patch.md) — Remote patching repeatedly failed on em-dash encoding mismatches, literal \`\\n\` vs newline escapes, and doubled statements from splices. Pref… (2026-12-02)
+- [Empty-valid-JSON must trigger fallback cascade](learnings/empty-valid-json-must-trigger-fallback-cascade.md) — The selection funnel only fell back when JSON parsing *threw*; a valid response with an empty \`analysis\` array produced 0 picks and 0 altern… (2026-12-02)
+- [updatePostDraft has a status guard that silently no-ops](learnings/updatepostdraft-has-a-status-guard-that-silently.md) — \`updatePostDraft\` only merges when the post status is \`drafting\` or \`draft\` (WHERE clause). A post still in \`shortlist\` causes drafted tabs … (2026-12-02)
+- [Ballot email token mismatch bug and fix](learnings/ballot-email-token-mismatch-bug-and-fix.md) — Ballot email choice links were signed with \`HMAC(ballotId)\` while the action route verified \`HMAC(ballotId:key)\`, so every choose-link bounc… (2026-12-02)
+- [Windows console codepage can break status prints without affecting the underlying write](learnings/windows-console-codepage-can-break-status-prints.md) — A file write landed successfully even though the accompanying Python status print crashed due to console codepage limitations (non-ASCII out… (2026-12-02)
+- [Deployment-crash alerts may be transient during rapid variable-setting sequences](learnings/deployment-crash-alerts-may-be-transient-during.md) — A 'Deployment crashed' alert observed during a rapid sequence of variable-setting deploys was an intermediate state, not a final failure. Ch… (2026-12-02)
+- [Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format](learnings/old-format-ballots-may-be-re-sent-verbatim-only.md) — The expanded 3-option ballot format (synopsis + excerpt per candidate) only applies to ballots generated after the format rewrite. Old ballo… (2026-12-02)
+- [Production skills live on mounted volume](learnings/production-skills-live-on-mounted-volume.md) — Production deploys now mount volume \`productsear.ch-volume\` at \`/skills\` with \`SKILLS_DIR=/skills\`, containing 4 files: \`te9-writing/SKILL.m… (2026-12-02)
+- [Railway API token creation lives in Account Settings, not the docs page](learnings/railway-api-token-creation-lives-in-account.md) — Railway's docs page at https://docs.railway.com/integrations/api only *lists* existing workspace tokens. Actual token creation happens under… (2026-12-02)
+- [Railway workspace tokens: dashed box is the create affordance](learnings/railway-workspace-tokens-dashed-box.md) — On the Railway workspace tokens page, the empty dashed 'No workspace tokens' box is itself the click target for creating a token — there may… (2026-12-02)
 
 ## Architecture
 
@@ -5480,6 +6170,7 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T11
 
 ## Global Patterns
 
+- [Validity gate for article selections](pages/concepts/validity-gate-for-article-selections.md) — A shortlist is \`valid=true\` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated liv… (2026-12-02)
 - [Resolve weekly publishing rhythm](pages/concepts/resolve-weekly-publishing-rhythm.md) — The content pipeline follows a fixed weekly cycle: ballots open early in the week, drafting happens midweek, the Friday digest is where revi… (2026-12-02)
 - [Resolve weekly post format](pages/concepts/resolve-weekly-post-format.md) — Resolve is a weekly article structured as five tabs: (1) intro + synopsis of a problem, (2) solution paths drawing on packages/articles from… (2026-12-02)
 - [Spotlight write-up format taxonomy](pages/concepts/spotlight-write-up-format-taxonomy.md) — Editorial catalog of 16 write-up structures in 4 families for promoting database listings: A) single-listing (Teardown, First-Run Guide, Cur… (2026-11-19)
@@ -5494,7 +6185,7 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T11
 type: System Overview
 title: Overview
 description: What this project contains and its structure.
-timestamp: "2026-12-02T10:36:52.340Z"
+timestamp: "2026-12-02T16:06:10.321Z"
 ---
 
 # Overview
@@ -5518,7 +6209,7 @@ User-facing vocabulary (2026-11): the nav, homepage, and archive/collections hea
 Besides search, the app has (or had) editorial surfaces, all gated by flags in \`te9_dev.feed_settings\`:
 
 - **The Drum** (\`src/lib/server/feed/\`) — a corpus-narrated magazine feed of machine-drafted cards (11 item types, daily draw via GitHub Actions cron, email approval via utobo). **Fully deactivated on 2026-12-02** via the master switch + \`disabled_manually\` crons; data kept intact. See [the deactivation ADR](./decisions/the-drum-deactivated.md).
-- **Resolve** (in design, no code yet) — a weekly problem-blog: a five-tab structured article machine-drafted from a synopsis ballot, produced in the Railway deployment with owner skills on a volume. Spec lives at \`docs/specs/resolve.md\`; decisions under \`decisions/resolve-*\`.
+- **Resolve** (built, soft-launched with nav hidden) — a weekly problem-blog: a five-tab structured article machine-drafted end-to-end at \`/resolve\`. Pipeline: synopsis ballot email → three-stage selection funnel (LLM frame-first recall queries + case frame + analyst verdicts, validity gate ≥4 picks above 6/10 fit) → owner shortlist review → background drafting with skills shipped as Railway variables (\`SKILL_*\`, volume fallback) → email draft approval → Monday publish. Schema in \`te9_dev.resolve_*\` tables; code in \`src/lib/server/resolve/\`; spec at \`docs/specs/resolve.md\`; decisions under \`decisions/resolve-*\`.
 
 ## Project layout
 
@@ -5565,6 +6256,18 @@ timestamp: "2026-12-02T10:58:31.399Z"
 # Browser gallery of design positions
 
 A single gallery page (\`build\` script generated, opened in the browser) showing every created design position with real screenshots from live runs against localhost:5173. Organized by round: Round A (home/search page positions 1–4: baseline, console, two-pane, catalog) with landing + results shots each; Round B (styling variants 1–4 all shot on the catalog layout for like-for-like comparison); plus a 390px mobile shot of the live combo (page 4 + style 2).
+`,
+  "pages/artifacts/demo-seed-data-resolve.md": `---
+type: Artifact
+title: Demo seed data (resolve)
+description: Seeded demo article \`resolve/demo-report-by-tomorrow\` (published, real corpus picks on tab 2 with archetype badge) plus an admin draft and suggestions. Clearly 
+tags: [resolve, demo]
+timestamp: "2026-12-02T11:59:59.237Z"
+---
+
+# Demo seed data (resolve)
+
+Seeded demo article \`resolve/demo-report-by-tomorrow\` (published, real corpus picks on tab 2 with archetype badge) plus an admin draft and suggestions. Clearly slugged \`demo-…\` and deletable from the admin surface when going real.
 `,
   "pages/artifacts/digital-products-repo-index.md": `---
 type: Artifact
@@ -5807,6 +6510,8 @@ _Documents, diagrams, and deliverables will be listed here._
 - [Variate round: home/search page variants](./variate-round-home-search-page-variants.md) - Three new home/search page variants registered in \`.variate/\` alongside the original (position 1): 2 console (terminal prompt, mono log results), 3 two-pane (st
 - [Variate round: styling variants](./variate-round-styling-variants.md) - Three full \`app.css\` style variants changing only the token palette (semantic vars cascade site-wide): 2 drafting table (cool blueprint paper, safety-orange acc
 - [Browser gallery of design positions](./browser-gallery-of-design-positions.md) - A single gallery page (\`build\` script generated, opened in the browser) showing every created design position with real screenshots from live runs against local
+- [Demo seed data (resolve)](./demo-seed-data-resolve.md) - Seeded demo article \`resolve/demo-report-by-tomorrow\` (published, real corpus picks on tab 2 with archetype badge) plus an admin draft and suggestions. Clearly
+- [Search quality research report (2026-12)](./search-quality-research-report-2026-12.md) - \`docs/research/search-quality-research-2026-12.md\` — diagnosis of the 1-hit failure plus ranked upgrade path: (1) rerank-2.5-lite → rerank-3-lite (drop-in, floo
 `,
   "pages/artifacts/insert-missing-repos-active-30d-sql.md": `---
 type: Artifact
@@ -5867,6 +6572,18 @@ An animated ~6-scene promo MP4 that introduces productsear.ch: semantic bookmark
 ## Source
 
 - [driving-html-video-nexu-io-headlessly-to-render-a](../../learnings/driving-html-video-nexu-io-headlessly-to-render-a.md) — the full how-to and the gotchas (prereqs, why the Studio was skipped, the freeze/unfreeze breakage, the multi-frame fix).
+`,
+  "pages/artifacts/search-quality-research-report-2026-12.md": `---
+type: Artifact
+title: Search quality research report (2026-12)
+description: "\`docs/research/search-quality-research-2026-12.md\` — diagnosis of the 1-hit failure plus ranked upgrade path: (1) rerank-2.5-lite → rerank-3-lite (drop-in, floo"
+tags: [search, research]
+timestamp: "2026-12-02T16:07:50.514Z"
+---
+
+# Search quality research report (2026-12)
+
+\`docs/research/search-quality-research-2026-12.md\` — diagnosis of the 1-hit failure plus ranked upgrade path: (1) rerank-2.5-lite → rerank-3-lite (drop-in, floor-calibrated), (2) OR-fold lexemes + per-side LIMIT before RRF, k=10, (3) rerank over ~4k chars + query instruction, (4) two-tier results instead of hard floor, (5) re-embed at voyage-4-large 2048 dims, (6) ParadeDB \`pg_search\` (official Railway template) only if evals justify.
 `,
   "pages/artifacts/spotlight-hand-off-document-handoff-md.md": `---
 type: Artifact
@@ -6006,6 +6723,7 @@ _Abstract ideas and definitions will be listed here._
 - [Spotlight write-up format taxonomy](./spotlight-write-up-format-taxonomy.md) - Editorial catalog of 16 write-up structures in 4 families for promoting database listings: A) single-listing (Teardown, First-Run Guide, Curator's Note, Comebac
 - [Resolve weekly post format](./resolve-weekly-post-format.md) - Resolve is a weekly article structured as four tabs: (1) intro + synopsis of a problem, (2) solution paths drawing on packages/articles from the collection, (3)
 - [Resolve weekly publishing rhythm](./resolve-weekly-publishing-rhythm.md) - The content pipeline follows a fixed weekly cycle: ballots open early in the week, drafting happens midweek, the Friday digest is where review/approval happens,
+- [Validity gate for article selections](./validity-gate-for-article-selections.md) - A shortlist is \`valid=true\` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated live: a run failed with
 `,
   "pages/concepts/llm-content-negotiation.md": `---
 type: Concept
@@ -6164,6 +6882,18 @@ The homepage search input is not component state — it is **derived from URL pa
 ## Source
 
 - \`src/routes/+page.svelte\` — derives \`q\`/\`mode\` from URL, owns the sync/push logic (lines ~35–90)
+`,
+  "pages/concepts/validity-gate-for-article-selections.md": `---
+type: Concept
+title: Validity gate for article selections
+description: "A shortlist is \`valid=true\` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated live: a run failed with"
+tags: [quality-gate]
+timestamp: "2026-12-02T16:14:09.877Z"
+---
+
+# Validity gate for article selections
+
+A shortlist is \`valid=true\` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated live: a run failed with valid=false before the improved funnel passed.
 `,
   "pages/entities/admin-console-admin.md": `---
 type: Entity
@@ -6713,7 +7443,11 @@ Role: doubles as the "engine room" readout during flight (the latency cell pulse
 - [Drum email approval pipeline](./drum-email-approval-pipeline.md) - **The Drum email approval pipeline** — the code path that turns every drum draw into a **draft first, decision second**: the drawn card is emailed to the owner
 - [Search logging (search_logs)](./search-logging-search-logs.md) - What it is
 - [Drum pipeline (deactivated)](./drum-pipeline-deactivated.md) - Prior content-generation infrastructure that ran generators in GitHub Actions / Railway cron. Its repo-obituaries feature was deferred because it couldn't read
-- [Variate gallery backup at .work/variate-2026-12-02/shots/](./variate-gallery-backup-at-work-variate-2026-12-02-shots.md) - All gallery screenshots plus shots of every round-A/B variant (including rejected ones: console, two-pane, phosphor console, print shop) are preserved at \`.work
+- [Variate gallery backup at .work/variate-2026-12-02/shots/](./variate-gallery-backup-at-work-variate-2026-12-02.md) - All gallery screenshots plus shots of every round-A/B variant (including rejected ones: console, two-pane, phosphor console, print shop) are preserved at \`.work
+- [Resolve content pipeline](./resolve-content-pipeline.md) - New feature surface at \`/resolve\` (soft-launched, nav-hidden). Weekly loop: Monday ballot email (5 synopses) → click → background LLM draft (te9-writing + unslo
+- [Resolve selection funnel (three-stage shortlist algorithm)](./resolve-selection-funnel-three-stage-shortlist.md) - The resolve feature's tab-2 selection is now a three-stage funnel: (1) mechanical recall — LLM derives 4 queries run through hybrid search (embeddings + full-te
+- [Shortlist review stage (/admin/resolve candidates section)](./shortlist-review-stage-admin-resolve-candidates.md) - A new owner review gate sits between the selection funnel and drafting: shortlist email → admin candidates section shows the case frame, analyst picks (fit badg
+- [resolve_posts article selection schema](./resolve-posts-article-selection-schema.md) - Each article row stores: \`article_tags\` (text[], the article↔item collection key), \`candidates\` jsonb ({frame, picked[] with listing_id/fit/reason, alternates[]
 `,
   "pages/entities/infotip-component.md": `---
 type: Entity
@@ -6981,6 +7715,48 @@ Re-scores a pool of candidate documents against a query and returns them in rele
 - 2026-11-01: rerank input enriched with page content (\`rerankText()\` now includes first ~1200 chars of \`bookmark_content.markdown\`); results widened 20 → 30, pool stays 50.
 - First added: 2026-07-04, as the reranking stage of the [adopt-cross-encoder-reranking-voyage-rerank-25-lite-on-top-of-rrf-hybrid-search](../../decisions/adopt-cross-encoder-reranking-voyage-rerank-2-5.md) decision.
 `,
+  "pages/entities/resolve-content-pipeline.md": `---
+type: Entity
+title: Resolve content pipeline
+description: "New feature surface at \`/resolve\` (soft-launched, nav-hidden). Weekly loop: Monday ballot email (5 synopses) → click → background LLM draft (te9-writing + unslo"
+tags: [resolve, email, scheduler, llm]
+timestamp: "2026-12-02T11:59:58.974Z"
+---
+
+# Resolve content pipeline
+
+New feature surface at \`/resolve\` (soft-launched, nav-hidden). Weekly loop: Monday ballot email (5 synopses) → click → background LLM draft (te9-writing + unslop skills from \`SKILLS_DIR\` volume) → draft-ready email → approval gates publishing into Monday slot (lazy-published on any public load) → Friday digest with anonymous metrics + signed approve/reject links for suggestions. Runs fully in-deployment (hooks/scheduler), no GitHub Actions.
+`,
+  "pages/entities/resolve-posts-article-selection-schema.md": `---
+type: Entity
+title: resolve_posts article selection schema
+description: "Each article row stores: \`article_tags\` (text[], the article↔item collection key), \`candidates\` jsonb ({frame, picked[] with listing_id/fit/reason, alternates[]"
+tags: [schema, articles]
+timestamp: "2026-12-02T16:14:09.823Z"
+---
+
+# resolve_posts article selection schema
+
+Each article row stores: \`article_tags\` (text[], the article↔item collection key), \`candidates\` jsonb ({frame, picked[] with listing_id/fit/reason, alternates[], valid}), plus a reasoning trail. "Which items were part of a solution" = \`candidates.picked[].listing_id\` — queryable today.
+`,
+  "pages/entities/resolve-selection-funnel-three-stage-shortlist.md": `---
+type: Entity
+title: Resolve selection funnel (three-stage shortlist algorithm)
+description: "The resolve feature's tab-2 selection is a three-stage funnel running frame-first: case frame → frame-aimed recall (LLM queries + tag-anchored searches) → analyst verdicts with a validity gate and article collection tags."
+tags: [resolve, selection, llm]
+timestamp: "2026-12-02T12:51:20.076Z"
+---
+
+# Resolve selection funnel (three-stage shortlist algorithm)
+
+The resolve feature's tab-2 selection is a three-stage funnel in \`src/lib/server/resolve/pipeline.ts\`, running **frame-first** (the frame drives the search, not the other way around):
+
+1. **Case frame first** — the LLM states the goal, 3-4 checkable acceptance criteria, and 2-4 hard requirements; with sane defaults if derivation fails. The frame is reused by spec and your-take prompts.
+2. **Frame-aimed recall** — the LLM derives 4 diverse queries (6 on the expansion pass) that the frame's requirements aim at what a solution must do, run through hybrid search at a lowered relevance floor of 0.2 (0.15 on expansion), pool capped at 15 (25); plus **tag-anchored searches** for corpus tags aligned with the frame. Merged into one pool keeping all ranking signals (rerank score, RRF, embedding distance, cross-query agreement).
+3. **Analysis + validity gate** — the analyst LLM judges EVERY candidate against the frame with the ranking numbers as evidence, then outputs exactly the picks that clear the bar (the article requires ≥4 solutions with fit above 6/10 — never pads a weak pool) plus up to 10 alternates (fit ≥ 3) with per-pick notes, and chooses the **article's collection tags** from the pool's tag vocabulary (top 30). The **validity gate** demands ≥4 picked items with fit > 6/10; on failure one wider-recall expansion pass re-anchors queries on the frame requirements; if it still fails the shortlist email is marked INVALID and drafting refuses the selection.
+
+The owner then reviews the shortlist (see [the shortlist review stage](shortlist-review-stage-admin-resolve-candidates.md)) before drafting consumes the confirmed picks. Corpus-grounded collection tags travel with the post as \`article_tags\` (text[]) on \`resolve_posts\` / \`articleTags\` on \`CandidateSet\` + \`ResolvePost\`, linking the article to the items its solutions were chosen from.
+`,
   "pages/entities/search-diagnostics.md": `---
 type: Entity
 title: Search diagnostics
@@ -7049,6 +7825,18 @@ Before this, the only search signal was [the-drum-feed](./the-drum-feed.md)'s \`
 ## Lifecycle
 
 - First added: 2026-11-18 — owner asked to log all searches to see what people search for; migration dry-run then committed against the shared Railway DB, helper tested end-to-end before deploy.
+`,
+  "pages/entities/shortlist-review-stage-admin-resolve-candidates.md": `---
+type: Entity
+title: Shortlist review stage (/admin/resolve candidates section)
+description: "A new owner review gate sits between the selection funnel and drafting: shortlist email → admin candidates section shows the case frame, analyst picks (fit badg"
+tags: [resolve, admin, review]
+timestamp: "2026-12-02T12:51:20.117Z"
+---
+
+# Shortlist review stage (/admin/resolve candidates section)
+
+A new owner review gate sits between the selection funnel and drafting: shortlist email → admin candidates section shows the case frame, analyst picks (fit badge + reasoning + editable note), and ranked alternates. Owner can promote/demote/edit notes on any candidate, then trigger 'write the article from these picks'. Full flow: ballot → choice → funnel → review → draft → approve → Monday.
 `,
   "pages/entities/the-digest-email-digest-pipeline.md": `---
 type: Entity
@@ -7356,7 +8144,7 @@ A concrete DNS configuration surface owned by the domain (not the app repo): the
 - GoDaddy DNS zone for \`productsear.ch\` — the live record set
 - \`.work/poll-mail-dns.mjs\` — the poll script used for verification
 `,
-  "pages/entities/variate-gallery-backup-at-work-variate-2026-12-02-shots.md": `---
+  "pages/entities/variate-gallery-backup-at-work-variate-2026-12-02.md": `---
 type: Entity
 title: Variate gallery backup at .work/variate-2026-12-02/shots/
 description: "All gallery screenshots plus shots of every round-A/B variant (including rejected ones: console, two-pane, phosphor console, print shop) are preserved at \`.work"
@@ -7466,8 +8254,15 @@ Knowledge graph: concepts, entities, and artifacts that make up this project.
 - [Variate round: home/search page variants](./artifacts/variate-round-home-search-page-variants.md) — Three new home/search page variants registered in \`.variate/\` alongside the original (position 1): 2 console (terminal prompt, mono log results), 3 two-pane (st
 - [Variate round: styling variants](./artifacts/variate-round-styling-variants.md) — Three full \`app.css\` style variants changing only the token palette (semantic vars cascade site-wide): 2 drafting table (cool blueprint paper, safety-orange acc
 - [Browser gallery of design positions](./artifacts/browser-gallery-of-design-positions.md) — A single gallery page (\`build\` script generated, opened in the browser) showing every created design position with real screenshots from live runs against local
-- [Variate gallery backup at .work/variate-2026-12-02/shots/](./entities/variate-gallery-backup-at-work-variate-2026-12-02-shots.md) — All gallery screenshots plus shots of every round-A/B variant (including rejected ones: console, two-pane, phosphor console, print shop) are preserved at \`.work
+- [Variate gallery backup at .work/variate-2026-12-02/shots/](./entities/variate-gallery-backup-at-work-variate-2026-12-02.md) — All gallery screenshots plus shots of every round-A/B variant (including rejected ones: console, two-pane, phosphor console, print shop) are preserved at \`.work
 - [Resolve weekly publishing rhythm](./concepts/resolve-weekly-publishing-rhythm.md) — The content pipeline follows a fixed weekly cycle: ballots open early in the week, drafting happens midweek, the Friday digest is where review/approval happens,
+- [Resolve content pipeline](./entities/resolve-content-pipeline.md) — New feature surface at \`/resolve\` (soft-launched, nav-hidden). Weekly loop: Monday ballot email (5 synopses) → click → background LLM draft (te9-writing + unslo
+- [Demo seed data (resolve)](./artifacts/demo-seed-data-resolve.md) — Seeded demo article \`resolve/demo-report-by-tomorrow\` (published, real corpus picks on tab 2 with archetype badge) plus an admin draft and suggestions. Clearly
+- [Resolve selection funnel (three-stage shortlist algorithm)](./entities/resolve-selection-funnel-three-stage-shortlist.md) — The resolve feature's tab-2 selection is now a three-stage funnel: (1) mechanical recall — LLM derives 4 queries run through hybrid search (embeddings + full-te
+- [Shortlist review stage (/admin/resolve candidates section)](./entities/shortlist-review-stage-admin-resolve-candidates.md) — A new owner review gate sits between the selection funnel and drafting: shortlist email → admin candidates section shows the case frame, analyst picks (fit badg
+- [Search quality research report (2026-12)](./artifacts/search-quality-research-report-2026-12.md) — \`docs/research/search-quality-research-2026-12.md\` — diagnosis of the 1-hit failure plus ranked upgrade path: (1) rerank-2.5-lite → rerank-3-lite (drop-in, floo
+- [resolve_posts article selection schema](./entities/resolve-posts-article-selection-schema.md) — Each article row stores: \`article_tags\` (text[], the article↔item collection key), \`candidates\` jsonb ({frame, picked[] with listing_id/fit/reason, alternates[]
+- [Validity gate for article selections](./concepts/validity-gate-for-article-selections.md) — A shortlist is \`valid=true\` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated live: a run failed with
 `,
   "pages/TEMPLATES.md": `---
 type: Concept
@@ -7599,6 +8394,18 @@ timestamp: "2026-11-07T12:26:23.426Z"
 
 **Evidence:** 2026-11-07 Drum wipe — 10 \`feed_items\` rows backed up, restore dry-run verified 10/10 in a rolled-back transaction, then wiped; rotation confirmed reset and due-now afterward.
 `,
+  "rules/ballot-must-always-show-3-options.md": `---
+type: Rule
+title: Ballot must always show 3 options with self-explanatory metadata
+description: The ballot UI/backend should always present exactly 3 options, each with a description, excerpt, and title that are self-explanatory enough that the user can de
+tags: [ballot, ux]
+timestamp: "2026-12-02T13:42:19.098Z"
+---
+
+# Ballot must always show 3 options with self-explanatory metadata
+
+The ballot UI/backend should always present exactly 3 options, each with a description, excerpt, and title that are self-explanatory enough that the user can decide without external context. Applies to all ballot generation/display code going forward.
+`,
   "rules/brainstorm-pacing-one-idea-one-grill-question-per.md": `---
 type: Rule
 title: "Brainstorm pacing: one idea + one grill question per turn, branch ledger"
@@ -7616,6 +8423,18 @@ timestamp: "2026-11-06T18:57:22.646Z"
 **Rationale / evidence:** User directive 2026-11-06, magazine-feed ideation round 3: "each turn 1 grill me question and 1 idea to which i both need to respond, if with the ideation round create new decision branches you'll add those to the question/turn ledger." Third consecutive format iteration in one day — the trajectory converges on slower, tighter, traceable rounds: free-form interview rejected → lettered options → bare letters → now paired pacing with a ledger.
 
 **Related:** [[rules/interview-questions-ship-with-lettered-options]] — how each grill question is formatted; [[learnings/interview-brevity-refinement-bare-lettered]] — bare letters, no prose; [[decisions/add-a-corpus-narrated-magazine-feed]] — the brainstorm this protocol currently runs.
+`,
+  "rules/case-frame-requirements-must-drive-corpus-search.md": `---
+type: Rule
+title: Case-frame requirements must drive corpus search queries
+description: Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — not at topic drift. 
+tags: [resolve, search, case-frame]
+timestamp: "2026-12-02T15:49:43.992Z"
+---
+
+# Case-frame requirements must drive corpus search queries
+
+Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — not at topic drift. Evidence: the reporting article returned no BI tools because old queries drifted into CI/CD topics; requirement-anchored queries were the root-cause fix.
 `,
   "rules/check-license-before-moving-private-assets.md": `---
 type: Rule
@@ -7719,6 +8538,18 @@ Any "why didn't search find X" investigation on productsear.ch's retrieval pipel
 
 Measured on 2026-11-01 (MotionClone miss): the failure *looked* like retrieval but retrieval was fine (pool #35/50) — the **reranker** cut it (#32 vs limit 20) because it saw only metadata while the signal lived in page content. Tuning the retriever would have fixed nothing. Also: rerank scores cluster tightly ([[voyage-rerank-2-5-lite-has-run-to-run-rank-variance]]), so single-run rank comparisons mislead — rerun before concluding.
 `,
+  "rules/drafting-fallback-for-unvoiced-prod-deploys.md": `---
+type: Rule
+title: Drafting fallback for unvoiced prod deploys
+description: "Until the Railway volume with te9-writing/unslop skills is mounted, run the drafting stage locally with \`SKILLS_DIR=E:\\skills.te9.dev\` (same DB, same emails) wh"
+tags: [drafting, skills]
+timestamp: "2026-12-02T13:27:29.616Z"
+---
+
+# Drafting fallback for unvoiced prod deploys
+
+Until the Railway volume with te9-writing/unslop skills is mounted, run the drafting stage locally with \`SKILLS_DIR=E:\\skills.te9.dev\` (same DB, same emails) when full voice matters — e.g. article #1. Applies whenever prod drafts would otherwise lack the skills.
+`,
   "rules/every-view-llm-branch-must-render-an-llm-document.md": `---
 type: Rule
 title: Every ?view=llm branch must render an LLM document — including no-parameter fallbacks
@@ -7788,6 +8619,13 @@ _Reusable heuristics, guidelines, and conventions will be listed here._
 - [Verify feature-flag flips in both states on a test port before deploy](./verify-feature-flag-flips-in-both-states.md) - When flipping a feature off/on via settings flag, run a prod build on a local test port and verify the ON state renders fully and the OFF state is dark (grep fo
 - [Check license before moving private assets into a public repo](./check-license-before-moving-private-assets.md) - Before committing any skill or profile file into this public repo, verify its license. Anything Proprietary (e.g. \`te9-writing\` / \`my-writing-style.md\`) must st
 - [Visually verify every variate position](./visually-verify-every-variate-position.md) - svelte-check doesn't cover \`.variate/\` (outside \`src/\`), so typecheck is not enough. Always switch each position in, watch the dev server, and screenshot it (de
+- [Seeds must use the real search pipeline, not naive keyword queries](./seeds-must-use-the-real-search-pipeline-not-naive.md) - Any seed/demo data generation should go through the same path the live pipeline uses (derive queries from the problem → hybrid search + rerank → LLM notes), nev
+- [Drafting fallback for unvoiced prod deploys](./drafting-fallback-for-unvoiced-prod-deploys.md) - Until the Railway volume with te9-writing/unslop skills is mounted, run the drafting stage locally with \`SKILLS_DIR=E:\\skills.te9.dev\` (same DB, same emails) wh
+- [Ballot must always show 3 options with self-explanatory metadata](./ballot-must-always-show-3-options.md) - The ballot UI/backend should always present exactly 3 options, each with a description, excerpt, and title that are self-explanatory enough that the user can de
+- [Never trust LLM JSON mode; use plain text for prose and normalize verdict vocabulary](./never-trust-llm-json-mode-use-plain-text.md) - During the Nov/Dec provider degradation, JSON mode returned invalid, empty, or mis-keyed payloads for both providers. Always assume: (1) verdict words vary by r
+- [Refuse to ship empty pipeline outputs; revert status instead](./refuse-to-ship-empty-pipeline-outputs-revert.md) - Never email/notify on empty content: the finalize step must guard against empty articles and revert the post to \`shortlist\` (or prior status) rather than sendin
+- [Selection validity gate: ≥4 picks above 6/10 fit](./selection-validity-gate-4-picks-above-6-10-fit.md) - A resolve article is only valid if the pool produces **at least 4 picked items with fit score > 6/10**. One expansion round (6 queries, deeper pages, lower floo
+- [Case-frame requirements must drive corpus search queries](./case-frame-requirements-must-drive-corpus-search.md) - Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — not at topic drift. 
 `,
   "rules/instrument-grade-design-principles-avoid-banned.md": `---
 type: Rule
@@ -7860,6 +8698,18 @@ timestamp: "2026-11-01T15:36:40.481Z"
 **Related but distinct:** [Every ?view=llm branch must render an LLM document — including no-parameter fallbacks](./every-view-llm-branch-must-render-an-llm-document.md) covers *content* completeness per route; this rule covers *layout chrome* leakage into LLM documents.
 
 Tags: llms-view, dual-view, layout, chrome
+`,
+  "rules/never-trust-llm-json-mode-use-plain-text.md": `---
+type: Rule
+title: Never trust LLM JSON mode; use plain text for prose and normalize verdict vocabulary
+description: "During the Nov/Dec provider degradation, JSON mode returned invalid, empty, or mis-keyed payloads for both providers. Always assume: (1) verdict words vary by r"
+tags: [llm, pipeline, robustness]
+timestamp: "2026-12-02T15:25:54.952Z"
+---
+
+# Never trust LLM JSON mode; use plain text for prose and normalize verdict vocabulary
+
+During the Nov/Dec provider degradation, JSON mode returned invalid, empty, or mis-keyed payloads for both providers. Always assume: (1) verdict words vary by run ('rejected' appeared instead of 'alternate'/'dropped') — normalize vocabulary before mapping; (2) fit scores may arrive on 0–1 instead of 0–10 — rescale; (3) ids may be ordinals; (4) notes may be non-arrays; (5) fallbacks must cover ALL success paths, not only catch blocks. For prose generation (draft tabs) use plain-text prompts, JSON only in the analysis funnel.
 `,
   "rules/og-endpoint-assets-must-fail-soft-lazy-read-with.md": `---
 type: Rule
@@ -7966,6 +8816,18 @@ timestamp: "2026-11-06T20:56:50.681Z"
 
 **Rationale.** Used 2026-11-06 for the \`/feed\` redesign ([[decisions/redesign-the-drum-feed-around-the-nine-gestalt]]): the diagnosis table directly produced the treatment mapping and the result shipped in a single pass. Structural violations — no regions, no rhythm, no figure — are invisible to cosmetic tweaks; the principle audit is what surfaces them.
 `,
+  "rules/refuse-to-ship-empty-pipeline-outputs-revert.md": `---
+type: Rule
+title: Refuse to ship empty pipeline outputs; revert status instead
+description: "Never email/notify on empty content: the finalize step must guard against empty articles and revert the post to \`shortlist\` (or prior status) rather than sendin"
+tags: [pipeline, notifications]
+timestamp: "2026-12-02T15:25:55.022Z"
+---
+
+# Refuse to ship empty pipeline outputs; revert status instead
+
+Never email/notify on empty content: the finalize step must guard against empty articles and revert the post to \`shortlist\` (or prior status) rather than sending a hollow 'draft ready' email. Evidence: pipeline emailed 'draft ready' with zero tab content when JSON mode failed.
+`,
   "rules/reverse-engineer-hosted-component-bundles-into.md": `---
 type: Rule
 title: Reverse-engineer hosted component bundles into plain CSS, never add the dependency
@@ -8035,6 +8897,30 @@ In \`src/lib/server/embeddings.ts\`, \`clean(s)\` strips lone surrogates and con
 
 ## Related
 - [[embedding-provider-voyage-voyage-4-large-1024-dim]] — the migration that introduced the Voyage client and this guard.
+`,
+  "rules/seeds-must-use-the-real-search-pipeline-not-naive.md": `---
+type: Rule
+title: Seeds must use the real search pipeline, not naive keyword queries
+description: Any seed/demo data generation should go through the same path the live pipeline uses (derive queries from the problem → hybrid search + rerank → LLM notes), nev
+tags: [seed, search, quality]
+timestamp: "2026-12-02T12:21:29.506Z"
+---
+
+# Seeds must use the real search pipeline, not naive keyword queries
+
+Any seed/demo data generation should go through the same path the live pipeline uses (derive queries from the problem → hybrid search + rerank → LLM notes), never a bypass like \`purpose ILIKE '%report%'\` ordered by save recency. Evidence: seed keyword matching once surfaced an opinion essay and agent dashboards for a 'reporting' demo; the hybrid-search path picked three genuinely relevant tools (csvtochat, data-formulator, mviz).
+`,
+  "rules/selection-validity-gate-4-picks-above-6-10-fit.md": `---
+type: Rule
+title: "Selection validity gate: ≥4 picks above 6/10 fit"
+description: A resolve article is only valid if the pool produces **at least 4 picked items with fit score > 6/10**. One expansion round (6 queries, deeper pages, lower floo
+tags: [resolve, selection, validity]
+timestamp: "2026-12-02T15:49:43.963Z"
+---
+
+# Selection validity gate: ≥4 picks above 6/10 fit
+
+A resolve article is only valid if the pool produces **at least 4 picked items with fit score > 6/10**. One expansion round (6 queries, deeper pages, lower floor) retries recall first. If still short: \`valid=false\`, drafting is blocked, admin shows an invalid badge with a re-run button. Evidence: reporting case live-run returned only 1 qualifying pick and was correctly blocked.
 `,
   "rules/skip-html-sanitizer-for-server-owned-llm-output.md": `---
 type: Rule
@@ -8230,11 +9116,11 @@ var WIKI_PAGES = [
   { path: "decisions/feed-round-8-homepage-shows-3-latest-feed-cards.md", label: "Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched", group: "Decisions" },
   { path: "decisions/feed-round-9-cadence-1-item-2-days-admin.md", label: "Feed round 9: cadence 1 item/2 days admin-configurable; The Tombola in as type #9; The Origin card pitched", group: "Decisions" },
   { path: "decisions/feed-stream-runs-on-rotation-personalization-post.md", label: "Feed stream runs on rotation (personalization post-accounts); The Pulse accepted; Receipt cards pitched (proposed)", group: "Decisions" },
-  { path: "decisions/home-search-redesigned-to-the-catalog-on-the-drafting-table-.md", label: "Home/search redesigned to \"the catalog\" on \"the drafting table\" styling with white header", group: "Decisions" },
+  { path: "decisions/home-search-redesigned-to-the-catalog.md", label: "Home/search redesigned to \"the catalog\" on \"the drafting table\" styling with white header", group: "Decisions" },
   { path: "decisions/homepage-content-system-metadata-split-auto.md", label: "Homepage content/system-metadata split: auto-opening search drawer", group: "Decisions" },
   { path: "decisions/hybrid-semantic-search-stack-pgvector-tsvector.md", label: "Hybrid semantic search stack: pgvector + tsvector with RRF fusion", group: "Decisions" },
   { path: "decisions/machine-readout-console-identity-for-view-llm.md", label: "Machine-readout console identity for ?view=llm surfaces", group: "Decisions" },
-  { path: "decisions/old-styling-kept-home-page-is-two-state-catalog-hero-morphs-.md", label: "Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search", group: "Decisions" },
+  { path: "decisions/old-styling-kept-home-page-is-two-state-catalog.md", label: "Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search", group: "Decisions" },
   { path: "decisions/product-search-corpus-pipeline-is-self-contained.md", label: "Product-search corpus pipeline is self-contained in productsear.ch", group: "Decisions" },
   { path: "decisions/reader-driven-topic-sourcing.md", label: "Reader-driven topic sourcing with explicit reader credit", group: "Decisions" },
   { path: "decisions/receipt-card-og-images-hand-built-svg-resvg-resvg.md", label: "Receipt-card OG images: hand-built SVG + @resvg/resvg-js (replaces broken-outside-Vercel @vercel/og)", group: "Decisions" },
@@ -8243,12 +9129,13 @@ var WIKI_PAGES = [
   { path: "decisions/rename-compendium-to-collections-routes-moved-308.md", label: "Rename compendium to collections (routes moved, 308 redirects)", group: "Decisions" },
   { path: "decisions/repo-scan-pipeline-cheapest-first-phases-npm-pypi.md", label: "Repo-scan pipeline: cheapest-first phases; npm/PyPI registry lookups replace GitHub slug-guessing", group: "Decisions" },
   { path: "decisions/reshape-the-corpus-feed-as-a-listings-feed.md", label: "Reshape the corpus feed as a listings feed of item types: pitches, One Save, Two Futures (proposed)", group: "Decisions" },
-  { path: "decisions/resolve-drafting-runs-in-railway-volume.md", label: "Resolve drafting runs in the Railway deployment; skills ride a Railway volume, never the public repo", group: "Decisions" },
+  { path: "decisions/resolve-drafting-runs-in-railway-volume.md", label: "Resolve drafting runs in the Railway deployment; skills deploy via Railway variables (volume fallback)", group: "Decisions" },
   { path: "decisions/resolve-fresh-tables-not-feed-items.md", label: "Resolve gets fresh dedicated tables, not feed_items reuse", group: "Decisions" },
   { path: "decisions/resolve-launches-as-soft-launch-surface-nav-hidden.md", label: "Resolve launches as a standalone soft-launch surface — /resolve + /resolve.xml, nav-hidden", group: "Decisions" },
   { path: "decisions/resolve-post-five-tab-structured-article.md", label: "Resolve post is a five-tab structured article, not a living update or plain essay", group: "Decisions" },
-  { path: "decisions/resolve-pipeline-three-touchpoints.md", label: "Resolve production pipeline is machine-drafted end-to-end with three human touchpoints (synopsis choice, draft approval, weekly digest)", group: "Decisions" },
+  { path: "decisions/resolve-pipeline-three-touchpoints.md", label: "Resolve production pipeline is machine-drafted end-to-end with four human touchpoints (synopsis choice, shortlist review, draft approval, weekly digest)", group: "Decisions" },
   { path: "decisions/resolve-visual-identity-variant-pass.md", label: "Resolve visual identity — distinct editorial target, reached via a design-variant pass", group: "Decisions" },
+  { path: "decisions/search-upgrade-rerank-3-lite-close-match-tier-or-folded-lexi.md", label: "Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion", group: "Decisions" },
   { path: "decisions/serve-the-llm-usage-guide-at-skill-md-and-distill.md", label: "Serve the LLM usage guide at /skill.md and distill it into the llms-view preamble", group: "Decisions" },
   { path: "decisions/set-up-utobo-as-transactional-email-sender.md", label: "Set up utobo as transactional email sender for productsear.ch; DMARC downgraded to p=none (temporarily)", group: "Decisions" },
   { path: "decisions/shift-visual-design-to-instrument-grade-precision.md", label: "Shift visual design to instrument-grade precision-tool system (OKLCH)", group: "Decisions" },
@@ -8275,7 +9162,12 @@ var WIKI_PAGES = [
   { path: "learnings/agentos-sdk-dev-is-a-light-warm-paper-theme-not.md", label: "agentos-sdk.dev is a light warm-paper theme, not dark", group: "Learnings" },
   { path: "learnings/all-human-searches-flow-through-api-search.md", label: "All human searches flow through /api/search", group: "Learnings" },
   { path: "learnings/analyzed-metric-100-analyzer-fallback-patch-what.md", label: "Analyzed metric 100%: analyzer fallback patch + what the metric actually counts", group: "Learnings" },
+  { path: "learnings/approval-link-guard-behaves-correctly-on-double.md", label: "Approval-link guard behaves correctly on double-click", group: "Learnings" },
+  { path: "learnings/article-validity-scoring-rules.md", label: "Article validity scoring rules", group: "Learnings" },
+  { path: "learnings/article-tools-mapping-lives-in-candidates-picked.md", label: "Article↔tools mapping lives in candidates.picked[].listing_id", group: "Learnings" },
   { path: "learnings/await-dotenv-imports-anchor-env-path.md", label: "Await dotenv imports; anchor .env path", group: "Learnings" },
+  { path: "learnings/ballot-email-had-hardcoded-copy-and-llm.md", label: "Ballot email had hardcoded copy and LLM-instruction leak", group: "Learnings" },
+  { path: "learnings/ballot-email-token-mismatch-bug-and-fix.md", label: "Ballot email token mismatch bug and fix", group: "Learnings" },
   { path: "learnings/better-auth-on-sveltekit-adapter-node-zod4.md", label: "better-auth on SvelteKit adapter-node: zod4 + @opentelemetry/api must be installed", group: "Learnings" },
   { path: "learnings/bluesky-caches-og-image-aggressively-bump-a-v-n.md", label: "Bluesky caches og:image aggressively — bump a ?v=N cache-bust on card URLs after redesigns", group: "Learnings" },
   { path: "learnings/bluesky-link-card-cache-is-keyed-by-the-shared.md", label: "Bluesky link-card cache is keyed by the shared URL — bust the share URL, not just og:image", group: "Learnings" },
@@ -8284,12 +9176,14 @@ var WIKI_PAGES = [
   { path: "learnings/browser-defaults-to-dark-color-scheme-preference.md", label: "Browser defaults to dark color-scheme preference", group: "Learnings" },
   { path: "learnings/browserclaw-owns-ipv4-9222-harness-chrome-lands-on.md", label: "BrowserClaw owns IPv4 :9222; harness Chrome lands on IPv6 — discover CDP WS URL via curl, not undici fetch", group: "Learnings" },
   { path: "learnings/check-active-js-active-is-user-defined-as-pushed.md", label: "check-active.js: \"active\" is user-defined as pushed within 30 days; --resplit re-splits cached data without API calls", group: "Learnings" },
+  { path: "learnings/concurrent-sessions-can-interleave-commits-on-main.md", label: "Concurrent sessions can interleave commits on main", group: "Learnings" },
   { path: "learnings/corpus-schema-facts-raindrop-created-at-analysis.md", label: "Corpus schema facts: raindrop_created_at, analysis who/what/how/when fields, 1,320 messy categories", group: "Learnings" },
   { path: "learnings/covered-month-guard-uses-signals-month-on-the-last.md", label: "Covered-month guard uses signals.month on the last published pulse", group: "Learnings" },
   { path: "learnings/dark-theme-token-architecture-theme-inline-html.md", label: "Dark theme token architecture: @theme inline + html.dark swap, no hardcoded oklch", group: "Learnings" },
   { path: "learnings/deactivating-a-feature-touches-agent-surfaces.md", label: "Deactivating a feature touches agent-facing surfaces too", group: "Learnings" },
   { path: "learnings/deliberately-untracked-paths-archive.md", label: "Deliberately untracked paths: .archive/ is gitignored (holds .ghtoken); wave-loader-demo.html stays local-only", group: "Learnings" },
   { path: "learnings/deploy-verification-via-unique-copy-as-probe.md", label: "Deploy verification via unique copy as probe", group: "Learnings" },
+  { path: "learnings/deployment-crash-alerts-may-be-transient-during.md", label: "Deployment-crash alerts may be transient during rapid variable-setting sequences", group: "Learnings" },
   { path: "learnings/docs-write-up-examples-folder-structure.md", label: "docs/write-up-examples/ folder structure and standalone rendering", group: "Learnings" },
   { path: "learnings/don-t-name-a-domain-type-node-in-dom-lib-code.md", label: "Don't name a domain type Node in DOM-lib code — shadowing the global bites", group: "Learnings" },
   { path: "learnings/driving-html-video-nexu-io-headlessly-to-render-a.md", label: "Driving html-video (nexu-io) headlessly to render a product video", group: "Learnings" },
@@ -8297,7 +9191,11 @@ var WIKI_PAGES = [
   { path: "learnings/drizzle-s-sql-tag-has-no-json-use-explicit-json.md", label: "Drizzle's sql tag has no .json() — use explicit JSON.stringify(...)::jsonb casts", group: "Learnings" },
   { path: "learnings/drum-24h-cadence-clock-runs-from-the-last-draw.md", label: "Drum 24h cadence clock runs from the last draw — a manual redraw legitimately skips the next morning email", group: "Learnings" },
   { path: "learnings/drum-prefers-empty-day-over-duplicate.md", label: "Drum prefers empty day over duplicate", group: "Learnings" },
+  { path: "learnings/drum-approval-secret-must-be-set-in-prod.md", label: "DRUM_APPROVAL_SECRET must be set in prod", group: "Learnings" },
+  { path: "learnings/drum-approval-secret-predates-current-setup.md", label: "DRUM_APPROVAL_SECRET predates current setup", group: "Learnings" },
   { path: "learnings/drum-s-deactivation-shapes-resolve-s-ops-model.md", label: "Drum's deactivation shapes resolve's ops model", group: "Learnings" },
+  { path: "learnings/editing-prod-scripts-via-heredoc-string-patch.md", label: "Editing prod scripts via heredoc/string-patch mangles escapes and unicode", group: "Learnings" },
+  { path: "learnings/empty-valid-json-must-trigger-fallback-cascade.md", label: "Empty-valid-JSON must trigger fallback cascade", group: "Learnings" },
   { path: "learnings/explicit-outer-select-silently-drops-columns.md", label: "Explicit outer SELECT silently drops columns carried by CTE `scored.*`", group: "Learnings" },
   { path: "learnings/external-crawler-analyzer-lives-at-e-te9-dev.md", label: "External crawler/analyzer lives at E:\\te9.dev — analyzer requires crawled content, processes 100 rows/run newest-first", group: "Learnings" },
   { path: "learnings/extracted-svelte-scoped-css-needs-scope-classes.md", label: "Extracted Svelte scoped CSS needs scope classes handled or standalone test harnesses match nothing", group: "Learnings" },
@@ -8306,6 +9204,7 @@ var WIKI_PAGES = [
   { path: "learnings/fixed-locally-but-never-committed-verify-head.md", label: "Fixed locally but never committed — verify HEAD bytes when prod diverges (OG font incident)", group: "Learnings" },
   { path: "learnings/generator-gates-can-t-guarantee-calendar-cadence.md", label: "Generator gates can't guarantee calendar cadence — rotation must cooperate", group: "Learnings" },
   { path: "learnings/git-bash-mangles-pid-style-flags-in-taskkill-use.md", label: "Git Bash mangles /PID-style flags in taskkill — use //PID escaping and verify the port is freed", group: "Learnings" },
+  { path: "learnings/git-bash-mangles-unix-style-paths-msys-conversion.md", label: "Git Bash mangles Unix-style paths (MSYS conversion)", group: "Learnings" },
   { path: "learnings/github-actions-cron-is-utc-only-amsterdam-local.md", label: "GitHub Actions cron is UTC-only — Amsterdam-local schedules drift an hour with DST", group: "Learnings" },
   { path: "learnings/github-actions-invalid-yaml-startup-failure-with.md", label: "GitHub Actions invalid YAML: startup failure with zero jobs; the schedule silently never fires", group: "Learnings" },
   { path: "learnings/github-disables-scheduled-workflows-after-60-days.md", label: "GitHub disables scheduled workflows after 60 days without commits — cron runs don't count", group: "Learnings" },
@@ -8316,38 +9215,64 @@ var WIKI_PAGES = [
   { path: "learnings/headless-chrome-clamps-window-width-500px-390px.md", label: "Headless Chrome clamps window width (~500px) — \"390px\" screenshots are crops, not reflows", group: "Learnings" },
   { path: "learnings/headless-chrome-screenshots-don-t-advance-css.md", label: "Headless-Chrome screenshots don't advance CSS animations — freeze frames with animation-play-state", group: "Learnings" },
   { path: "learnings/heredocs-truncate-when-writing-variant-bodies.md", label: "Heredocs truncate when writing variant bodies", group: "Learnings" },
-  { path: "learnings/home-page-is-a-two-state-design-hero-init-morphing-to-classi.md", label: "Home page is a two-state design: hero init morphing to classic search results", group: "Learnings" },
+  { path: "learnings/home-page-is-a-two-state-design-hero-init.md", label: "Home page is a two-state design: hero init morphing to classic search results", group: "Learnings" },
   { path: "learnings/homepage-analyzed-vital-sign-analyzed-total-ratio.md", label: "Homepage \"analyzed\" vital sign = analyzed/total ratio — bulk inserts regress it until the external analysis pass runs", group: "Learnings" },
   { path: "learnings/in-a-from-list-join-binds-tighter-than-comma-put.md", label: "In a FROM list, JOIN binds tighter than comma — put set-returning functions last", group: "Learnings" },
+  { path: "learnings/interactive-login-has-read-only-access-to-project.md", label: "Interactive login has read-only access to project writes", group: "Learnings" },
   { path: "learnings/interview-brevity-refinement-bare-lettered.md", label: "Interview brevity refinement: bare lettered options, no prose — \"way too complex\"", group: "Learnings" },
   { path: "learnings/index.md", label: "Learnings", group: "Learnings" },
+  { path: "learnings/lexical-half-of-search-breaks-on-sentence-queries-due-to-pla.md", label: "Lexical half of search breaks on sentence queries due to plainto_tsquery AND", group: "Learnings" },
+  { path: "learnings/llm-helper-return-shapes-draftjson-drafttext.md", label: "LLM helper return shapes: draftJson/draftText", group: "Learnings" },
+  { path: "learnings/llm-json-output-size-correlates-with-malformed.md", label: "LLM JSON output size correlates with malformed payload rate", group: "Learnings" },
+  { path: "learnings/llm-provider-flakiness-degrades-ballot-gracefully.md", label: "LLM provider flakiness degrades ballot gracefully", group: "Learnings" },
   { path: "learnings/llm-usage-skill-lives-outside-the-repo-e-skills.md", label: "LLM usage skill lives outside the repo (E:\\skills.te9.dev\\productsear.ch\\SKILL.md) and must stay in sync", group: "Learnings" },
+  { path: "learnings/llm-output-robustness-layers-in-analyst-parsing.md", label: "LLM-output robustness layers in analyst parsing", group: "Learnings" },
   { path: "learnings/llmview-ts-skill-doc-ts-template-literals-contain.md", label: "llmview.ts / skill-doc.ts template literals contain escaped backticks; multi-hunk edit calls are atomic", group: "Learnings" },
   { path: "learnings/local-only-skills-block-ci-based-generation.md", label: "Local-only skills block CI-based generation", group: "Learnings" },
+  { path: "learnings/local-signed-ballot-links-fail-in-production.md", label: "Local-signed ballot links fail in production (secret mismatch)", group: "Learnings" },
   { path: "learnings/mcp-server-names-no-dots.md", label: "MCP server names in .pi/mcp.json forbid dots — name them with letters/digits/_/- only", group: "Learnings" },
+  { path: "learnings/multiple-recap-sessions-can-share-one-wiki.md", label: "Multiple recap sessions can share one wiki", group: "Learnings" },
   { path: "learnings/negative-synthetic-ids-for-manual-bookmarks-table.md", label: "Negative synthetic ids for manual bookmarks-table inserts (never collide with the external sync)", group: "Learnings" },
+  { path: "learnings/null-article-tags-from-json-stringify-undefined.md", label: "NULL article_tags from JSON.stringify(undefined)", group: "Learnings" },
+  { path: "learnings/old-format-ballots-may-be-re-sent-verbatim-only.md", label: "Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format", group: "Learnings" },
   { path: "learnings/opacity-0-elements-still-occupy-layout-space.md", label: "opacity-0 elements still occupy layout space — closed tipboxes caused 54px of phantom overflow", group: "Learnings" },
+  { path: "learnings/paradedb-pg-search-and-voyage-rerank-3-are-the-new-mid-2026-.md", label: "ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options", group: "Learnings" },
+  { path: "learnings/phantom-module-imports-are-the-recurring-build.md", label: "Phantom-module imports are the recurring build failure mode", group: "Learnings" },
   { path: "learnings/pi-skill-name-fallback-and-prompts-dir.md", label: "pi loads every standalone .md in .agents/skills/ as a skill named after its parent dir; slash commands live in .pi/prompts/", group: "Learnings" },
   { path: "learnings/pi-project-mcp-config-location.md", label: "pi reads project MCP config from .pi/mcp.json — root .mcp.json is ignored", group: "Learnings" },
+  { path: "learnings/pick-quality-is-bounded-by-corpus-coverage.md", label: "Pick quality is bounded by corpus coverage", group: "Learnings" },
   { path: "learnings/postgres-fts-word-too-long-notice-for-2047-char.md", label: "Postgres FTS \"word too long\" NOTICE for >2047-char tokens is harmless", group: "Learnings" },
   { path: "learnings/postgres-js-db-execute-returns-rows-directly-not.md", label: "postgres-js db.execute() returns rows directly, not { rows }", group: "Learnings" },
   { path: "learnings/postgres-js-double-encodes-plain-strings-sent-to.md", label: "postgres-js double-encodes plain strings sent to jsonb — use sql.json()", group: "Learnings" },
   { path: "learnings/production-runs-railway-commits-only-local.md", label: "Production runs Railway commits only — local uncommitted work is invisible on the live site", group: "Learnings" },
+  { path: "learnings/production-skills-live-on-mounted-volume.md", label: "Production skills live on mounted volume", group: "Learnings" },
   { path: "learnings/public-repo-blocks-proprietary-writing-skills.md", label: "Public repo blocks committing proprietary te9-writing skill", group: "Learnings" },
   { path: "learnings/railpack-railway-build-driver-requires-a-start.md", label: "Railpack (Railway build driver) requires a start command", group: "Learnings" },
+  { path: "learnings/railway-api-token-creation-lives-in-account.md", label: "Railway API token creation lives in Account Settings, not the docs page", group: "Learnings" },
+  { path: "learnings/railway-api-token-format-and-validation.md", label: "Railway API token format and validation", group: "Learnings" },
+  { path: "learnings/railway-cli-logged-into-wrong-account-blocks.md", label: "Railway CLI logged into wrong account blocks volume setup", group: "Learnings" },
   { path: "learnings/railway-cli-sets-env-vars-via-the-variable-set.md", label: "Railway CLI sets env vars via the `variable set` subcommand — the --set flag is legacy", group: "Learnings" },
+  { path: "learnings/railway-cli-writes-are-read-scoped-under-current.md", label: "Railway CLI writes are read-scoped under current login", group: "Learnings" },
+  { path: "learnings/railway-token-truncation-gotcha.md", label: "Railway token truncation gotcha", group: "Learnings" },
+  { path: "learnings/railway-volumes-are-pro-plan-gated-on-te9-dev.md", label: "Railway volumes are Pro-plan gated on te9.dev", group: "Learnings" },
+  { path: "learnings/railway-workspace-tokens-dashed-box.md", label: "Railway workspace tokens: dashed box is the create affordance", group: "Learnings" },
   { path: "learnings/raindrop-db-sync-runs-outside-this-repo-published.md", label: "Raindrop→DB sync runs outside this repo; published page count sums all collections", group: "Learnings" },
   { path: "learnings/relevance-floor-0-45-sits-exactly-in-the-measured.md", label: "Relevance floor 0.45 sits exactly in the measured gap between noise and matches", group: "Learnings" },
   { path: "learnings/rename-passes-must-update-inbound-links.md", label: "Rename passes must update inbound links", group: "Learnings" },
   { path: "learnings/repo-dirty-files-parallel-sessions.md", label: "Repo carries dirty files from other parallel sessions", group: "Learnings" },
+  { path: "learnings/reporting-article-invalid-because-corpus-lacks.md", label: "Reporting article invalid because corpus lacks BI/data-analytics tooling", group: "Learnings" },
+  { path: "learnings/rerank-floor-too-high-can-silently-empty.md", label: "Rerank floor too high can silently empty the candidate pool", group: "Learnings" },
   { path: "learnings/resolve-soft-launch-posture-pending.md", label: "resolve public-surface decision pending: soft launch recommended", group: "Learnings" },
   { path: "learnings/resolve-publish-monday-preferred.md", label: "Resolve publishing model: approvals gate, Monday preferred", group: "Learnings" },
   { path: "learnings/search-demand-memo-is-the-unique-differentiator.md", label: "Search Demand Memo is the unique differentiator", group: "Learnings" },
   { path: "learnings/search-logging-must-be-fire-and-forget.md", label: "Search logging must be fire-and-forget", group: "Learnings" },
+  { path: "learnings/search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md", label: "Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor", group: "Learnings" },
+  { path: "learnings/searchresult-already-carries-url.md", label: "SearchResult already carries url", group: "Learnings" },
   { path: "learnings/select-distinct-order-by-random-is-illegal.md", label: "SELECT DISTINCT ... ORDER BY random() is illegal in Postgres", group: "Learnings" },
   { path: "learnings/site-accent-is-0021ff-oklch-0-468-0-303-264-2-7-89.md", label: "Site accent is #0021FF = oklch(0.468 0.303 264.2), 7.89:1 AA-safe", group: "Learnings" },
   { path: "learnings/site-styling-tokens-live-in-src-app-css.md", label: "Site styling tokens live in src/app.css", group: "Learnings" },
   { path: "learnings/skill-skill-md-description-must-quote-colons-to.md", label: "Skill SKILL.md description must quote colons to avoid YAML nested-mapping errors", group: "Learnings" },
+  { path: "learnings/skills-deploy-via-railway-variables-not-volumes.md", label: "Skills deploy via Railway variables, not volumes", group: "Learnings" },
   { path: "learnings/spam-intake-gates-articles-now.md", label: "Spam intake now gates article content, not just the digest", group: "Learnings" },
   { path: "learnings/splitting-npm-dependency-versions-direct-dep.md", label: "Splitting npm dependency versions: direct dep for the new, pinned deps nest auto", group: "Learnings" },
   { path: "learnings/spotlight-pipeline-maps-to-existing-stored-fields.md", label: "Spotlight pipeline maps to existing stored fields", group: "Learnings" },
@@ -8360,6 +9285,8 @@ var WIKI_PAGES = [
   { path: "learnings/sveltekit-normalizes-event-url-for-data-requests.md", label: "SvelteKit normalizes event.url for data requests — always early-return on event.isDataRequest in handle hooks", group: "Learnings" },
   { path: "learnings/synced-at-runs-4-days-ahead-of-wall-clock-sync.md", label: "synced_at runs ~4 days ahead of wall clock; sync rewrites all rows every pass", group: "Learnings" },
   { path: "learnings/tab-structure-blocks-schema.md", label: "Tab structure decision blocks submissions schema design", group: "Learnings" },
+  { path: "learnings/tag-anchored-recall-outperforms-text-search-alone.md", label: "Tag-anchored recall outperforms text search alone", group: "Learnings" },
+  { path: "learnings/tags-stored-as-json-text-not-text.md", label: "Tags stored as JSON-text, not text[]", group: "Learnings" },
   { path: "learnings/the-digest-is-deactivated-at-two-layers-feature.md", label: "The Digest is deactivated at two layers (feature gate + disabled cron); re-arm procedure documented", group: "Learnings" },
   { path: "learnings/the-digest-send-pipeline-verifies-in-stages.md", label: "The Digest send pipeline verifies in stages — \"no active subscribers\" is the expected stop when armed but empty", group: "Learnings" },
   { path: "learnings/the-same-port-number-can-be-live-on-ipv4-and-ipv6.md", label: "The same port number can be live on IPv4 and IPv6 with different owners — hit 127.0.0.1 explicitly", group: "Learnings" },
@@ -8368,6 +9295,8 @@ var WIKI_PAGES = [
   { path: "learnings/transparent-cutout-qa-previews-don-t-honor-alpha.md", label: "Transparent-cutout QA: previews don't honor alpha — verify the alpha channel programmatically", group: "Learnings" },
   { path: "learnings/ts-interfaces-lack-implicit-index-signatures-type.md", label: "TS interfaces lack implicit index signatures — type aliases have them", group: "Learnings" },
   { path: "learnings/two-layer-deactivation-pattern.md", label: "Two-layer deactivation pattern for periodic features", group: "Learnings" },
+  { path: "learnings/updatepostdraft-has-a-status-guard-that-silently.md", label: "updatePostDraft has a status guard that silently no-ops", group: "Learnings" },
+  { path: "learnings/user-s-local-railway-token-was-rejected.md", label: "User's local RAILWAY_TOKEN was rejected", group: "Learnings" },
   { path: "learnings/utobo-api-key-provisioning-dashboard-path-shown.md", label: "Utobo API key provisioning: dashboard path, shown once, Send-only scope", group: "Learnings" },
   { path: "learnings/utobo-email-api-key-was-missing-from-the-railway.md", label: "UTOBO_EMAIL_API_KEY was missing from the Railway runtime — local-send success masked the prod gap", group: "Learnings" },
   { path: "learnings/variate-card-sidecar-fails-in-sandbox-exit-3.md", label: "Variate card sidecar fails in sandbox (exit 3)", group: "Learnings" },
@@ -8381,6 +9310,8 @@ var WIKI_PAGES = [
   { path: "learnings/when-llm-providers-are-down-the-drum-degenerates.md", label: "When LLM providers are down, the drum degenerates into consecutive Walk items", group: "Learnings" },
   { path: "learnings/wiki-validator-validates-against-head.md", label: "Wiki validator validates against HEAD, not the worktree", group: "Learnings" },
   { path: "learnings/wiki-note-auto-converts-wikilinks-to-relative.md", label: "wiki_note_* auto-converts wikilinks to relative links — cross-folder references need path-qualified slugs", group: "Learnings" },
+  { path: "learnings/windows-console-codepage-can-break-status-prints.md", label: "Windows console codepage can break status prints without affecting the underlying write", group: "Learnings" },
+  { path: "learnings/windows-shell-gotchas-for-seed-scripts.md", label: "Windows shell gotchas for seed scripts", group: "Learnings" },
   { path: "learnings/wiping-feed-items-due-max-created-at-rotation.md", label: "Wiping feed_items: due = max(created_at), rotation resets, empty state degrades gracefully", group: "Learnings" },
   { path: "learnings/write-up-example-corpus-data.md", label: "Write-up example corpus data", group: "Learnings" },
   { path: "pages/TEMPLATES.md", label: "Page Templates", group: "Pages" },
@@ -8388,6 +9319,7 @@ var WIKI_PAGES = [
   { path: "pages/artifacts/agentos-sdk-dev-design-system-extraction.md", label: "agentos-sdk.dev design system extraction", group: "Pages / Artifacts" },
   { path: "pages/artifacts/index.md", label: "Artifacts", group: "Pages / Artifacts" },
   { path: "pages/artifacts/browser-gallery-of-design-positions.md", label: "Browser gallery of design positions", group: "Pages / Artifacts" },
+  { path: "pages/artifacts/demo-seed-data-resolve.md", label: "Demo seed data (resolve)", group: "Pages / Artifacts" },
   { path: "pages/artifacts/digital-products-repo-index.md", label: "digital-products-repo index", group: "Pages / Artifacts" },
   { path: "pages/artifacts/digital-products-repos-activity-split-csvs.md", label: "digital-products-repos activity split CSVs", group: "Pages / Artifacts" },
   { path: "pages/artifacts/digital-products-repos-missing-csv.md", label: "digital-products-repos-missing CSV", group: "Pages / Artifacts" },
@@ -8397,6 +9329,7 @@ var WIKI_PAGES = [
   { path: "pages/artifacts/impeccable-pattern-one-pager-p3.md", label: "Impeccable pattern one-pager (P3)", group: "Pages / Artifacts" },
   { path: "pages/artifacts/insert-missing-repos-active-30d-sql.md", label: "insert-missing-repos-active-30d.sql", group: "Pages / Artifacts" },
   { path: "pages/artifacts/productsear-ch-promo-video.md", label: "productsear.ch promo video", group: "Pages / Artifacts" },
+  { path: "pages/artifacts/search-quality-research-report-2026-12.md", label: "Search quality research report (2026-12)", group: "Pages / Artifacts" },
   { path: "pages/artifacts/spotlight-hand-off-document-handoff-md.md", label: "Spotlight hand-off document (HANDOFF.md)", group: "Pages / Artifacts" },
   { path: "pages/artifacts/spotlight-write-up-examples-16-formats.md", label: "Spotlight write-up examples (16 formats)", group: "Pages / Artifacts" },
   { path: "pages/artifacts/the-drum-feed-spec.md", label: "The Drum feed spec", group: "Pages / Artifacts" },
@@ -8410,6 +9343,7 @@ var WIKI_PAGES = [
   { path: "pages/concepts/search-and-llm-discovery-layer.md", label: "Search and LLM discovery layer", group: "Pages / Concepts" },
   { path: "pages/concepts/spotlight-write-up-format-taxonomy.md", label: "Spotlight write-up format taxonomy", group: "Pages / Concepts" },
   { path: "pages/concepts/url-driven-search-state.md", label: "URL-driven search state", group: "Pages / Concepts" },
+  { path: "pages/concepts/validity-gate-for-article-selections.md", label: "Validity gate for article selections", group: "Pages / Concepts" },
   { path: "pages/entities/admin-console-admin.md", label: "Admin console (/admin)", group: "Pages / Entities" },
   { path: "pages/entities/admin-feed-console-admin-feed.md", label: "Admin feed console (/admin/feed)", group: "Pages / Entities" },
   { path: "pages/entities/api-ask-endpoint.md", label: "API ask endpoint", group: "Pages / Entities" },
@@ -8435,39 +9369,50 @@ var WIKI_PAGES = [
   { path: "pages/entities/receipt-card-og-image-route.md", label: "Receipt-card OG image route", group: "Pages / Entities" },
   { path: "pages/entities/repo-scan-pipeline.md", label: "repo-scan pipeline", group: "Pages / Entities" },
   { path: "pages/entities/rerank-service.md", label: "Rerank service", group: "Pages / Entities" },
+  { path: "pages/entities/resolve-content-pipeline.md", label: "Resolve content pipeline", group: "Pages / Entities" },
+  { path: "pages/entities/resolve-selection-funnel-three-stage-shortlist.md", label: "Resolve selection funnel (three-stage shortlist algorithm)", group: "Pages / Entities" },
+  { path: "pages/entities/resolve-posts-article-selection-schema.md", label: "resolve_posts article selection schema", group: "Pages / Entities" },
   { path: "pages/entities/search-diagnostics.md", label: "Search diagnostics", group: "Pages / Entities" },
   { path: "pages/entities/search-logging-search-logs.md", label: "Search logging (search_logs)", group: "Pages / Entities" },
+  { path: "pages/entities/shortlist-review-stage-admin-resolve-candidates.md", label: "Shortlist review stage (/admin/resolve candidates section)", group: "Pages / Entities" },
   { path: "pages/entities/the-digest-email-digest-pipeline.md", label: "The Digest (email digest pipeline)", group: "Pages / Entities" },
   { path: "pages/entities/the-drum-feed.md", label: "The Drum feed", group: "Pages / Entities" },
   { path: "pages/entities/utobo-email-transactional-email-service.md", label: "utobo Email (transactional email service)", group: "Pages / Entities" },
   { path: "pages/entities/utobo-email-platform.md", label: "utobo email platform", group: "Pages / Entities" },
   { path: "pages/entities/utobo-sending-domain-dns-records.md", label: "Utobo sending-domain DNS records", group: "Pages / Entities" },
-  { path: "pages/entities/variate-gallery-backup-at-work-variate-2026-12-02-shots.md", label: "Variate gallery backup at .work/variate-2026-12-02/shots/", group: "Pages / Entities" },
+  { path: "pages/entities/variate-gallery-backup-at-work-variate-2026-12-02.md", label: "Variate gallery backup at .work/variate-2026-12-02/shots/", group: "Pages / Entities" },
   { path: "pages/entities/waveloader-component.md", label: "WaveLoader component", group: "Pages / Entities" },
   { path: "preferences/index.md", label: "Preferences", group: "Preferences" },
   { path: "preferences/suggested-v1-spotlight-starting-five.md", label: "Suggested v1 spotlight starting five", group: "Preferences" },
   { path: "rules/attribute-build-failures-before-fixing-never.md", label: "Attribute build failures before fixing; never touch a concurrent session's in-progress work", group: "Rules" },
   { path: "rules/back-up-and-dry-run-the-restore-before-any.md", label: "Back up and dry-run the restore before any destructive bulk delete", group: "Rules" },
+  { path: "rules/ballot-must-always-show-3-options.md", label: "Ballot must always show 3 options with self-explanatory metadata", group: "Rules" },
   { path: "rules/brainstorm-pacing-one-idea-one-grill-question-per.md", label: "Brainstorm pacing: one idea + one grill question per turn, branch ledger", group: "Rules" },
+  { path: "rules/case-frame-requirements-must-drive-corpus-search.md", label: "Case-frame requirements must drive corpus search queries", group: "Rules" },
   { path: "rules/check-license-before-moving-private-assets.md", label: "Check license before moving private assets into a public repo", group: "Rules" },
   { path: "rules/check-the-index-before-committing-use-pathspec.md", label: "Check the index before committing; use pathspec-scoped commits in repos with pre-staged changes", group: "Rules" },
   { path: "rules/commit-with-explicit-pathspec-when-unrelated.md", label: "Commit with explicit pathspec when unrelated staged files exist", group: "Rules" },
   { path: "rules/corroborate-product-repo-matches-with-multi-signal.md", label: "Corroborate product→repo matches with multi-signal checks; stars never validate homepage/npm links", group: "Rules" },
   { path: "rules/diagnose-search-misses-stage-by-stage-before.md", label: "Diagnose search misses stage-by-stage before tuning", group: "Rules" },
+  { path: "rules/drafting-fallback-for-unvoiced-prod-deploys.md", label: "Drafting fallback for unvoiced prod deploys", group: "Rules" },
   { path: "rules/every-view-llm-branch-must-render-an-llm-document.md", label: "Every ?view=llm branch must render an LLM document — including no-parameter fallbacks", group: "Rules" },
   { path: "rules/guard-min-content-width-on-wrapping-sensitive-text.md", label: "Guard min-content width on wrapping-sensitive text", group: "Rules" },
   { path: "rules/instrument-grade-design-principles-avoid-banned.md", label: "Instrument-grade design principles; avoid banned tells", group: "Rules" },
   { path: "rules/interview-questions-ship-with-lettered-options.md", label: "Interview questions ship with lettered options plus a proceed/notes/add-your-own round", group: "Rules" },
   { path: "rules/keep-view-llm-surfaces-free-of-human-ui-chrome.md", label: "Keep ?view=llm surfaces free of human UI chrome", group: "Rules" },
+  { path: "rules/never-trust-llm-json-mode-use-plain-text.md", label: "Never trust LLM JSON mode; use plain text for prose and normalize verdict vocabulary", group: "Rules" },
   { path: "rules/og-endpoint-assets-must-fail-soft-lazy-read-with.md", label: "OG endpoint assets must fail soft: lazy-read with try/catch, omit gracefully", group: "Rules" },
   { path: "rules/pool-then-rerank-with-graceful-fallback-for.md", label: "Pool-then-rerank with graceful fallback for retrieval", group: "Rules" },
   { path: "rules/prepare-and-dry-run-the-rollback-script-before.md", label: "Prepare and dry-run the rollback script before generating derived rows", group: "Rules" },
   { path: "rules/probe-responsive-overflow-programmatically.md", label: "Probe responsive overflow programmatically; don't eyeball screenshots", group: "Rules" },
   { path: "rules/redesign-surfaces-via-the-gestalt-diagnosis-then.md", label: "Redesign surfaces via the Gestalt diagnosis-then-map method", group: "Rules" },
+  { path: "rules/refuse-to-ship-empty-pipeline-outputs-revert.md", label: "Refuse to ship empty pipeline outputs; revert status instead", group: "Rules" },
   { path: "rules/reverse-engineer-hosted-component-bundles-into.md", label: "Reverse-engineer hosted component bundles into plain CSS, never add the dependency", group: "Rules" },
   { path: "rules/rewrite-delimiter-dense-code-blocks-wholesale-via.md", label: "Rewrite delimiter-dense code blocks wholesale via the write path", group: "Rules" },
   { path: "rules/index.md", label: "Rules", group: "Rules" },
   { path: "rules/sanitize-text-at-the-embedding-api-boundary.md", label: "Sanitize text at the embedding API boundary", group: "Rules" },
+  { path: "rules/seeds-must-use-the-real-search-pipeline-not-naive.md", label: "Seeds must use the real search pipeline, not naive keyword queries", group: "Rules" },
+  { path: "rules/selection-validity-gate-4-picks-above-6-10-fit.md", label: "Selection validity gate: ≥4 picks above 6/10 fit", group: "Rules" },
   { path: "rules/skip-html-sanitizer-for-server-owned-llm-output.md", label: "Skip HTML sanitizer for server-owned LLM output; add one if untrusted input flows in", group: "Rules" },
   { path: "rules/style-with-semantic-theme-tokens-only-never.md", label: "Style with semantic theme tokens only — never hardcode colors", group: "Rules" },
   { path: "rules/sweep-every-render-path-when-renaming-display.md", label: "Sweep every render path when renaming display vocabulary", group: "Rules" },

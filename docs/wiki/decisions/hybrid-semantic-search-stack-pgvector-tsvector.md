@@ -3,6 +3,7 @@ type: Decision
 title: "Hybrid semantic search stack: pgvector + tsvector with RRF fusion"
 description: Context
 tags: [search, rag, architecture, stack, pgvector, postgres]
+resource: src/lib/server/search.ts
 status: accepted
 timestamp: "2026-07-03T14:41:28.829Z"
 ---

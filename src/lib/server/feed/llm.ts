@@ -1,6 +1,6 @@
 // Shared LLM drafting helper for The Drum's editorial generators.
 // Same provider chain as scripts/analyze-bookmarks.js: z.ai (GLM-5) primary,
-// Railway-hosted fallback — but for prose drafting, not corpus analysis.
+// Railway-hosted fallback — but for prose drafting, not collection analysis.
 // Returns raw text or parsed JSON; throws so the rotation can skip the draw.
 
 import 'dotenv/config';

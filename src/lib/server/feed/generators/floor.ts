@@ -1,4 +1,4 @@
-// The Floor — transparency about what searchers wanted and the corpus cannot
+// The Floor — transparency about what searchers wanted and the collection cannot
 // describe yet: queries that fell below the relevance floor (0.45) with zero
 // results. Privacy-safe by construction: only aggregated theme tokens are
 // ever published, never raw queries (spec Q10 / trust convention).
@@ -45,12 +45,12 @@ export async function generateFloor(): Promise<GeneratorResult | null> {
 	return {
 		body: {
 			headline: `The Floor — ${total} search${total === 1 ? '' : 'es'} fell through this month`,
-			standfirst: `These are the queries that returned nothing above the relevance floor in the last ${WINDOW_DAYS} days. Themes only — raw queries are never published. Every gap here is an invitation: if you know the tool, it should be in the corpus.`,
+			standfirst: `These are the queries that returned nothing above the relevance floor in the last ${WINDOW_DAYS} days. Themes only — raw queries are never published. Every gap here is an invitation: if you know the tool, it should be in the collection.`,
 			items: themes.map(([token, n]) => ({
 				label: `"${token}" — wanted ${n}×`,
 				note: 'recurring shape in zero-result searches'
 			})),
-			question: 'Know something the corpus is missing? Tell the curator.'
+			question: 'Which of these gaps would you want filled?'
 		},
 		signals: {
 			generator: 'floor',

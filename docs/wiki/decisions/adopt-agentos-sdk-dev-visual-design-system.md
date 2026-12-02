@@ -3,6 +3,7 @@ type: Decision
 title: Adopt agentos-sdk.dev visual design system
 description: Context
 tags: [design, frontend, styling, design-system]
+resource: src/app.css
 status: accepted
 timestamp: "2026-07-03T16:09:45.329Z"
 ---

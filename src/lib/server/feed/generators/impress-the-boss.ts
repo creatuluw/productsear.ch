@@ -55,7 +55,7 @@ export async function generateImpressTheBoss(): Promise<GeneratorResult | null> 
 			standfirst: `The deliverable: ${data.artifact.trim()}`,
 			listing: { id: pick.id, title: pick.title, url: pick.url, domain: pick.domain },
 			paragraphs: [data.description.trim()],
-			question: `For ${data.role?.trim() || 'the right role'} — worth a demo?`
+			question: 'What would your boss say?'
 		},
 		signals: {
 			generator: 'impress-the-boss',

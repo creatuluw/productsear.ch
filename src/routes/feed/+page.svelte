@@ -80,9 +80,9 @@
 	/>
 	<link rel="canonical" href="https://productsear.ch/feed" />
 	<link rel="alternate" type="application/rss+xml" title="The Drum — RSS" href="/feed.xml" />
-	<!-- corpus-readout cards share this URL on Bluesky — give it its own OG card -->
+	<!-- collection-readout cards share this URL on Bluesky — give it its own OG card -->
 	<meta property="og:title" content="the drum — productsear.ch" />
-	<meta property="og:description" content="One draw every 48h — a feed of item types, each showing how a listing can change or enrich a life and its ambitions. The corpus drafts, the drum keeps time." />
+	<meta property="og:description" content="One draw every 48h — a feed of item types, each showing how a listing can change or enrich a life and its ambitions. The collection drafts, the drum keeps time." />
 	<meta property="og:image" content="https://productsear.ch/api/feed/og/drum?v=2" />
 	<meta property="og:url" content="https://productsear.ch/feed" />
 	<meta property="og:type" content="website" />
@@ -98,7 +98,7 @@
 			<h1 class="text-[2rem] font-semibold tracking-[-0.025em] text-ink">the drum</h1>
 			<p class="mt-1 max-w-2xl text-sm leading-relaxed text-ink-soft">
 				One draw every {due.cadenceHours}h — a feed of item types, each showing how a listing can change or
-				enrich a life and its ambitions. The corpus drafts, the drum keeps time.
+				enrich a life and its ambitions. The collection drafts, the drum keeps time.
 			</p>
 
 			<!-- readout: one bounded region, three divided cells (common region);
@@ -252,7 +252,7 @@
 											open stack ↗
 										</a>
 									{:else}
-										<span class="font-mono text-[11px] text-ink-faint/60">a corpus readout</span>
+										<span class="font-mono text-[11px] text-ink-faint/60">a collection readout</span>
 									{/if}
 									<a
 										href={bskyHref(item)}

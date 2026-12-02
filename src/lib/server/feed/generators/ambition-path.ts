@@ -83,7 +83,7 @@ export async function generateAmbitionPath(): Promise<GeneratorResult | null> {
 		listingId: ordered[0].id,
 		body: {
 			headline: `The path: ${data.ambition?.trim() || 'from saved to shipped'}`,
-			standfirst: `${ordered.length} listings from the corpus, ordered as a route toward one ambition. Start at step one.`,
+			standfirst: `${ordered.length} listings from the collection, ordered as a route toward one ambition. Start at step one.`,
 			listing: { id: ordered[0].id, title: ordered[0].title, url: ordered[0].url, domain: ordered[0].domain },
 			items: finalSteps.map((s, i) => ({
 				id: s.id,

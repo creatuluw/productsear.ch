@@ -17,18 +17,21 @@ export interface FeedSettings {
 	navEnabled: boolean;
 	/** homepage shows the latest-3 drum cards */
 	homepageCardsEnabled: boolean;
+	/** resolve is public (nav-visible for everyone, not just admins) */
+	resolvePublic: boolean;
 }
 
 export async function getFeedSettings(): Promise<FeedSettings> {
 	const rows = await db.execute<{
 		enabled: boolean;
+		resolve_public: boolean;
 		cadence_hours: number;
 		digest_enabled: boolean;
 		type_order: unknown;
 		nav_enabled: boolean;
 		homepage_cards_enabled: boolean;
 	}>(
-		sql`SELECT enabled, cadence_hours, digest_enabled, type_order, nav_enabled, homepage_cards_enabled FROM te9_dev.feed_settings WHERE id = true`
+		sql`SELECT enabled, resolve_public, cadence_hours, digest_enabled, type_order, nav_enabled, homepage_cards_enabled FROM te9_dev.feed_settings WHERE id = true`
 	);
 	const row = rows[0];
 	const order = (row?.type_order as FeedType[] | undefined) ?? [];
@@ -37,6 +40,7 @@ export async function getFeedSettings(): Promise<FeedSettings> {
 	const enabled = row?.enabled ?? true;
 	return {
 		enabled,
+		resolvePublic: row?.resolve_public ?? false,
 		cadenceHours: row?.cadence_hours ?? DEFAULT_CADENCE_HOURS,
 		digestEnabled: row?.digest_enabled ?? false,
 		typeOrder: order.length > 0 ? order : [],
@@ -52,6 +56,7 @@ export async function updateFeedSettings(patch: {
 	typeOrder?: FeedType[];
 	navEnabled?: boolean;
 	homepageCardsEnabled?: boolean;
+	resolvePublic?: boolean;
 }): Promise<void> {
 	await db.execute(sql`
 		UPDATE te9_dev.feed_settings SET
@@ -61,6 +66,7 @@ export async function updateFeedSettings(patch: {
 			type_order = ${patch.typeOrder ? JSON.stringify(patch.typeOrder) : sql`type_order`}::jsonb,
 			nav_enabled = ${patch.navEnabled ?? sql`nav_enabled`},
 			homepage_cards_enabled = ${patch.homepageCardsEnabled ?? sql`homepage_cards_enabled`},
+		resolve_public = ${patch.resolvePublic ?? sql`resolve_public`},
 			updated_at = now()
 		WHERE id = true`);
 }

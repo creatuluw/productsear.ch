@@ -84,6 +84,8 @@ export interface CandidateSet {
 	picked: CandidatePick[];
 	alternates: CandidatePick[];
 	valid?: boolean;
+	/** corpus-grounded collection tags (from the picked/alternate items' tags) */
+	articleTags?: string[];
 }
 
 export interface ResolvePost {
@@ -96,6 +98,8 @@ export interface ResolvePost {
 	reasoningTrail: ReasoningEntry[];
 	candidates: CandidateSet | null;
 	readerSourced: boolean;
+	/** corpus-grounded tags linking the article to its solution items */
+	articleTags: string[];
 	sourceSuggestionId: string | null;
 	publishAt: string | null;
 	approvedAt: string | null;
