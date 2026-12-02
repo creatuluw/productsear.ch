@@ -101,10 +101,12 @@ export interface ResolvePost {
 }
 
 export interface SynopsisOption {
-	/** ballot key a–e */
+	/** ballot key a–c (exactly 3 per ballot) */
 	key: string;
 	title: string;
 	synopsis: string;
+	/** 1 short sentence — the sharpest detail that makes the choice easy */
+	excerpt?: string;
 	archetype: string;
 	/** where this candidate came from */
 	source: 'reader' | 'corpus';

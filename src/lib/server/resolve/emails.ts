@@ -75,7 +75,8 @@ export function buildBallotHtml(ballot: SynopsisBallot): string {
 	<div style="border:1px solid #e2e2e2;border-radius:10px;padding:16px 18px;margin:14px 0">
 		<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a">${s.key} · ${s.source === 'reader' ? 'reader-sourced' : 'corpus signal'} · ${s.archetype}</div>
 		<div style="font-size:17px;font-weight:600;margin:6px 0 8px">${escapeHtml(s.title)}</div>
-		<p style="margin:0 0 14px;font-size:14px;color:#444">${escapeHtml(s.synopsis)}</p>
+		<p style="margin:0 0 10px;font-size:14px;color:#444">${escapeHtml(s.synopsis)}</p>
+		${s.excerpt ? `<p style="margin:0 0 14px;font-size:12px;color:#8a8a8a;font-style:italic">“${escapeHtml(s.excerpt)}”</p>` : ''}
 		<a href="${actionUrl('choose_synopsis', ballot.id, { key: s.key })}"
 		   style="display:inline-block;background:#1a1a1a;color:#fff;text-decoration:none;font-size:13px;padding:8px 16px;border-radius:8px">Draft this one</a>
 	</div>`

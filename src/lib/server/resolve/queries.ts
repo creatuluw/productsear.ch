@@ -225,6 +225,24 @@ export async function getBallotForWeek(week: string): Promise<SynopsisBallot | n
 	return rows[0] ? mapBallot(rows[0]) : null;
 }
 
+/** Force path: replace an existing (undecided) ballot's synopses. */
+export async function updateBallotSynopses(ballotId: string, synopses: SynopsisOption[]): Promise<SynopsisBallot> {
+	const rows = await db.execute<{
+		id: string;
+		week: string;
+		synopses: unknown;
+		selected_key: string | null;
+		selected_at: string | null;
+		post_id: string | null;
+		created_at: string;
+	}>(sql`
+		UPDATE te9_dev.synopsis_ballots SET synopses = ${JSON.stringify(synopses)}::jsonb
+		WHERE id = ${ballotId}
+		RETURNING id::text AS id, week, synopses, selected_key, selected_at::text AS selected_at,
+		          post_id::text AS post_id, created_at::text AS created_at`);
+	return mapBallot(rows[0]);
+}
+
 export async function insertBallot(week: string, synopses: SynopsisOption[]): Promise<SynopsisBallot> {
 	const rows = await db.execute<{
 		id: string;

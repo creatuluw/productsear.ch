@@ -121,56 +121,75 @@ export async function ensureWeeklyBallot(force = false): Promise<{ ballotWeek: s
 
 	const readers = await listApprovedSuggestionsForBallot();
 	const pastTitles = await listPastPostTitles();
-	const readerCandidates: SynopsisOption[] = readers.slice(0, 3).map((s, i) => ({
-		key: String.fromCharCode(97 + i), // a, b, c...
-		title: s.body.length > 90 ? `${s.body.slice(0, 87)}...` : s.body,
-			synopsis: `Straight from the reader suggest form (${s.kind === 'solution' ? 'a solution idea' : 'a future problem'}) — it becomes a full problem synopsis when chosen.`,
-		archetype: s.archetype ?? 'utility-other',
-		source: 'reader',
-		suggestion_id: s.id
-	}));
-
-	// LLM top-up from corpus signals — archetype coverage gaps + variety
-	const covered = new Set(readers.map((r) => r.archetype));
-	const gapArchetypes = ARCHETYPES.filter((a) => !covered.has(a.slug))
+	const gapArchetypes = ARCHETYPES.filter((a) => !readers.some((r) => r.archetype === a.slug))
 		.slice(0, 8)
 		.map((a) => `${a.slug} (${a.name})`);
-	const need = 5 - readerCandidates.length;
-	let topUp: SynopsisOption[] = [];
-	if (need > 0) {
-		try {
-			const { data: res } = await draftJson<{ candidates: Array<{ title: string; synopsis: string; archetype: string }> }>(
-				`You seed a weekly "resolve" publication: each week ONE real problem gets a full article (problem intro, corpus-backed solution paths, a copy-paste spec, a grilling prompt).
-Propose ${need} problem candidates as short synopses. Problems should be real, specific, work-shaped (examples: "My boss wants a report by the end of tomorrow", "Our agent is returning false information from the database", "Our dev process is still slow").
-Cover these archetype gaps where natural: ${gapArchetypes.join(', ')}.
+	const readerBrief = readers.slice(0, 3).length
+		? readers
+				.slice(0, 3)
+				.map((s) => `- suggestion_id: ${s.id} · kind: ${s.kind} · archetype: ${s.archetype ?? '—'} · submission: "${s.body}"`)
+				.join('\n')
+		: '(none this week)';
+	const needFromCorpus = Math.max(0, 3 - Math.min(readers.length, 3));
+
+	// ONE call builds the whole ballot: reader submissions are expanded into
+	// proper problem statements (never shipped raw), corpus signals fill the
+	// rest, exactly 3 candidates, each self-explanatory on its own.
+	let synopses: SynopsisOption[] = [];
+	try {
+		const { data: res } = await draftJson<{
+			candidates: Array<{ title: string; synopsis: string; excerpt: string; archetype: string; source: 'reader' | 'corpus'; suggestion_id?: string }>;
+		}>(
+			`Build this week's ballot for a weekly "resolve" publication: ONE real problem per article (problem intro, corpus-backed solution paths, a copy-paste spec, a grilling prompt).
+Return EXACTLY 3 candidates.
+Reader submissions — use their topic and EXPAND them into proper problem statements (never copy the raw submission as the title; keep source "reader" and their suggestion_id):
+${readerBrief}
+Fill the remaining ${needFromCorpus} slot${needFromCorpus === 1 ? '' : 's'} with corpus-signal problems (archetype coverage gaps: ${gapArchetypes.join(', ')}) — set source "corpus", no suggestion_id.
 Do NOT repeat these past articles: ${pastTitles.join(' | ') || '(none)'}.
-Each candidate: title (one vivid sentence), synopsis (2 sentences: the situation and why it is broadly relatable), archetype (one of the slugs listed).`,
-				'Return JSON: {"candidates":[{"title":"...","synopsis":"...","archetype":"..."}]} with exactly ' + need + ' candidates.',
-				900
-			);
-			topUp = (res.candidates ?? []).slice(0, need).map((c, i) => ({
-				key: String.fromCharCode(97 + readerCandidates.length + i),
-				title: c.title,
-				synopsis: c.synopsis,
-				archetype: ARCHETYPES.some((a) => a.slug === c.archetype) ? c.archetype : 'utility-other',
-				source: 'corpus' as const
-			}));
-		} catch (e) {
-			log('ballot top-up LLM failed:', e);
-		}
+Every candidate must be self-explanatory on its own:
+- title: one vivid sentence stating the problem
+- synopsis: 2 sentences — the situation, then why it is broadly relatable
+- excerpt: 1 short sentence — the sharpest, most concrete detail that makes the choice easy
+- archetype: one of the slugs listed above`,
+			`Return JSON: {"candidates":[{"title":"...","synopsis":"...","excerpt":"...","archetype":"...","source":"reader","suggestion_id":"..."},{"title":"...","synopsis":"...","excerpt":"...","archetype":"...","source":"corpus"}]} — exactly 3.`,
+			900
+		);
+		const readerById = new Map(readers.map((r) => [r.id, r]));
+		synopses = (res.candidates ?? [])
+			.slice(0, 3)
+			.map((c, i) => {
+				const isReader = c.source === 'reader' && c.suggestion_id ? readerById.has(c.suggestion_id) : false;
+				return {
+					key: String.fromCharCode(97 + i),
+					title: c.title,
+					synopsis: c.synopsis,
+					excerpt: c.excerpt,
+					archetype: ARCHETYPES.some((a) => a.slug === c.archetype) ? c.archetype : 'utility-other',
+					source: (isReader ? 'reader' : 'corpus') as 'reader' | 'corpus',
+					suggestion_id: isReader ? c.suggestion_id : undefined
+				};
+			});
+	} catch (e) {
+		log('ballot LLM build failed — raw reader fallback:', e);
+		// fallback: raw reader candidates, reader-facing copy (no instruction text)
+		synopses = readers.slice(0, 3).map((s, i) => ({
+			key: String.fromCharCode(97 + i),
+			title: s.body.length > 90 ? `${s.body.slice(0, 87)}...` : s.body,
+			synopsis: `Reader suggestion (${s.kind === 'solution' ? 'a solution idea' : 'a future problem'}): ${s.body}`,
+			excerpt: s.body.length > 90 ? `…${s.body.slice(87)}` : '',
+			archetype: s.archetype ?? 'utility-other',
+			source: 'reader' as const,
+			suggestion_id: s.id
+		}));
 	}
 
-	const synopses = [...readerCandidates, ...topUp];
 	if (synopses.length === 0) return { ballotWeek: week, sent: false, reason: 'no candidates could be generated' };
 
-	const ballot = existing ?? (await insertBallot(week, synopses));
-	if (existing && force) {
-		// forced re-run over an existing ballot: replace its synopses by re-inserting
-		log('force ballot on existing week — sending with current synopses');
-	}
+	// decided ballots are replaced on force (re-run), fresh weeks insert new
+	const ballot = existing && force ? await updateBallotSynopses(existing.id, synopses) : await insertBallot(week, synopses);
 
 	const mail = await sendResolveEmail(`Resolve ballot ${week} — pick this week's problem`, buildBallotHtml(ballot));
-	log(`ballot ${week}: ${synopses.length} synopses (${readerCandidates.length} reader, ${topUp.length} corpus), email ${mail.sent ? 'sent' : `NOT sent — ${mail.reason}`}`);
+	log(`ballot ${week}: ${synopses.length} synopses (${synopses.filter((s) => s.source === 'reader').length} reader, ${synopses.filter((s) => s.source === 'corpus').length} corpus), email ${mail.sent ? 'sent' : `NOT sent — ${mail.reason}`}`);
 	return { ballotWeek: week, sent: mail.sent, reason: mail.reason };
 }
 
