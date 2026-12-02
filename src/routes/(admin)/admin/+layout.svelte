@@ -14,7 +14,8 @@
 		{ href: '/admin/agents', label: 'agents' },
 		{ href: '/admin/settings', label: 'settings' },
 		{ href: '/admin/features', label: 'features' },
-		{ href: '/admin/searches', label: 'searches' }
+		{ href: '/admin/searches', label: 'searches' },
+		{ href: '/admin/resolve', label: 'resolve' }
 	];
 
 	const isActive = (href: string) =>
