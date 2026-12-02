@@ -60,3 +60,8 @@ CREATE TABLE IF NOT EXISTS te9_dev.resolve_digest_log (
 -- ranked alternates) awaiting owner review before drafting
 ALTER TABLE te9_dev.resolve_posts
 	ADD COLUMN IF NOT EXISTS candidates jsonb NOT NULL DEFAULT '{}'::jsonb;
+
+-- article collection tags: corpus-grounded tags linking the article to the
+-- items its solutions were chosen from (queryable article <-> items link)
+ALTER TABLE te9_dev.resolve_posts
+	ADD COLUMN IF NOT EXISTS article_tags text[] NOT NULL DEFAULT '{}';
