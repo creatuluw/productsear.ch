@@ -265,7 +265,7 @@ interface SelectionResult {
  * + rank fusion + cross-encoder rerank) per query, and merge the hits into one
  * scored candidate pool. Every ranking signal is kept: the analysis stage
  * reads them as evidence, not as the decision. */
-async function searchCorpusPool(
+export async function searchCorpusPool(
 	problemTitle: string,
 	problemSynopsis: string
 ): Promise<{ pool: PoolCandidate[]; trail: ReasoningEntry[]; queryCount: number }> {
@@ -357,7 +357,7 @@ Write 4 diverse corpus-search queries (natural language, developer wording, diff
 /** Stage 2 — case frame. Before any candidate is judged, state what "solving
  * this problem" even means: the goal, the acceptance criteria, and the hard
  * requirements. Reused by the analysis AND the spec + prompt tabs. */
-async function deriveCaseFrame(problemTitle: string, problemSynopsis: string): Promise<{ frame: CaseFrame; trail: ReasoningEntry[] }> {
+export async function deriveCaseFrame(problemTitle: string, problemSynopsis: string): Promise<{ frame: CaseFrame; trail: ReasoningEntry[] }> {
 	let frame: CaseFrame = {
 		goal: `Give the reader a working path to: ${problemTitle}`,
 		acceptance_criteria: [
@@ -378,11 +378,12 @@ requirements — 2-4 hard constraints most readers of this problem would have (t
 			'Return JSON: {"goal":"...","acceptance_criteria":["..."],"requirements":["..."]}',
 			500
 		);
+		const clean = (v: string) => v.trim().replace(/\s+(yes|no)[.\s]*$/i, '');
 		if (res.goal) {
 			frame = {
-				goal: res.goal,
-				acceptance_criteria: res.acceptance_criteria?.slice(0, 5) ?? frame.acceptance_criteria,
-				requirements: res.requirements?.slice(0, 5) ?? frame.requirements
+				goal: clean(res.goal),
+				acceptance_criteria: res.acceptance_criteria?.slice(0, 5).map(clean) ?? frame.acceptance_criteria,
+				requirements: res.requirements?.slice(0, 5).map(clean) ?? frame.requirements
 			};
 		}
 	} catch (e) {
@@ -401,7 +402,7 @@ requirements — 2-4 hard constraints most readers of this problem would have (t
  * and judges every candidate against the case frame. Output: up to 4 picks +
  * up to 10 ranked alternates, every verdict with fit + reason. A weak pool
  * must not be padded — fewer picks beats weak picks. */
-async function analyzeCandidates(
+export async function analyzeCandidates(
 	pool: PoolCandidate[],
 	frame: CaseFrame,
 	problemTitle: string,
@@ -439,8 +440,17 @@ Below is the FULL candidate pool from corpus search (hybrid: embeddings + full-t
 - ids: copy the candidate ids EXACTLY as shown after id= — they are large integers, not positions.
 - notes: for each "picked" id, a 1-2 sentence note for the article's Solution paths tab, written for the reader and tied to the goal.
 
-CANDIDATE POOL:
+	CANDIDATE POOL:
 ${candidateTable}`;
+
+	/** LLMs use wildly different verdict vocabularies across runs ('rejected',
+	 * 'top pick', 'backup', 'discard', ...) — normalize into our three buckets. */
+	const bucketOf = (verdict: string): 'picked' | 'alternate' | 'dropped' => {
+		const w = verdict.toLowerCase();
+		if (/(pick|select|chose|chosen|shortlist|recommend)/.test(w)) return 'picked';
+		if (/(alternat|backup|reserve|runner|swap|second)/.test(w)) return 'alternate';
+		return 'dropped';
+	};
 
 	try {
 		const { data: res } = await draftJson<{
@@ -454,7 +464,8 @@ ${candidateTable}`;
 		);
 		const verdicts = res.analysis ?? [];
 		if (verdicts.length === 0) throw new Error('analysis returned no verdicts');
-		const noteById = new Map((res.notes ?? []).map((n) => [n.id, n.note]));
+		const noteList = Array.isArray(res.notes) ? res.notes : [];
+		const noteById = new Map(noteList.map((n) => [n.id, n.note]));
 		// LLMs sometimes echo the pool POSITION instead of the listing id — accept both
 		const toPick = (v: { id: number; fit: number; reason: string }, noteOverride?: string): CandidatePick | null => {
 			const c = byId.get(v.id) ?? (Number.isInteger(v.id) && v.id >= 1 && v.id <= pool.length ? pool[v.id - 1] : null);
@@ -470,12 +481,24 @@ ${candidateTable}`;
 			};
 		};
 		picked = verdicts
-			.filter((v) => v.verdict === 'picked')
+			.filter((v) => bucketOf(v.verdict) === 'picked')
+			.sort((a, b) => b.fit - a.fit)
 			.slice(0, 4)
 			.map((v) => toPick(v, noteById.get(v.id)))
 			.filter((x): x is CandidatePick => x !== null);
+		// the model judged but picked nothing worth having? promote its top-fit
+		// verdicts so the owner still gets a shortlist to react to
+		if (picked.length === 0) {
+			picked = verdicts
+				.filter((v) => v.fit >= 5)
+				.sort((a, b) => b.fit - a.fit)
+				.slice(0, 3)
+				.map((v) => toPick(v, noteById.get(v.id)))
+				.filter((x): x is CandidatePick => x !== null);
+			if (picked.length > 0) summary = `${summary} (no explicit picks — promoted top-fit verdicts)`;
+		}
 		alternates = verdicts
-			.filter((v) => v.verdict === 'alternate')
+			.filter((v) => bucketOf(v.verdict) === 'alternate' && !picked.some((p) => p.listing_id === v.id))
 			.sort((a, b) => b.fit - a.fit)
 			.slice(0, 10)
 			.map((v) => toPick(v))
@@ -505,9 +528,7 @@ Every pool id must appear exactly once.`,
 				const id = Number(m[1]);
 				if (seenIds.has(id)) continue;
 				seenIds.add(id);
-				const verdictWord = m[2].toLowerCase();
-				const verdict = verdictWord.startsWith('pick') || verdictWord.startsWith('select') ? 'picked' : verdictWord.startsWith('alt') ? 'alternate' : 'dropped';
-				verdicts.push({ id, verdict, fit: Number(m[3]), reason: m[4].trim().slice(0, 240) });
+				verdicts.push({ id, verdict: bucketOf(m[2]), fit: Number(m[3]), reason: m[4].trim().slice(0, 240) });
 			}
 			const noteMatch = text.match(/notes?:([\s\S]*)$/i);
 			const noteText = noteMatch ? noteMatch[1] : '';
@@ -528,7 +549,12 @@ Every pool id must appear exactly once.`,
 				.slice(0, 10)
 				.map(toPick)
 				.filter((x): x is CandidatePick => x !== null);
+			if (verdicts.length > 0) {
+				const maxFit = Math.max(...verdicts.map((v) => v.fit));
+				const fitScale = maxFit > 0 && maxFit <= 1.5 ? 10 : 1;
+				for (const v of verdicts) v.fit = Math.round(v.fit * fitScale);
 			summary = `plain-text analysis: ${verdicts.length} candidates judged`;
+			}
 		} catch (e2) {
 			log('plain-text analysis failed, falling back to ranking order:', e2);
 			picked = pool
@@ -538,6 +564,19 @@ Every pool id must appear exactly once.`,
 				.slice(3, 13)
 				.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 4, reason: 'fallback: ranked lower by search' }));
 		}
+	}
+	// final safety net: every path above must end with a reviewable shortlist —
+	// an empty one falls back to ranking order with honest labeling
+	if (picked.length === 0 && pool.length > 0) {
+		log('all analysis passes ended with empty picks — ranking-order fallback');
+		picked = pool
+			.slice(0, 3)
+			.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 5, reason: 'fallback: top-ranked by search (analysis came up empty)' }));
+		alternates = pool
+			.filter((c) => !picked.some((p) => p.listing_id === c.listing_id))
+			.slice(0, 10)
+			.map((c) => ({ listing_id: c.listing_id, title: c.title, url: c.url, domain: c.domain, note: c.purpose?.slice(0, 200) ?? c.title, fit: 4, reason: 'fallback: ranked lower by search' }));
+		summary = 'ranking-order fallback — analysis passes came up empty; review picks carefully';
 	}
 	return { picked, alternates, trail, summary };
 }
@@ -604,31 +643,45 @@ export async function draftArticle(postId: string): Promise<void> {
 	const synopsis = post.tabs.problem?.synopsis ?? post.title;
 	log(`drafting ${post.id} ("${post.title}") from ${picks.length} confirmed picks`);
 
-	// 1. tab 1 — problem intro + synopsis
+		/** draftText with one retry - providers flap; a second attempt usually lands. */
+	const draftTextRetry = async (system: string, user: string, maxTokens: number): Promise<string> => {
+		try {
+			return (await draftText(system, user, maxTokens)).text;
+		} catch (e) {
+			log(`first attempt failed (${String(e).slice(0, 80)}) - retrying once`);
+			return (await draftText(system, user, maxTokens)).text;
+		}
+	};
+
+// 1. tab 1 - problem intro + synopsis (plain text: JSON mode is flaky on
+	// both providers; prose needs no structured output anyway)
 	try {
-		const { data: t1 } = await draftJson<{ intro: string; synopsis: string }>(
-			`${skillGuidance}\n\nYou are writing tab 1 (the Problem) of a weekly resolve article. Problem title: "${post.title}". Working synopsis: "${synopsis}".${post.readerSourced ? '\nIMPORTANT: this topic was suggested by a reader — explicitly credit the reader community in the intro (no names; "a reader suggestion" is enough).' : ''}`,
-			'Return JSON: {"intro":"2-3 short paragraphs of problem intro, friendly colleague-over-coffee voice","synopsis":"a tight 2-3 sentence synopsis of the problem"}.',
+		const t1 = await draftTextRetry(
+			`${skillGuidance}` + `\n\n` + `You are writing tab 1 (the Problem) of a weekly resolve article. Problem title: "${post.title}". Working synopsis: "${synopsis}".` + (post.readerSourced ? `\n\n` + `IMPORTANT: this topic was suggested by a reader — explicitly credit the reader community in the intro (no names; "a reader suggestion" is enough).` : '') + `\n\n` + `Output exactly two sections, no preamble:\nINTRO: 2-3 short paragraphs, friendly colleague-over-coffee voice\nSYNOPSIS: a tight 2-3 sentence synopsis of the problem`,
+			'Write tab 1.',
 			700
 		);
+		const intro = t1.replace(/\s*SYNOPSIS:[\s\S]*$/i, '').replace(/^\s*INTRO:\s*/i, '').trim();
+		const synopsisOut = (t1.match(/SYNOPSIS:\s*([\s\S]+)$/i)?.[1] ?? '').trim();
 		trail.push({ step: 'tab 1 — problem', rationale: 'intro + synopsis drafted in te9 voice' });
 		// persist incrementally so a failed later tab still leaves content
-		await mergeTabs(postId, { problem: { intro: t1.intro, synopsis: t1.synopsis } });
+		await mergeTabs(postId, { problem: { intro: intro || synopsis, synopsis: synopsisOut || synopsis } });
 	} catch (e) {
 		log('tab 1 drafting failed:', e);
 	}
 
 	// 2. tab 2 — solution paths; notes come from the selection analysis
 	try {
-		const { data: t2 } = await draftJson<{ intro: string }>(
-			`${skillGuidance}\n\nYou are writing tab 2 (Solution paths) of the resolve article "${post.title}". ${frameContext}\nSelection analysis: ${candidates?.summary ?? ''}\nPicked items (notes already written by the analyst):\n${picks.map((p, i) => `${i + 1}. ${p.title} (${p.url}) — ${p.note}`).join('\n')}`,
-			'Return JSON: {"intro":"2 short paragraphs on the solution landscape for this problem, framing why these paths work"}.',
-			700
+		const t2 = await draftTextRetry(
+			`${skillGuidance}` + `\n\n` + `You are writing tab 2 (Solution paths) of the resolve article "${post.title}". ` + frameContext + `\n\n` + `Selection analysis: ${candidates?.summary ?? ""}` + `\n\n` + `Picked items (notes already written by the analyst):\n${picks.map((p, i) => `${i + 1}. ${p.title} (${p.url}) — ${p.note}`).join("\n")}` + `\n\n` + `Write ONLY the intro for this tab: 2 short paragraphs on the solution landscape for this problem, framing why these paths work. No preamble, no headers.`,
+			'Write the tab 2 intro.',
+			500
 		);
+
 		trail.push({ step: 'tab 2 — solution paths', picked: picks.map((p) => ({ listing_id: p.listing_id, title: p.title })), rationale: `${picks.length} owner-confirmed picks carried into the draft` });
 		await mergeTabs(postId, {
 			solutions: {
-				intro: t2.intro,
+				intro: t2,
 				items: picks
 			}
 		});
@@ -638,7 +691,7 @@ export async function draftArticle(postId: string): Promise<void> {
 
 	// 3. tab 3 — the copy-feedable spec
 	try {
-		const { text: t3 } = await draftText(
+		const t3 = await draftTextRetry(
 			`${skillGuidance}\n\nYou are writing tab 3 (The spec) of the resolve article "${post.title}". It must be a HIGH-LEVEL SPEC the reader can copy and feed to ANY LLM so the LLM can get started solving this problem in the reader's own context. ${frameContext}\nInclude: goal, constraints to state, inputs the LLM should ask for, step shape, acceptance criteria to check against, references/shape/patterns that help (mention the corpus items by name where they fit), and a short "how to adapt" note. Markdown, no preamble.`,
 			`Problem: ${post.title}. Synopsis: ${synopsis}. Solution items: ${picks.map((p) => `${p.title} — ${p.note}`).join('; ')}.`,
 			900
@@ -651,7 +704,7 @@ export async function draftArticle(postId: string): Promise<void> {
 
 	// 4. tab 4 — the "your take" grilling prompt (publish-time, stored, self-contained)
 	try {
-		const { text: t4 } = await draftText(
+		const t4 = await draftTextRetry(
 			`You are writing tab 4 ("your take") of the resolve article "${post.title}". It is a PROMPT the reader copies into THEIR OWN LLM. The prompt must be self-contained (works with zero external fetches) and must:
 1. Tell the reader's LLM to run a relentless one-question-at-a-time interview (a grilling protocol, condensed from the grill-with-docs methodology: sharpen a vague plan into a spec, one question per turn, lettered options where possible, update a running glossary of decisions, never move on until the current question is answered).
 2. Embed the reader's situation discovery: the LLM must ask about the reader's own context, constraints, stack, and expertise, then produce a spec with those wired in.
@@ -666,9 +719,20 @@ Markdown. Address the reader ("your"). No preamble before the prompt itself.`,
 		log('tab 4 drafting failed:', e);
 	}
 
-	// finalize: draft ready → email the owner
-	await setPostStatus(postId, 'draft');
+	// finalize: draft ready → email the owner — but NEVER ship an empty
+	// article: if every tab came back empty, revert to the shortlist so the
+	// owner can retry drafting (providers may have been down)
 	const done = await getPostById(postId);
+	const contentOk =
+		(done?.tabs.problem?.intro?.length ?? 0) > 40 ||
+		(done?.tabs.spec?.body?.length ?? 0) > 80 ||
+		(done?.tabs['your-take']?.prompt?.length ?? 0) > 80;
+	if (!contentOk) {
+		await setPostStatus(postId, 'shortlist');
+		log('drafting produced no usable content — reverted to shortlist for retry (no email sent)');
+		return;
+	}
+	await setPostStatus(postId, 'draft');
 	await mergeTabs(postId, {}, done?.reasoningTrail ?? trail);
 	const mail = await sendResolveEmail(
 		`Resolve draft ready — "${post.title}"`,
