@@ -112,7 +112,8 @@
 		}
 		loading = true;
 		error_ = '';
-		drawerOpen = true;
+		// the drawer stays closed during a search; the wave loader in the results
+		// area carries the busy signal instead
 		try {
 			const res = await fetch(
 				`/api/search?q=${encodeURIComponent(q)}&page=${pageNum}&src=web`
@@ -208,6 +209,14 @@
 		return `${String(d.getUTCFullYear())}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 	}
 
+	// click outside the drawer (or on its corner chip) closes it
+	function onDocClick(e: MouseEvent) {
+		if (!drawerOpen) return;
+		const t = e.target as HTMLElement | null;
+		if (t && t.closest('#system-drawer, [data-system-chip]')) return;
+		drawerOpen = false;
+	}
+
 	const totalPages = $derived(Math.max(1, Math.ceil(total / 20)));
 
 	const rowIn = (i: number) => ({
@@ -218,7 +227,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape') drawerOpen = false; }} />
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape') drawerOpen = false; }} onclick={onDocClick} />
 
 <svelte:head>
 	<title>productsear.ch — semantic tool search</title>
@@ -318,7 +327,12 @@
 				</p>
 			{/if}
 
-			{#if results.length > 0}
+			{#if loading && results.length === 0}
+				<!-- the wave gauge takes the stage while the first page is in flight -->
+				<div class="flex items-center justify-center py-20 text-2xl">
+					<WaveLoader />
+				</div>
+			{:else if results.length > 0}
 				<ul class="grid grid-cols-1 gap-x-12 xl:grid-cols-2">
 					{#each results as r, i (r.id)}
 						<li
@@ -469,8 +483,8 @@
 						type="button"
 						onclick={() => (drawerOpen = false)}
 						aria-label="close system readout"
-						class="hit rounded border border-ink/15 px-2 py-1 font-mono text-[11px] text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
-					>▾ close</button>
+						class="hit flex h-7 w-7 items-center justify-center rounded-full border border-ink/15 font-mono text-base leading-none text-ink-soft transition-colors hover:border-ink/40 hover:text-ink"
+					>×</button>
 				</div>
 
 				<p class="mt-3 mb-6 font-mono text-[11px] text-ink-faint">
@@ -485,6 +499,7 @@
 	{:else}
 		<button
 			type="button"
+			data-system-chip
 			onclick={() => (drawerOpen = true)}
 			aria-expanded={drawerOpen}
 			aria-controls="system-drawer"
