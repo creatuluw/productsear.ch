@@ -82,7 +82,7 @@
 
 API endpoint: GET https://productsear.ch/api/search?q={2-4 word noun phrase}&format=md
 
-Before searching, ask me: "Do you want to tell me a bit more about what you're looking for, or should I just search with your first message?"
+Before searching, ask me: "Do you want to tell me a bit more about what you're looking for, or should I just search with our current context?"
 If I give you context (my stack, team, constraints), use it to refine the search queries. If not, search with my keywords as-is.
 
 After searching, present results as:
@@ -303,6 +303,17 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 	<main class="mx-auto w-full max-w-[1200px] px-6 pb-16 sm:px-10 lg:px-14">
 		<form onsubmit={onSubmit} role="search" class={query ? 'pt-10' : 'pt-14 sm:pt-20'}>
 			{#if !query}
+				<!-- work with LLM — centered above the promise -->
+				<div class="mx-auto mb-6 flex justify-center">
+					<button
+						type="button"
+						onclick={() => (showLlmModal = true)}
+						class="group flex items-center gap-2 rounded-full border border-ink/12 px-3.5 py-1.5 font-mono text-[13px] text-ink-soft transition-colors duration-150 hover:border-accent hover:text-accent"
+					>
+						<span class="text-[14px]">✦</span>
+						work with LLM
+					</button>
+				</div>
 				<h2
 					class="mx-auto max-w-[19ch] text-balance text-center text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl"
 				>
@@ -352,28 +363,14 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 						</button>
 					{/each}
 				</div>
-			{/if}
-		</form>
-
-		<!-- work with LLM button + activity indicator -->
-		{#if !query}
-			<div class="mx-auto mt-4 flex max-w-[640px] items-center justify-between">
-				<button
-					type="button"
-					onclick={() => (showLlmModal = true)}
-					class="group flex items-center gap-2 rounded-full border border-ink/12 px-3.5 py-1.5 font-mono text-[13px] text-ink-soft transition-colors duration-150 hover:border-accent hover:text-accent"
-				>
-					<span class="text-[14px]">✦</span>
-					work with LLM
-				</button>
 				{#if data.llmActivity?.length}
-					<div class="flex items-center gap-2 font-mono text-[11px] text-ink-faint">
+					<div class="mt-4 flex items-center justify-center gap-2 font-mono text-[11px] text-ink-faint">
 						<span class="inline-block h-2 w-2 animate-pulse rounded-full bg-accent"></span>
 						{data.llmActivity.length} LLM search{data.llmActivity.length === 1 ? '' : 'es'} recently
 					</div>
 				{/if}
-			</div>
-		{/if}
+			{/if}
+		</form>
 
 		{#if error_}
 			<div class="mx-auto mt-8 max-w-[640px] rounded-[var(--radius)] border border-danger/25 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
@@ -639,14 +636,14 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 	{#if showLlmModal}
 		<button type="button" class="fixed inset-0 z-40 bg-ink/40 backdrop-blur-sm" onclick={() => (showLlmModal = false)} aria-label="close modal"></button>
 		<div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-			<div class="w-full max-w-[560px] rounded-xl border border-ink/15 bg-surface p-6 shadow-xl">
+			<div class="w-full max-w-[760px] rounded-xl border border-ink/15 bg-surface p-7 shadow-xl">
 				<div class="flex items-center justify-between">
 					<h2 class="font-mono text-sm font-semibold text-ink">work with LLM</h2>
 					<button type="button" onclick={() => (showLlmModal = false)} class="text-ink-faint transition-colors hover:text-ink">✕</button>
 				</div>
 				<p class="mt-2 text-[13px] leading-relaxed text-ink-soft">Copy this prompt into your LLM - it will search this site via the API and present the best matches for your problem.</p>
-				<div class="mt-4 rounded-lg border border-ink/15 bg-canvas p-4">
-					<pre class="max-h-[320px] overflow-y-auto whitespace-pre-wrap font-mono text-[12px] leading-relaxed text-ink-soft">{llmPrompt}</pre>
+				<div class="mt-4 rounded-lg border border-ink/15 bg-canvas p-5">
+					<pre class="max-h-[440px] overflow-y-auto whitespace-pre-wrap font-mono text-[12.5px] leading-relaxed text-ink-soft">{llmPrompt}</pre>
 				</div>
 				<div class="mt-4 flex items-center gap-3">
 					<button type="button" onclick={copyLlmPrompt} class="rounded-md bg-ink px-4 py-2 font-mono text-xs font-semibold text-canvas transition-colors hover:bg-ink/80">{llmCopied ? 'copied ✓' : 'copy prompt'}</button>
