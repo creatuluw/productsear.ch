@@ -101,6 +101,7 @@ export async function hybridSearch(
 		tags: string | null;
 		purpose: string | null;
 		category: string | null;
+		raindrop_created_at: string | null;
 		markdown: string | null;
 		vec_distance: number | null;
 		text_rank: number | null;
