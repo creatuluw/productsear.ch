@@ -21,7 +21,8 @@
 		height: 1em;
 		max-width: 100%;
 		overflow: hidden;
-		font-size: 0.875em;
+		font-size: 0.6em;
+		letter-spacing: 0.4em;
 		line-height: 1;
 		user-select: none;
 	}

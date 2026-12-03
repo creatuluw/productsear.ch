@@ -344,7 +344,7 @@
 
 			{#if loading && results.length === 0}
 				<!-- the wave gauge takes the stage while the first page is in flight -->
-				<div class="flex items-center justify-center py-20 text-2xl">
+				<div class="mt-10 flex items-center justify-center text-3xl tracking-[0.3em]">
 					<WaveLoader />
 				</div>
 			{:else if results.length > 0}
