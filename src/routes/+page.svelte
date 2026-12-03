@@ -158,6 +158,11 @@
 		debounce = setTimeout(() => runSearch(), 500);
 	}
 
+	function autoGrow(el: HTMLTextAreaElement) {
+		el.style.height = 'auto';
+		el.style.height = Math.min(el.scrollHeight, 20 * 16) + 'px';
+	}
+
 	function onSubmit(e: SubmitEvent) {
 		e.preventDefault();
 		pageNum = 1;
@@ -287,16 +292,18 @@
 			<!-- the morph: one element, two shapes. Hero = boxed, centered, 640px.
 				Searching = the original full-width blue underline. -->
 			<div class="morph-box relative mx-auto mt-8 {query ? 'max-w-none' : 'max-w-[640px]'}">
-				<input
+				<textarea
 					bind:value={query}
-					oninput={onInput}
+					oninput={(e) => { query = e.currentTarget.value; onInput(); autoGrow(e.currentTarget); }}
+					onfocus={(e) => autoGrow(e.currentTarget)}
 					placeholder="search the listings — problem shape, not sentences"
 					autocomplete="off"
 					spellcheck="false"
-					class="morph-input w-full bg-transparent pr-10 font-medium tracking-[-0.01em] text-ink outline-none placeholder:text-ink-faint/70 {query
+					rows="1"
+					class="morph-input w-full resize-none overflow-y-auto bg-transparent pr-10 font-medium tracking-[-0.01em] text-ink outline-none placeholder:text-ink-faint/70 {query
 						? 'rounded-none border-0 border-b-2 border-ink px-0 py-3 text-2xl focus:border-accent'
 						: 'rounded-[var(--radius)] border border-ink/25 px-5 py-3.5 text-lg focus:border-accent'}"
-					style="caret-color: var(--color-accent)"
+					style="caret-color: var(--color-accent); min-height: 3.5rem; max-height: 20rem;"
 				/>
 				{#if query}
 					<button
