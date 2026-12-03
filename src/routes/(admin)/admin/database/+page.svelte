@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { Database, ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { Database, ChevronLeft, ChevronRight, Search } from 'lucide-svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -8,21 +7,12 @@
 	const inputClass =
 		'rounded-md border border-ink/15 bg-canvas px-3 py-2 text-sm outline-none transition-colors focus:border-accent';
 
-	function pick(e: Event) {
-		const table = (e.currentTarget as HTMLSelectElement).value;
-		if (table) goto(`/admin/database?table=${encodeURIComponent(table)}`);
+	function tableUrl(table: string): string {
+		return `/admin/database?table=${encodeURIComponent(table)}`;
 	}
 
-	function goToPage(p: number) {
-		const url = new URL(page_url());
-		url.searchParams.set('page', String(p));
-		goto(url.pathname + url.search);
-	}
-
-	function page_url() {
-		return typeof window !== 'undefined'
-			? `${window.location.pathname}${window.location.search}`
-			: `/admin/database?table=${encodeURIComponent(data.table)}`;
+	function pageUrl(p: number): string {
+		return `/admin/database?table=${encodeURIComponent(data.table)}&page=${p}${data.q ? `&q=${encodeURIComponent(data.q)}` : ''}`;
 	}
 
 	function cellValue(v: unknown): string {
@@ -32,8 +22,7 @@
 	}
 
 	function isLong(v: unknown): boolean {
-		const s = cellValue(v);
-		return s.length > 60;
+		return cellValue(v).length > 60;
 	}
 </script>
 
@@ -51,9 +40,17 @@
 </header>
 
 <!-- table picker -->
-<div class="mb-6 flex items-center gap-3">
+<div class="mb-6 flex flex-wrap items-center gap-4">
 	<label class="font-mono text-[11px] uppercase tracking-wider text-ink-faint" for="table-select">table</label>
-	<select id="table-select" class={inputClass + ' max-w-[320px]'} value={data.table} onchange={pick}>
+	<select
+		id="table-select"
+		class="max-w-[320px] rounded-md border border-ink/15 bg-canvas px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
+		value={data.table}
+		onchange={(e) => {
+			const v = (e.currentTarget as HTMLSelectElement).value;
+			if (v) window.location.href = tableUrl(v);
+		}}
+	>
 		<option value="" disabled>select a table…</option>
 		{#each data.tables as t (t)}
 			<option value={t}>{t}</option>
@@ -65,6 +62,31 @@
 </div>
 
 {#if data.table && data.columns.length > 0}
+	<!-- search bar -->
+	<form
+		method="GET"
+		action="/admin/database"
+		class="mb-5 flex items-center gap-3"
+	>
+		<input type="hidden" name="table" value={data.table} />
+		<div class="relative flex-1 max-w-[420px]">
+			<Search size={15} class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
+			<input
+				type="text"
+				name="q"
+				value={data.q}
+				placeholder="Search all text columns…"
+				class="w-full rounded-md border border-ink/15 bg-canvas pl-9 pr-3 py-2 text-sm outline-none transition-colors focus:border-accent"
+			/>
+		</div>
+		<button type="submit" class="rounded-md bg-accent px-4 py-2 font-mono text-xs font-semibold text-canvas transition-colors hover:bg-accent-hover">
+			search
+		</button>
+		{#if data.q}
+			<a href={tableUrl(data.table)} class="font-mono text-[11px] text-ink-faint hover:text-accent transition-colors">clear</a>
+		{/if}
+	</form>
+
 	<!-- data table -->
 	<div class="overflow-x-auto rounded-lg border border-ink/15 bg-surface shadow-sm">
 		<table class="w-full text-left text-[13px]">
@@ -96,23 +118,21 @@
 	<!-- pagination -->
 	{#if data.pageCount > 1}
 		<div class="mt-4 flex items-center gap-2">
-			<button
-				type="button"
-				class="inline-flex items-center gap-1 rounded-md border border-ink/15 px-3 py-1.5 font-mono text-[11px] text-ink-soft transition-colors hover:bg-ink/5 disabled:opacity-30"
-				disabled={data.page <= 1}
-				onclick={() => goToPage(data.page - 1)}
-			>
-				<ChevronLeft size={13} /> prev
-			</button>
+			{#if data.page > 1}
+				<a href={pageUrl(data.page - 1)} class="inline-flex items-center gap-1 rounded-md border border-ink/15 px-3 py-1.5 font-mono text-[11px] text-ink-soft transition-colors hover:bg-ink/5">
+					<ChevronLeft size={13} /> prev
+				</a>
+			{:else}
+				<span class="inline-flex items-center gap-1 rounded-md border border-ink/15 px-3 py-1.5 font-mono text-[11px] text-ink-faint opacity-40"><ChevronLeft size={13} /> prev</span>
+			{/if}
 			<span class="font-mono text-[11px] text-ink-faint">page {data.page} of {data.pageCount}</span>
-			<button
-				type="button"
-				class="inline-flex items-center gap-1 rounded-md border border-ink/15 px-3 py-1.5 font-mono text-[11px] text-ink-soft transition-colors hover:bg-ink/5 disabled:opacity-30"
-				disabled={data.page >= data.pageCount}
-				onclick={() => goToPage(data.page + 1)}
-			>
-				next <ChevronRight size={13} />
-			</button>
+			{#if data.page < data.pageCount}
+				<a href={pageUrl(data.page + 1)} class="inline-flex items-center gap-1 rounded-md border border-ink/15 px-3 py-1.5 font-mono text-[11px] text-ink-soft transition-colors hover:bg-ink/5">
+					next <ChevronRight size={13} />
+				</a>
+			{:else}
+				<span class="inline-flex items-center gap-1 rounded-md border border-ink/15 px-3 py-1.5 font-mono text-[11px] text-ink-faint opacity-40">next <ChevronRight size={13} /></span>
+			{/if}
 		</div>
 	{/if}
 {:else if data.table}
