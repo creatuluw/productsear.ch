@@ -75,6 +75,7 @@
 	// system drawer: engine-room readout (vital signs + retrieval method) —
 	// auto-opens while a search executes, auto-hides when results are returned
 	let drawerOpen = $state(false);
+	let searchEl: HTMLTextAreaElement | null = $state(null);
 	let showLlmModal = $state(false);
 	let llmCopied = $state(false);
 
@@ -183,7 +184,13 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 
 	function autoGrow(el: HTMLTextAreaElement) {
 		el.style.height = 'auto';
-		el.style.height = Math.min(el.scrollHeight, 20 * 16) + 'px';
+		const cs = getComputedStyle(el);
+		const lineH = parseFloat(cs.lineHeight) || 28;
+		const padV = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+		const maxH = Math.ceil(lineH * 10 + padV); // cap = 10 rows: scrollbar never shows before that
+		el.style.maxHeight = maxH + 'px';
+		el.style.height = Math.min(el.scrollHeight, maxH) + 'px';
+		el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
 	}
 
 	function onSubmit(e: SubmitEvent) {
@@ -223,7 +230,10 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 	});
 
 	onMount(() => {
-		if (query.trim()) runSearch();
+		if (query.trim()) {
+			runSearch();
+			if (searchEl) autoGrow(searchEl);
+		}
 	});
 
 	// ts_headline often echoes the title back; showing both is noise.
@@ -327,6 +337,7 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 				Searching = the original full-width blue underline. -->
 			<div class="morph-box relative mx-auto mt-8 {query ? 'max-w-none' : 'max-w-[640px]'}">
 				<textarea
+					bind:this={searchEl}
 					bind:value={query}
 					oninput={(e) => { query = e.currentTarget.value; onInput(); autoGrow(e.currentTarget); }}
 					onfocus={(e) => autoGrow(e.currentTarget)}
@@ -334,10 +345,10 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 					autocomplete="off"
 					spellcheck="false"
 					rows="1"
-					class="morph-input w-full resize-none overflow-y-auto bg-transparent pr-10 font-medium tracking-[-0.01em] text-ink outline-none placeholder:text-ink-faint/70 {query
+					class="morph-input w-full resize-none overflow-y-hidden bg-transparent pr-10 font-medium tracking-[-0.01em] text-ink outline-none placeholder:text-ink-faint/70 {query
 						? 'rounded-none border-0 border-b-2 border-ink px-0 py-3 text-2xl focus:border-accent'
-						: 'rounded-[var(--radius)] border border-ink/25 px-5 py-3.5 text-lg focus:border-accent'}"
-					style="caret-color: var(--color-accent); min-height: 3.5rem; max-height: 20rem;"
+						: 'rounded-[var(--radius)] border border-ink/25 px-5 py-3.5 text-lg focus:border-b-2 focus:border-b-accent'}"
+					style="caret-color: var(--color-accent); min-height: 3.5rem;"
 				/>
 				{#if query}
 					<button
@@ -347,6 +358,7 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 							query = '';
 							pageNum = 1;
 							runSearch(true);
+							if (searchEl) autoGrow(searchEl);
 						}}
 						class="hit absolute right-0 top-1/2 -translate-y-1/2 p-2 font-mono text-lg text-ink-faint transition-colors hover:text-ink"
 					>×</button>
