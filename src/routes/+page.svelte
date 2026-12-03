@@ -152,6 +152,8 @@
 
 	function onInput() {
 		if (debounce) clearTimeout(debounce);
+		if (query.trim().length >= 3) loading = true;
+		else loading = false;
 		pageNum = 1;
 		debounce = setTimeout(() => runSearch(), 500);
 	}
