@@ -3,6 +3,7 @@ type: Decision
 title: "Receipt-card OG images: hand-built SVG + @resvg/resvg-js (replaces broken-outside-Vercel @vercel/og)"
 description: Context
 tags: [feed, the-drum, og-images, receipt-cards, rendering, slice-d]
+resource: src/lib/server/og.ts
 status: accepted
 timestamp: "2026-11-06T20:33:40.064Z"
 ---

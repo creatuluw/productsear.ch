@@ -150,6 +150,18 @@ timestamp: "2026-11-10T11:36:05.690Z"
         ├── embed-new-bookmarks.yml [daily cron: embed new bookmarks]
         └── feed-draw.yml [daily 05:03 UTC cron (= 06:03 Amsterdam CET / 07:03 CEST): cadence-gated drum draw → approval email]
 `,
+  "close-match-band-structurally-gated-by-strong.md": `---
+type: Learning
+title: Close-match band structurally gated by strong matches
+description: The close-matches tier only renders when at least one strong match exists, so gibberish queries can never surface close-band results (verified 0/0 in prod). Any
+tags: [search, invariant]
+timestamp: "2026-12-02T16:21:58.043Z"
+---
+
+# Close-match band structurally gated by strong matches
+
+The close-matches tier only renders when at least one strong match exists, so gibberish queries can never surface close-band results (verified 0/0 in prod). Any future change to the gate must preserve this invariant: noise alone must not populate the close band.
+`,
   "decisions/adapt-every-public-surface-for-touch-mobile.md": `---
 type: Decision
 title: Adapt every public surface for touch/mobile — rethink, don't scale
@@ -1554,7 +1566,7 @@ timestamp: "2026-11-07T11:19:56.309Z"
   "decisions/hybrid-semantic-search-stack-pgvector-tsvector.md": `---
 type: Decision
 title: "Hybrid semantic search stack: pgvector + tsvector with RRF fusion"
-description: Context
+description: "**Context.** The founding search-stack decision: pgvector + tsvector fused with RRF in one SQL query. Since evolved — Voyage embeddings, cross-encoder rerank with relevance floor + close-match band, per-side top-k fusion with OR-folded lexemes; Ask/RAG removed."
 tags: [search, rag, architecture, stack, pgvector, postgres]
 resource: src/lib/server/search.ts
 status: accepted
@@ -1574,6 +1586,16 @@ productsear.ch needs semantic search and RAG ("ask") over ~2,270 existing bookma
 - **One searchable text blob** (title + tags + excerpt + \`bookmark_analysis.purpose/how_to_use/relevance\` + content snippet) feeds *both* the embedding and the tsvector, so semantic and keyword signals cover identical ground.
 - **OpenAI \`text-embedding-3-small\` (1536-dim)** for embeddings, **\`gpt-4o-mini\`** for RAG, streamed via the **Vercel \`ai\` SDK**.
 
+## The stack as it stands (2026-12 — verified against \`src/lib/server/search.ts\`)
+
+The Postgres-only architecture above held; three layers evolved on top of it (each with its own ADR):
+
+- **Embeddings**: Voyage \`voyage-4-large\` at **1024 dims** ([the Voyage ADR](embedding-provider-voyage-voyage-4-large-1024-dim.md)) — the OpenAI 1536-dim choice was superseded on 2026-07-04.
+- **Cross-encoder rerank on top of RRF**: the fused RRF list is only a *candidate pool* (\`RERANK_POOL = 50\`); Voyage \`rerank-3-lite\` re-scores every candidate (page content included, first 4000 chars), and a **calibrated relevance floor (0.45)** decides what is a match — \`total\` counts only entries that cleared the floor. A **close-match band** \`[0.36, 0.45)\` surfaces labeled runners-up under the strong results, but only when at least one strong match exists, so nonsense queries can never surface anything. See [the reranking ADR](adopt-cross-encoder-reranking-voyage-rerank-2-5.md) and [the search-upgrade ADR](search-upgrade-rerank-3-lite-close-match-rrf.md).
+- **Per-side top-k fusion with OR-folded lexemes**: the lexical half no longer ranks the whole corpus with \`ts_rank\` (empty halves ranked everything 0 and tie-breaks promoted junk into the pool). Each side contributes its own **top-100** (\`SIDE_K\`), \`plainto_tsquery\` lexemes are **OR-folded** (\`&\` → \`|\`) so sentence queries still match, and the two lists are fused with a **FULL OUTER JOIN** — a doc found by only one side earns only that side's RRF contribution (k = 60).
+- **Resilience**: if the rerank call fails, search falls back to RRF order (\`poolLimited\` flagged) rather than erroring; the relevance floor is overridable per call (the Resolve recall stage casts a wider net — analysis filters quality there, not the floor).
+- **Ask/RAG is gone** — the site is search-only ([the Ask-mode removal](remove-ask-mode-productsear-ch-becomes-search-only.md)).
+
 ## Alternatives considered
 - **Separate vector DB** (Pinecone/Qdrant/Weaviate): rejected — extra infra for 2.3k rows where an in-PG HNSW scan is sub-ms. Postgres already holds the source data.
 - **ParadeDB**: rejected as unnecessary given pgvector + native \`tsvector\` already cover the hybrid need.
@@ -1583,17 +1605,18 @@ productsear.ch needs semantic search and RAG ("ask") over ~2,270 existing bookma
 Keep everything in the Postgres you already have; fuse signals in SQL rather than in app code; isolate the LLM/embedding provider behind a thin seam so it can be swapped without touching search/RAG logic. At 2.3k rows exact/HNSW scan is sub-ms, so a dedicated vector store is pure overhead.
 
 ## Consequences
-- Two API routes: \`/api/search\` (hybrid RRF) and \`/api/ask\` (streaming RAG with citations).
+- Two API routes at adoption: \`/api/search\` (hybrid RRF) and \`/api/ask\` (streaming RAG with citations) — \`/api/ask\` was retired with Ask mode; \`/api/search\` remains, now also serving markdown output (\`?format=md\` / \`Accept: text/markdown\`) for LLM clients.
 - \`bookmark_embeddings\` table (pgvector) + HNSW + GIN indexes required (migration shipped).
 - A resumable backfill script (\`scripts/embed-bookmarks.ts\`) must run once (~1 min, ~$0.02) before live search works.
-- Search/ask return a clear "OPENAI_API_KEY not set" error until a real key is configured — the wiring is verified end-to-end but live run is gated on a key.
+- Search/ask returned a clear "OPENAI_API_KEY not set" error until a real key was configured — historical gate; the live providers are now Voyage (embeddings + rerank) via \`VOYAGE_API_KEY\`.
 
 ## Source
-- \`research_semantic_search/research_report.md\` — research backing the choice
-- \`src/lib/server/search.ts\` — hybrid RRF query
-- \`src/lib/server/rag.ts\` — streaming RAG
+- \`research_semantic_search/research_report.md\` — research backing the choice (historical)
+- \`src/lib/server/search.ts\` — hybrid RRF query + rerank floor/close-match tiers
+- \`src/lib/server/rerank.ts\` — Voyage cross-encoder client (added post-adoption)
 - \`scripts/embed-bookmarks.ts\` — resumable backfill
-- \`scripts/migration.sql\` — pgvector + indexes
+- \`scripts/migration.sql\` / \`scripts/migration-voyage-1024.sql\` — pgvector + indexes, then the 1024-dim rebuild
+- \`scripts/calibrate-floor.ts\` — floor/ceiling recalibration after any rerank model change
 `,
   "decisions/index.md": `# Decisions
 
@@ -1658,13 +1681,14 @@ _Major decisions and direction shifts (ADRs) will be listed here._
 - [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](./home-search-redesigned-to-the-catalog.md) - **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/routes/+page.svelte\` a
 - [Reader-driven topic sourcing with explicit reader credit](./reader-driven-topic-sourcing.md) - Weekly ballot topics are sourced from readers (with machine top-up), rather than being generated purely by the owner or algorithm. Reader-sourced topics must be
 - [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](./old-styling-kept-home-page-is-two-state-catalog.md) - **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa
-- [Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion](./search-upgrade-rerank-3-lite-close-match-tier-or-folded-lexi.md) - Context
+- [Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion](./search-upgrade-rerank-3-lite-close-match-tier-or.md) - Context
 `,
   "decisions/machine-readout-console-identity-for-view-llm.md": `---
 type: Decision
 title: Machine-readout console identity for ?view=llm surfaces
 description: Context
 tags: [frontend, design, llms-view, css]
+resource: src/app.css
 status: accepted
 timestamp: "2026-11-03T09:30:39.301Z"
 ---
@@ -1722,6 +1746,7 @@ type: Decision
 title: Product-search corpus pipeline is self-contained in productsear.ch
 description: Context
 tags: [pipeline, architecture, self-containment, ingestion]
+resource: .github/workflows/embed-new-bookmarks.yml
 status: accepted
 timestamp: "2026-11-06T10:17:03.275Z"
 ---
@@ -1757,6 +1782,7 @@ type: Decision
 title: Reader-driven topic sourcing with explicit reader credit
 description: Weekly ballot topics are sourced from readers (with machine top-up), rather than being generated purely by the owner or algorithm. Reader-sourced topics must be
 tags: [sourcing, digest, provenance]
+resource: src/lib/server/resolve/pipeline.ts
 timestamp: "2026-12-02T11:12:05.775Z"
 ---
 
@@ -1771,6 +1797,7 @@ type: Decision
 title: "Receipt-card OG images: hand-built SVG + @resvg/resvg-js (replaces broken-outside-Vercel @vercel/og)"
 description: Context
 tags: [feed, the-drum, og-images, receipt-cards, rendering, slice-d]
+resource: src/lib/server/og.ts
 status: accepted
 timestamp: "2026-11-06T20:33:40.064Z"
 ---
@@ -1808,6 +1835,7 @@ type: Decision
 title: Redesign The Drum /feed around the nine Gestalt principles
 description: "**Context.** The \`/feed\` page (The Drum, [[pages/entities/the-drum-feed]]) had shipped as a functional column of hairline-separated rows: unbounded cards with f"
 tags: [design, frontend, feed, the-drum]
+resource: src/routes/feed/+page.svelte
 status: accepted
 timestamp: "2026-11-06T20:56:48.699Z"
 ---
@@ -2426,7 +2454,7 @@ The "your take" prompt is **derived at publish time and stored**. The drafting L
 - No tab-4 LLM endpoint is required; the prompt is inert stored content.
 - Unblocks the methodology-distribution question: the stored prompt can embed the grill-with-docs instructions directly.
 `,
-  "decisions/search-upgrade-rerank-3-lite-close-match-tier-or-folded-lexi.md": `---
+  "decisions/search-upgrade-rerank-3-lite-close-match-rrf.md": `---
 type: Decision
 title: "Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion"
 description: Context
@@ -2975,7 +3003,7 @@ okf_version: "0.2"
 <!-- wiki-nav:start -->
 ## Navigation map
 
-Auto-generated detailed index of every docs/wiki/ concept — the map the LLM uses to locate information. 323 concept(s). Regenerated on init and on wiki_mark_synced. Generated 2026-12-02T16:07:32.329Z.
+Auto-generated detailed index of every docs/wiki/ concept — the map the LLM uses to locate information. 332 concept(s). Regenerated on init and on wiki_mark_synced. Generated 2026-12-02T16:21:42.168Z.
 
 Each entry: [title](concept-id.md) — description. Links are clickable in /wiki; pass the concept-id (link target minus .md) to wiki_get.
 
@@ -3002,6 +3030,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Impeccable pattern one-pager (P3)](pages/artifacts/impeccable-pattern-one-pager-p3.md) — The **pattern one-pager** is the P3 gate deliverable of the impeccable design-studio redesign: a single self-contained HTML page showing the "80% base" layout f
 - [insert-missing-repos-active-30d.sql](pages/artifacts/insert-missing-repos-active-30d-sql.md) — What is it?
 - [productsear.ch promo video](pages/artifacts/productsear-ch-promo-video.md) — An animated ~6-scene promo MP4 that introduces productsear.ch: semantic bookmark search via hybrid retrieval ([[hybrid-search-via-reciprocal-rank-fusion]]) plus
+- [Search quality research report (2026-12)](pages/artifacts/search-quality-research-report-2026-12.md) — \`docs/research/search-quality-research-2026-12.md\` — diagnosis of the 1-hit failure plus ranked upgrade path: (1) rerank-2.5-lite → rerank-3-lite (drop-in, floo
 - [Spotlight hand-off document (HANDOFF.md)](pages/artifacts/spotlight-hand-off-document-handoff-md.md) — \`docs/write-up-examples/HANDOFF.md\` is the cold-start pickup document for the Spotlight build: goal (admin search → promote → LLM draft in one of 16 formats → e
 - [Spotlight write-up examples (16 formats)](pages/artifacts/spotlight-write-up-examples-16-formats.md) — What it is
 - [The Drum feed spec](pages/artifacts/the-drum-feed-spec.md) — **The Drum feed spec** — the formal, converged specification for the [The Drum feed](../entities/the-drum-feed.md) entity, committed at \`docs/specs/the-drum.md\` after the 15-turn diverge/con
@@ -3014,6 +3043,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Search and LLM discovery layer](pages/concepts/search-and-llm-discovery-layer.md) — The site-wide layer that makes productsear.ch findable and legible to three machine audiences — search-engine crawlers, AI answer-engine crawlers/agents, and so
 - [Spotlight write-up format taxonomy](pages/concepts/spotlight-write-up-format-taxonomy.md) — Editorial catalog of 16 write-up structures in 4 families for promoting database listings: A) single-listing (Teardown, First-Run Guide, Curator's Note, Comebac
 - [URL-driven search state](pages/concepts/url-driven-search-state.md) — What is it?
+- [Validity gate for article selections](pages/concepts/validity-gate-for-article-selections.md) — A shortlist is \`valid=true\` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated live: a run failed with
 - [Admin console (/admin)](pages/entities/admin-console-admin.md) — What it is
 - [Admin feed console (/admin/feed)](pages/entities/admin-feed-console-admin-feed.md) — What it is
 - [API ask endpoint](pages/entities/api-ask-endpoint.md) — What is it?
@@ -3039,6 +3069,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [repo-scan pipeline](pages/entities/repo-scan-pipeline.md) — One-off checkpointed Node pipeline (\`.archive/repo-scan/\`) that matched all 4,224 bookmarks against open-source GitHub repos — provenance for the digital-products repo index
 - [Rerank service](pages/entities/rerank-service.md) — \`src/lib/server/rerank.ts\` — a thin client for the Voyage \`rerank-2.5-lite\` cross-encoder rerank API.
 - [Resolve content pipeline](pages/entities/resolve-content-pipeline.md) — New feature surface at \`/resolve\` (soft-launched, nav-hidden). Weekly loop: Monday ballot email (5 synopses) → click → background LLM draft (te9-writing + unslo
+- [resolve_posts article selection schema](pages/entities/resolve-posts-article-selection-schema.md) — Each article row stores: \`article_tags\` (text[], the article↔item collection key), \`candidates\` jsonb ({frame, picked[] with listing_id/fit/reason, alternates[]
 - [Resolve selection funnel (three-stage shortlist algorithm)](pages/entities/resolve-selection-funnel-three-stage-shortlist.md) — The resolve feature's tab-2 selection is a three-stage funnel running frame-first: case frame → frame-aimed recall (LLM queries + tag-anchored searches) → analyst verdicts with a validity gate and article collection tags.
 - [Search diagnostics](pages/entities/search-diagnostics.md) — Search-quality diagnostic tooling shipped with the 2026-11-01 rerank fix: a trace script for the retrieval stages, a debug env flag for the rerank stage, and a 
 - [Search logging (search_logs)](pages/entities/search-logging-search-logs.md) — What it is
@@ -3110,6 +3141,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [Resolve visual identity — distinct editorial target, reached via a design-variant pass](decisions/resolve-visual-identity-variant-pass.md) — Resolve targets a distinct editorial identity (magazine/blog reading experience) inside the site's token system, but the base build ships on the existing warm-paper tokens; the distinct identity is achieved in a post-launch design-variant pass once real articles exist.
 - [Your take prompt embeds a self-contained grilling protocol](decisions/resolve-your-take-protocol-embedded.md) — The stored "your take" prompt carries a condensed interview/spec protocol inline, self-contained and fetch-free, condensed from the grill-with-docs skill on the skills volume.
 - [Your take prompt derived at publish time and stored with the article](decisions/resolve-your-take-stored.md) — The drafting LLM derives the "your take" grilling prompt during drafting; the owner reviews and edits it on the draft surface before approval; it ships as tab-4 content in resolve_posts jsonb.
+- [Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion](decisions/search-upgrade-rerank-3-lite-close-match-tier-or.md) — Context
 - [Serve the LLM usage guide at /skill.md and distill it into the llms-view preamble](decisions/serve-the-llm-usage-guide-at-skill-md-and-distill.md) — Context
 - [Set up utobo as transactional email sender for productsear.ch; DMARC downgraded to p=none (temporarily)](decisions/set-up-utobo-as-transactional-email-sender.md) — Context
 - [Shift visual design to instrument-grade precision-tool system (OKLCH)](decisions/shift-visual-design-to-instrument-grade-precision.md) — Context
@@ -3231,6 +3263,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [In a FROM list, JOIN binds tighter than comma — put set-returning functions last](learnings/in-a-from-list-join-binds-tighter-than-comma-put.md) — **The gotcha (2026-11-06, Ambition Path query):** when a FROM list mixes comma joins and explicit JOINs, Postgres parses the JOIN as binding tighter than the co
 - [Interactive login has read-only access to project writes](learnings/interactive-login-has-read-only-access-to-project.md) — The user's interactive \`railway login\` could read the project but not write (volumes, variables) — this appears to be a workspace-role or plan restriction, not
 - [Interview brevity refinement: bare lettered options, no prose — "way too complex"](learnings/interview-brevity-refinement-bare-lettered.md) — **The refinement (2026-11-06, magazine-feed brainstorm round 2):** the lettered-options interview format from [[rules/interview-questions-ship-with-lettered-opt
+- [Lexical half of search breaks on sentence queries due to plainto_tsquery AND](learnings/lexical-half-of-search-breaks-on-sentence-queries.md) — \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion
 - [LLM helper return shapes: draftJson/draftText](learnings/llm-helper-return-shapes-draftjson-drafttext.md) — \`draftJson\` and \`draftText\` return \`{ data | text, provider }\` wrappers, not raw strings/values. Code consuming them directly as strings/objects breaks at type-
 - [LLM JSON output size correlates with malformed payload rate](learnings/llm-json-output-size-correlates-with-malformed.md) — Provider flakiness (z.ai/gateway) hits long JSON-mode outputs hardest. Shrinking JSON output (shorter per-candidate reasons) reduced malformed payloads. The fun
 - [LLM-output robustness layers in analyst parsing](learnings/llm-output-robustness-layers-in-analyst-parsing.md) — Analyst LLM responses are normalized defensively: verdict-vocabulary bucketing ("rejected"/"top pick"/"backup"), 0–1 vs 0–10 fit-scale normalization, ordinal-id
@@ -3242,8 +3275,10 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [MCP server names in .pi/mcp.json forbid dots — name them with letters/digits/_/- only](learnings/mcp-server-names-no-dots.md) — The dot gotcha (found 2026-11-05): pi rejects MCP server names containing characters outside \`[A-Za-z0-9_-]\`. The project's \`.pi/mcp.json\` named its database se
 - [Multiple recap sessions can share one wiki](learnings/multiple-recap-sessions-can-share-one-wiki.md) — A parallel session (homepage-variant work) writes to the same docs/wiki/. When cleaning filename-length warnings, only touch files owned by your own session (e.
 - [Negative synthetic ids for manual bookmarks-table inserts (never collide with the external sync)](learnings/negative-synthetic-ids-for-manual-bookmarks-table.md) — **The convention (set 2026-11-06):** when manually inserting rows into \`te9_dev.bookmarks\` (normally an external-sync mirror), use **negative synthetic ids**: \`
+- [NULL article_tags from JSON.stringify(undefined)](learnings/null-article-tags-from-json-stringify-undefined.md) — Crash root cause: passing \`JSON.stringify(undefined)\` into an \`array_agg\` over an empty set yields NULL \`article_tags\`. Fixed with a COALESCE fallback. When agg
 - [Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format](learnings/old-format-ballots-may-be-re-sent-verbatim-only.md) — The expanded 3-option ballot format (synopsis + excerpt per candidate) only applies to ballots generated after the format rewrite. Old ballots already in the in
 - [opacity-0 elements still occupy layout space — closed tipboxes caused 54px of phantom overflow](learnings/opacity-0-elements-still-occupy-layout-space.md) — Discovered 2026-11-06 while probing 54px of hidden horizontal overflow on 390px phones: the three closed tipboxes were hidden with \`opacity: 0\` but kept their f
+- [ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options](learnings/paradedb-pg-search-and-voyage-rerank-3-are-the.md) — ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-ar
 - [Phantom-module imports are the recurring build failure mode](learnings/phantom-module-imports-are-the-recurring-build.md) — Multiple modules (rejectPost in queries, the scheduler's imports) were written against functions that don't exist in this codebase. Always verify query/helper n
 - [pi reads project MCP config from .pi/mcp.json — root .mcp.json is ignored](learnings/pi-project-mcp-config-location.md) — The gotcha (found 2026-11-06 while debugging why \`/mcp\` showed no servers):
 - [pi loads every standalone .md in .agents/skills/ as a skill named after its parent dir; slash commands live in .pi/prompts/](learnings/pi-skill-name-fallback-and-prompts-dir.md) — Two related facts about how pi loads project-level agent config, discovered 2026-11-06 while fixing a \`commands\` collision warning:
@@ -3273,7 +3308,7 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [resolve public-surface decision pending: soft launch recommended](learnings/resolve-soft-launch-posture-pending.md) — The Griller recommendation for resolve's launch posture is option (b): standalone \`/resolve\` route with its own RSS, sitemap, and llms.txt discovery wiring, but
 - [Search Demand Memo is the unique differentiator](learnings/search-demand-memo-is-the-unique-differentiator.md) — Of the 16 spotlight formats, only the Search Demand Memo (C3) can't be replicated by competitors — it's built from the \`search_logs\` table, which only this proj
 - [Search logging must be fire-and-forget](learnings/search-logging-must-be-fire-and-forget.md) — Logging inserts into the search path follow the same contract as the existing \`search_misses\` insert: never awaited, never thrown into the caller — a logging fa
-- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](learnings/search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md) — Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow" 
+- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](learnings/search-quality-research-dec-2026-rerank-3-drop-in.md) — Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow" 
 - [SearchResult already carries url](learnings/searchresult-already-carries-url.md) — \`SearchResult\` includes a \`url\` field, so seeds don't need a second query to link picks — simplifies seed code.
 - [SELECT DISTINCT ... ORDER BY random() is illegal in Postgres](learnings/select-distinct-order-by-random-is-illegal.md) — **The rule:** with \`SELECT DISTINCT\`, every \`ORDER BY\` expression must appear in the select list. \`random()\` is not in the list, so Postgres rejects the query w
 - [Site accent is #0021FF = oklch(0.468 0.303 264.2), 7.89:1 AA-safe](learnings/site-accent-is-0021ff-oklch-0-468-0-303-264-2-7-89.md) — The site-wide accent (set 2026-11-01) is \`#0021FF\`, expressed in the OKLCH token system as:
@@ -3292,6 +3327,8 @@ Each entry: [title](concept-id.md) — description. Links are clickable in /wiki
 - [SvelteKit normalizes event.url for data requests — always early-return on event.isDataRequest in handle hooks](learnings/sveltekit-normalizes-event-url-for-data-requests.md) — **The gotcha (found 2026-11-01 while debugging a prod 500 on \`/?view=llm\`):** in a SvelteKit \`handle\` hook, \`event.url\` for a client-router data fetch (\`/__data
 - [synced_at runs ~4 days ahead of wall clock; sync rewrites all rows every pass](learnings/synced-at-runs-4-days-ahead-of-wall-clock-sync.md) — Discovered 2026-10-31 while answering "has the repo/db been updating lately?":
 - [Tab structure decision blocks submissions schema design](learnings/tab-structure-blocks-schema.md) — The \`article_suggestions\` schema (one table vs. two, \`kind\` field), reader surfaces, and digest surfacing logic all remain blocked until the final tab count is
+- [Tag-anchored recall outperforms text search alone](learnings/tag-anchored-recall-outperforms-text-search-alone.md) — Adding a tag mix to the matching algorithm (tag-anchored recall + tag-match boost on top of RRF/embedding/cross-query signals) materially improved selection qua
+- [Tags stored as JSON-text, not text[]](learnings/tags-stored-as-json-text-not-text.md) — In the items DB, \`tags\` is a TEXT column containing a JSON array (e.g. \`["data analytics"]\`), so it must be parsed via \`::jsonb\` (or \`jsonb_array_elements_text\`
 - [The Digest is deactivated at two layers (feature gate + disabled cron); re-arm procedure documented](learnings/the-digest-is-deactivated-at-two-layers-feature.md) — **The state (2026-11-09):** The Digest is deliberately deactivated at BOTH control layers, so no email can go out:
 - [The Digest send pipeline verifies in stages — "no active subscribers" is the expected stop when armed but empty](learnings/the-digest-send-pipeline-verifies-in-stages.md) — **The behavior (verified 2026-11-06 after the operator added the utobo secrets):** \`scripts/digest-send.ts\` gates its send path in stages, and the *failure poin
 - [The same port number can be live on IPv4 and IPv6 with different owners — hit 127.0.0.1 explicitly](learnings/the-same-port-number-can-be-live-on-ipv4-and-ipv6.md) — Discovered 2026-11-06 during the mobile-adaptation preview loop. On Windows, two different processes can simultaneously own the SAME port number on different st
@@ -3399,6 +3436,20 @@ timestamp: "2026-11-18T15:50:53.908Z"
 # All human searches flow through /api/search
 
 The homepage search is a client-side fetch to \`GET /api/search\` (not a server load), so instrumenting that one endpoint covers all human searches. The homepage's \`+page.server.ts\` \`?view=llm&q=\` branch is the separate agent path, and \`?view=llm\` must stay excluded from 'web' tagging.
+`,
+  "learnings/analysis-json-truncates-on-full-15-candidate-pools.md": `---
+type: Learning
+title: Analysis JSON truncates on full 15-candidate pools
+description: When the selection funnel's analysis stage receives the full 15-candidate pool, its JSON output can truncate mid-array ("Unexpected end of JSON input"), leaving
+tags: [selection-funnel, json, bug]
+timestamp: "2026-12-02T17:35:16.788Z"
+---
+
+# Analysis JSON truncates on full 15-candidate pools
+
+When the selection funnel's analysis stage receives the full 15-candidate pool, its JSON output can truncate mid-array ("Unexpected end of JSON input"), leaving an empty verdict array. The cascade then silently falls through to search-ranking order, shipping poor-fit candidates (fit 8/7/6 essays instead of actual tools).
+
+Fix: a shrink-retry ladder — retry with a shorter candidate pool so the JSON fits. Watch for empty verdict arrays as the truncation symptom.
 `,
   "learnings/analyzed-metric-100-analyzer-fallback-patch-what.md": `---
 type: Learning
@@ -3664,6 +3715,30 @@ timestamp: "2026-11-06T09:02:30.378Z"
 
 **The trap:** the wiki artifact page [[digital-products-repos-activity-split-csvs]] still documents the *old* 12-month run (1,145 active / 1,751 inactive). Those counts do NOT reflect the 30-day definition — after a \`--resplit\` run the active CSV shrinks sharply. Trust \`activity_status\` + \`days_since_last_push\` in the CSVs (and the script header) over the page's snapshot counts.
 `,
+  "learnings/close-match-band-gated-by-strong-matches.md": `---
+type: Learning
+title: Close-match band structurally gated by strong matches
+description: The close-matches tier only renders when at least one strong match exists, so gibberish queries can never surface close-band results (verified 0/0 in prod). Any
+tags: [search, invariant]
+timestamp: "2026-12-02T16:21:58.043Z"
+---
+
+# Close-match band structurally gated by strong matches
+
+The close-matches tier only renders when at least one strong match exists, so gibberish queries can never surface close-band results (verified 0/0 in prod). Any future change to the gate must preserve this invariant: noise alone must not populate the close band.
+`,
+  "learnings/concurrent-session-deploys-need-scoped-commits.md": `---
+type: Learning
+title: Concurrent-session deploys need scoped commits
+description: Two sessions pushed to main concurrently (\`104e3b3\` then \`046b5bb\`); the interleave was clean only because commits were scoped to each session's own files. When
+tags: [git, workflow]
+timestamp: "2026-12-02T16:21:58.078Z"
+---
+
+# Concurrent-session deploys need scoped commits
+
+Two sessions pushed to main concurrently (\`104e3b3\` then \`046b5bb\`); the interleave was clean only because commits were scoped to each session's own files. When working alongside another active session, commit only your files and expect interleaved pushes/deploys.
+`,
   "learnings/concurrent-sessions-can-interleave-commits-on-main.md": `---
 type: Learning
 title: Concurrent sessions can interleave commits on main
@@ -3757,6 +3832,18 @@ timestamp: "2026-12-02T09:29:50.637Z"
 # Deactivating a feature touches agent-facing surfaces too
 
 The llms.ts markdown dispatcher serves hook content *before* routes run, so any feature gate on routes must also be applied there, plus llms.txt, RSS discovery headers (Link header in hooks.server.ts + <link> in app.html), and sitemap. Agents/crawlers otherwise still see traces of a "deactivated" feature.
+`,
+  "learnings/deferred-search-upgrades-pending-labeled-eval.md": `---
+type: Learning
+title: Deferred search upgrades pending labeled eval
+description: "Deliberately postponed until the eval labeling (\`docs/research/eval-labeling-2026-12-02.md\`) is filled in: ParadeDB BM25 migration, 2048-dim re-embedding (~$0.3"
+tags: [search, roadmap]
+timestamp: "2026-12-02T16:21:58.114Z"
+---
+
+# Deferred search upgrades pending labeled eval
+
+Deliberately postponed until the eval labeling (\`docs/research/eval-labeling-2026-12-02.md\`) is filled in: ParadeDB BM25 migration, 2048-dim re-embedding (~$0.36, RTEB rank #9→#2), rerank query instructions, and a decision-model quality floor judge. Do not start these without the labeled eval results.
 `,
   "learnings/deliberately-untracked-paths-archive.md": `---
 type: Learning
@@ -4542,12 +4629,21 @@ parses as \`ba, (generate_series(...) JOIN bookmarks ON ...)\` — the JOIN is a
 - [Reporting article invalid because corpus lacks BI/data-analytics tooling](./reporting-article-invalid-because-corpus-lacks.md) - The reporting paradox case is not a pipeline bug — the corpus itself is thin on BI/reporting tools. Gate correctly returns \`valid=false\` with only 1 pick above
 - [Article↔tools mapping lives in candidates.picked[].listing_id](./article-tools-mapping-lives-in-candidates-picked.md) - Per-article tech/tools answerability already exists: \`resolve_posts\` exposes \`archetype\`, \`candidates.frame\`, \`candidates.picked[]\` (with \`listing_id\`, fit scor
 - [LLM-output robustness layers in analyst parsing](./llm-output-robustness-layers-in-analyst-parsing.md) - Analyst LLM responses are normalized defensively: verdict-vocabulary bucketing ("rejected"/"top pick"/"backup"), 0–1 vs 0–10 fit-scale normalization, ordinal-id
-- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](./search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md) - Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow"
-- [Lexical half of search breaks on sentence queries due to plainto_tsquery AND](./lexical-half-of-search-breaks-on-sentence-queries-due-to-pla.md) - \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion
-- [ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options](./paradedb-pg-search-and-voyage-rerank-3-are-the-new-mid-2026-.md) - ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-ar
+- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](./search-quality-research-dec-2026-rerank-3-drop-in.md) - Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow"
+- [Lexical half of search breaks on sentence queries due to plainto_tsquery AND](./lexical-half-of-search-breaks-on-sentence-queries.md) - \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion
+- [ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options](./paradedb-pg-search-and-voyage-rerank-3-are-the.md) - ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-ar
 - [Tags stored as JSON-text, not text[]](./tags-stored-as-json-text-not-text.md) - In the items DB, \`tags\` is a TEXT column containing a JSON array (e.g. \`["data analytics"]\`), so it must be parsed via \`::jsonb\` (or \`jsonb_array_elements_text\`
 - [NULL article_tags from JSON.stringify(undefined)](./null-article-tags-from-json-stringify-undefined.md) - Crash root cause: passing \`JSON.stringify(undefined)\` into an \`array_agg\` over an empty set yields NULL \`article_tags\`. Fixed with a COALESCE fallback. When agg
 - [Tag-anchored recall outperforms text search alone](./tag-anchored-recall-outperforms-text-search-alone.md) - Adding a tag mix to the matching algorithm (tag-anchored recall + tag-match boost on top of RRF/embedding/cross-query signals) materially improved selection qua
+- [Windows process.exit triggers libuv assertion in probe scripts](./windows-process-exit-triggers-libuv-assertion-in.md) - Probe/eval scripts that call \`process.exit\` on Windows can surface a trailing libuv assertion during teardown. This is a script-only artifact — production code
+- [Close-match band structurally gated by strong matches](./close-match-band-structurally-gated-by-strong.md) - The close-matches tier only renders when at least one strong match exists, so gibberish queries can never surface close-band results (verified 0/0 in prod). Any
+- [Concurrent-session deploys need scoped commits](./concurrent-session-deploys-need-scoped-commits.md) - Two sessions pushed to main concurrently (\`104e3b3\` then \`046b5bb\`); the interleave was clean only because commits were scoped to each session's own files. When
+- [Deferred search upgrades pending labeled eval](./deferred-search-upgrades-pending-labeled-eval.md) - Deliberately postponed until the eval labeling (\`docs/research/eval-labeling-2026-12-02.md\`) is filled in: ParadeDB BM25 migration, 2048-dim re-embedding (~$0.3
+- [Rerank model change affects the other session's resolve stages](./rerank-model-change-affects-the-other-session-s.md) - The \`RERANK_MODEL\` swap (rerank-3-lite) also feeds resolve-recall stages owned by the concurrent session. Calibration is believed compatible, but if their E2E v
+- [Verdict-union fix was lost to concurrent commit](./verdict-union-fix-was-lost-to-concurrent-commit.md) - A parallel session's search-upgrade commit overwrote the verdict-union fix in pipeline.ts (their rerank work touched the same resolve stage). The union (a candi
+- [Run-to-run LLM variance destabilizes the selection gate](./run-to-run-llm-variance-destabilizes-the.md) - Judgment scores on the same candidate pool fluctuate significantly across runs (one run: 4 picks at 9/9/8/8; another: only 2 above 6/10). The verdict-union acro
+- [Analysis JSON truncates on full 15-candidate pools](./analysis-json-truncates-on-full-15-candidate-pools.md) - When the selection funnel's analysis stage receives the full 15-candidate pool, its JSON output can truncate mid-array ("Unexpected end of JSON input"), leaving
+- [String-patch edits lose to encoding drift; use edit tool](./string-patch-edits-lose-to-encoding-drift-use.md) - Repeated string-patching of source files kept failing due to encoding drift (non-ASCII/smart-quote drift in the file vs patch markers). Line-based splicing with
 `,
   "learnings/interactive-login-has-read-only-access-to-project.md": `---
 type: Learning
@@ -4583,7 +4679,7 @@ timestamp: "2026-11-06T18:54:35.832Z"
 
 **Related:** the questions were for the [[decisions/add-a-corpus-narrated-magazine-feed]] brainstorm (voice, idea triage, anonymized-queries policy, repo-obituary tone, writing budget, share targets, audience priority).
 `,
-  "learnings/lexical-half-of-search-breaks-on-sentence-queries-due-to-pla.md": `---
+  "learnings/lexical-half-breaks-on-sentence-queries.md": `---
 type: Learning
 title: Lexical half of search breaks on sentence queries due to plainto_tsquery AND
 description: \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion
@@ -4665,6 +4761,18 @@ The repo contains **no copy** of the LLM-facing usage guide for the search API. 
 ## Source
 
 - \`E:\\skills.te9.dev\\productsear.ch\\SKILL.md\` (external to this repo)
+`,
+  "learnings/llm-variance-destabilizes-the-selection-gate.md": `---
+type: Learning
+title: Run-to-run LLM variance destabilizes the selection gate
+description: "Judgment scores on the same candidate pool fluctuate significantly across runs (one run: 4 picks at 9/9/8/8; another: only 2 above 6/10). The verdict-union acro"
+tags: [pipeline, llm-variance, gate]
+timestamp: "2026-12-02T17:00:11.782Z"
+---
+
+# Run-to-run LLM variance destabilizes the selection gate
+
+Judgment scores on the same candidate pool fluctuate significantly across runs (one run: 4 picks at 9/9/8/8; another: only 2 above 6/10). The verdict-union across passes stabilizes the gate *within* a run, but across runs the gate still reflects genuine judgment variance. Repeated \`valid=false\` on the same topic is honest signal that the corpus is thin, not necessarily a pipeline bug.
 `,
   "learnings/llmview-ts-skill-doc-ts-template-literals-contain.md": `---
 type: Learning
@@ -4797,7 +4905,7 @@ Fix pattern: \`display: none\` when closed, and when open clamp to the viewport 
 
 Applies to any fade/tooltip/drawer positioned partially offscreen: hidden states must be verified with [[rules/probe-responsive-overflow-programmatically-don-t-eyeball-sc]], not the eye.
 `,
-  "learnings/paradedb-pg-search-and-voyage-rerank-3-are-the-new-mid-2026-.md": `---
+  "learnings/paradedb-pg-search-and-voyage-rerank-3.md": `---
 type: Learning
 title: ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options
 description: ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-ar
@@ -5212,6 +5320,18 @@ timestamp: "2026-12-02T12:51:20.178Z"
 
 During funnel probing, JSON-mode query derivation failed (z.ai malformed + gateway 503), leaving only the raw title query — whose rerank floor of 0.45 filtered the entire pool. Recall stages now use a floor of 0.2 so wide-net recall isn't killed by a single surviving weak query. Judgment strictness belongs in the LLM analysis stage, not the mechanical recall filter.
 `,
+  "learnings/rerank-model-change-affects-resolve-stages.md": `---
+type: Learning
+title: Rerank model change affects the other session's resolve stages
+description: The \`RERANK_MODEL\` swap (rerank-3-lite) also feeds resolve-recall stages owned by the concurrent session. Calibration is believed compatible, but if their E2E v
+tags: [search, coordination]
+timestamp: "2026-12-02T16:21:58.162Z"
+---
+
+# Rerank model change affects the other session's resolve stages
+
+The \`RERANK_MODEL\` swap (rerank-3-lite) also feeds resolve-recall stages owned by the concurrent session. Calibration is believed compatible, but if their E2E validates on scores, the model flip should be communicated — rerank model changes are cross-cutting, not search-only.
+`,
   "learnings/resolve-publish-monday-preferred.md": `---
 type: Learning
 title: "Resolve publishing model: approvals gate, Monday preferred"
@@ -5238,6 +5358,20 @@ timestamp: "2026-12-02T10:36:38.084Z"
 
 The Griller recommendation for resolve's launch posture is option (b): standalone \`/resolve\` route with its own RSS, sitemap, and llms.txt discovery wiring, but hidden from nav until content proves out. This fixes URL (\`/resolve\`, \`/resolve.xml\`) and keeps it independent of the dark Drum's nav wiring.
 `,
+  "learnings/resolve-visibility-gated-by-feed-settings.md": `---
+type: Learning
+title: Resolve visibility gated by feed_settings.resolve_public
+description: "The \`/resolve\` hub is soft-launched: RSS, sitemap, and llms.txt entries are always live, but the global nav link only appears for logged-in admins unless \`feed_"
+tags: [resolve, feature-flags, nav]
+timestamp: "2026-12-02T19:51:02.685Z"
+---
+
+# Resolve visibility gated by feed_settings.resolve_public
+
+The \`/resolve\` hub is soft-launched: RSS, sitemap, and llms.txt entries are always live, but the global nav link only appears for logged-in admins unless \`feed_settings.resolve_public\` is true. Flipping the toggle takes effect immediately without a deploy.
+
+The public URL itself (\`/resolve\`) is never blocked — the toggle only controls nav visibility.
+`,
   "learnings/search-demand-memo-is-the-unique-differentiator.md": `---
 type: Learning
 title: Search Demand Memo is the unique differentiator
@@ -5262,7 +5396,7 @@ timestamp: "2026-11-18T15:50:53.934Z"
 
 Logging inserts into the search path follow the same contract as the existing \`search_misses\` insert: never awaited, never thrown into the caller — a logging failure cannot slow or break a search. Extend this pattern for any future telemetry.
 `,
-  "learnings/search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md": `---
+  "learnings/search-quality-research-dec-2026-rerank-3.md": `---
 type: Learning
 title: "Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor"
 description: "Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow" "
@@ -5456,6 +5590,20 @@ Discovered 2026-11-06 while seeding The Drum (\`feed-draw\` seed script run via 
 **Bonus gotcha (same session):** \`tsx -e "..."\` cannot top-level-await when running as CJS — quick DB count checks via \`-e\` silently don't work; write a temp script file and run it instead.
 
 **Related tsx gotchas in this repo:** [[learnings/await-dotenv-imports-anchor-env-path]] (dotenv import + \`.env\` path) and [[learnings/env-dynamic-private-breaks-under-plain-tsx-use]] (\`$env/dynamic/private\` unavailable under plain tsx).
+`,
+  "learnings/string-patch-edits-lose-to-encoding-drift.md": `---
+type: Learning
+title: String-patch edits lose to encoding drift; use edit tool
+description: Repeated string-patching of source files kept failing due to encoding drift (non-ASCII/smart-quote drift in the file vs patch markers). Line-based splicing with
+tags: [tooling, editing]
+timestamp: "2026-12-02T17:35:16.825Z"
+---
+
+# String-patch edits lose to encoding drift; use edit tool
+
+Repeated string-patching of source files kept failing due to encoding drift (non-ASCII/smart-quote drift in the file vs patch markers). Line-based splicing with ASCII-only markers also proved unreliable.
+
+The edit tool with exact current strings from the file was reliable throughout. Prefer it over hand-built string replacement for modifying this codebase's files.
 `,
   "learnings/svelte-5-values-captured-in-plain-consts-go-stale.md": `---
 type: Learning
@@ -5867,6 +6015,18 @@ Discovered while building \`/api/ask\` (RAG streaming). The \`.toReadableStream(
 
 When upgrading the AI SDK, re-check the streaming surface — it has changed across v3/v4/v5.
 `,
+  "learnings/verdict-union-fix-was-lost-to-concurrent-commit.md": `---
+type: Learning
+title: Verdict-union fix was lost to concurrent commit
+description: A parallel session's search-upgrade commit overwrote the verdict-union fix in pipeline.ts (their rerank work touched the same resolve stage). The union (a candi
+tags: [pipeline, concurrency]
+timestamp: "2026-12-02T17:00:11.726Z"
+---
+
+# Verdict-union fix was lost to concurrent commit
+
+A parallel session's search-upgrade commit overwrote the verdict-union fix in pipeline.ts (their rerank work touched the same resolve stage). The union (a candidate clearing the score bar in either analysis pass counts) had to be re-applied on top of their version. When sessions interleave on pipeline.ts, re-check that stage-specific fixes survived before trusting a re-run.
+`,
   "learnings/verify-godaddy-dns-writes-by-polling.md": `---
 type: Learning
 title: Verify GoDaddy DNS writes by polling the authoritative nameservers — API writes are visible instantly
@@ -6033,6 +6193,18 @@ timestamp: "2026-12-02T14:11:04.339Z"
 
 A file write landed successfully even though the accompanying Python status print crashed due to console codepage limitations (non-ASCII output on Windows). A print failure does not imply the write failed; verify the artifact itself rather than trusting the print error.
 `,
+  "learnings/windows-process-exit-triggers-libuv.md": `---
+type: Learning
+title: Windows process.exit triggers libuv assertion in probe scripts
+description: Probe/eval scripts that call \`process.exit\` on Windows can surface a trailing libuv assertion during teardown. This is a script-only artifact — production code 
+tags: [windows, tooling]
+timestamp: "2026-12-02T16:21:58.007Z"
+---
+
+# Windows process.exit triggers libuv assertion in probe scripts
+
+Probe/eval scripts that call \`process.exit\` on Windows can surface a trailing libuv assertion during teardown. This is a script-only artifact — production code never calls \`process.exit\`, so it can be ignored in probe output.
+`,
   "learnings/windows-shell-gotchas-for-seed-scripts.md": `---
 type: Learning
 title: Windows shell gotchas for seed scripts
@@ -6079,6 +6251,18 @@ timestamp: "2026-11-19T10:27:19.491Z"
 
 Real database data grounds the 16 format examples: n8n saved July 2023 (comeback), Perplexica saved twice, ai-coding-agent saves grew 3 (2022) → 492 (2026), day-one search log included "local postgres" (26 hits), rag-search has 120 listings, agent-framework taxonomy 792 listings.
 `,
+  "lexical-half-of-search-breaks-on-sentence-queries.md": `---
+type: Learning
+title: Lexical half of search breaks on sentence queries due to plainto_tsquery AND
+description: \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion
+tags: [search, postgres, rrf]
+timestamp: "2026-12-02T16:07:50.488Z"
+---
+
+# Lexical half of search breaks on sentence queries due to plainto_tsquery AND
+
+\`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/degenerate; RRF fusion then adds noise and can score worse than vector-only. This is the root cause of ultra-low hit counts, compounded by the hard \`RELEVANCE_FLOOR = 0.45\` creating a cliff (e.g. 1 result @ 0.48) instead of a gradual drop.
+`,
   "memory.md": `---
 okf_version: "0.2"
 ---
@@ -6089,11 +6273,11 @@ okf_version: "0.2"
 Auto-generated digest of the most recent conventions, decisions, rules and
 development patterns, plus architecture and global patterns — newest first.
 The actual files live in the wiki subfolders; follow the links (clickable in /wiki).
-Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T16:21:31.389Z.
+Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T17:35:16.848Z.
 
 ## Recent Decisions
 
-- [Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion](decisions/search-upgrade-rerank-3-lite-close-match-tier-or-folded-lexi.md) — Context (2026-12-02)
+- [Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion](decisions/search-upgrade-rerank-3-lite-close-match-tier-or.md) — Context (2026-12-02)
 - [Resolve visual identity — distinct editorial target, reached via a design-variant pass](decisions/resolve-visual-identity-variant-pass.md) — Resolve targets a distinct editorial identity (magazine/blog reading experience) inside the site's token system, but the base build ships on… (2026-12-02)
 - [Suggest intake is defended twice — mechanical intake defenses + owner approval via the digest; suggestions carry archetypes](decisions/resolve-suggest-defended-twice.md) — Reader suggestions are gated by mechanical intake defenses (rate limiting, honeypot, length caps, filtering) plus owner approval before they… (2026-12-02)
 - [Digest lands Friday; approved articles publish Mondays — approval gates, schedule preferred](decisions/resolve-digest-friday-publish-mondays.md) — The weekly digest cockpit lands Friday afternoon; the owner's approve click is the only publish gate, and approved-and-waiting fresh article… (2026-12-02)
@@ -6111,6 +6295,7 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T16
 
 ## Active Rules
 
+- [Interpret repeated invalid gate as corpus thinness](rules/interpret-repeated-invalid-gate-as-corpus-thinness.md) — If the selection gate returns \`valid=false\` across 2+ consecutive runs, treat it as evidence the collection lacks strong candidates for that… (2026-12-02)
 - [Case-frame requirements must drive corpus search queries](rules/case-frame-requirements-must-drive-corpus-search.md) — Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — … (2026-12-02)
 - [Selection validity gate: ≥4 picks above 6/10 fit](rules/selection-validity-gate-4-picks-above-6-10-fit.md) — A resolve article is only valid if the pool produces **at least 4 picked items with fit score > 6/10**. One expansion round (6 queries, deep… (2026-12-02)
 - [Refuse to ship empty pipeline outputs; revert status instead](rules/refuse-to-ship-empty-pipeline-outputs-revert.md) — Never email/notify on empty content: the finalize step must guard against empty articles and revert the post to \`shortlist\` (or prior status… (2026-12-02)
@@ -6135,7 +6320,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T16
 - [Check the index before committing; use pathspec-scoped commits in repos with pre-staged changes](rules/check-the-index-before-committing-use-pathspec.md) — **Guideline:** Before running \`git commit\` in any repo — especially auxiliary/external repos like \`E:\\skills.te9.dev\` whose indexes accumula… (2026-11-06)
 - [Prepare and dry-run the rollback script before generating derived rows](rules/prepare-and-dry-run-the-rollback-script-before.md) — **Guideline:** When a bulk data mutation against \`te9_dev\` is committed for real (no rollback wrapper), write and dry-run-verify the undo sc… (2026-11-06)
 - [Validate generated SQL inserts with a rollback-wrapped dry run against the live DB](rules/validate-generated-sql-inserts-with-a-rollback.md) — **Guideline:** Before declaring a generated/hand-written INSERT or migration SQL file ready to run, execute it against the real database ins… (2026-11-06)
-- [Corroborate product→repo matches with multi-signal checks; stars never validate homepage/npm links](rules/corroborate-product-repo-matches-with-multi-signal.md) — Guideline (2026-11-03)
 
 ## Preferences & Conventions
 
@@ -6143,26 +6327,26 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-02T16
 
 ## Recent Learnings — development patterns
 
+- [String-patch edits lose to encoding drift; use edit tool](learnings/string-patch-edits-lose-to-encoding-drift-use.md) — Repeated string-patching of source files kept failing due to encoding drift (non-ASCII/smart-quote drift in the file vs patch markers). Line… (2026-12-02)
+- [Analysis JSON truncates on full 15-candidate pools](learnings/analysis-json-truncates-on-full-15-candidate-pools.md) — When the selection funnel's analysis stage receives the full 15-candidate pool, its JSON output can truncate mid-array ("Unexpected end of J… (2026-12-02)
+- [Run-to-run LLM variance destabilizes the selection gate](learnings/run-to-run-llm-variance-destabilizes-the.md) — Judgment scores on the same candidate pool fluctuate significantly across runs (one run: 4 picks at 9/9/8/8; another: only 2 above 6/10). Th… (2026-12-02)
+- [Verdict-union fix was lost to concurrent commit](learnings/verdict-union-fix-was-lost-to-concurrent-commit.md) — A parallel session's search-upgrade commit overwrote the verdict-union fix in pipeline.ts (their rerank work touched the same resolve stage)… (2026-12-02)
+- [Rerank model change affects the other session's resolve stages](learnings/rerank-model-change-affects-the-other-session-s.md) — The \`RERANK_MODEL\` swap (rerank-3-lite) also feeds resolve-recall stages owned by the concurrent session. Calibration is believed compatible… (2026-12-02)
+- [Deferred search upgrades pending labeled eval](learnings/deferred-search-upgrades-pending-labeled-eval.md) — Deliberately postponed until the eval labeling (\`docs/research/eval-labeling-2026-12-02.md\`) is filled in: ParadeDB BM25 migration, 2048-dim… (2026-12-02)
+- [Concurrent-session deploys need scoped commits](learnings/concurrent-session-deploys-need-scoped-commits.md) — Two sessions pushed to main concurrently (\`104e3b3\` then \`046b5bb\`); the interleave was clean only because commits were scoped to each sessi… (2026-12-02)
+- [Close-match band structurally gated by strong matches](learnings/close-match-band-structurally-gated-by-strong.md) — The close-matches tier only renders when at least one strong match exists, so gibberish queries can never surface close-band results (verifi… (2026-12-02)
+- [Windows process.exit triggers libuv assertion in probe scripts](learnings/windows-process-exit-triggers-libuv-assertion-in.md) — Probe/eval scripts that call \`process.exit\` on Windows can surface a trailing libuv assertion during teardown. This is a script-only artifac… (2026-12-02)
 - [Tag-anchored recall outperforms text search alone](learnings/tag-anchored-recall-outperforms-text-search-alone.md) — Adding a tag mix to the matching algorithm (tag-anchored recall + tag-match boost on top of RRF/embedding/cross-query signals) materially im… (2026-12-02)
 - [NULL article_tags from JSON.stringify(undefined)](learnings/null-article-tags-from-json-stringify-undefined.md) — Crash root cause: passing \`JSON.stringify(undefined)\` into an \`array_agg\` over an empty set yields NULL \`article_tags\`. Fixed with a COALESC… (2026-12-02)
 - [Tags stored as JSON-text, not text[]](learnings/tags-stored-as-json-text-not-text.md) — In the items DB, \`tags\` is a TEXT column containing a JSON array (e.g. \`["data analytics"]\`), so it must be parsed via \`::jsonb\` (or \`jsonb_… (2026-12-02)
-- [ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options](learnings/paradedb-pg-search-and-voyage-rerank-3-are-the-new-mid-2026-.md) — ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (i… (2026-12-02)
-- [Lexical half of search breaks on sentence queries due to plainto_tsquery AND](learnings/lexical-half-of-search-breaks-on-sentence-queries-due-to-pla.md) — \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/de… (2026-12-02)
-- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](learnings/search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md) — Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver… (2026-12-02)
+- [ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options](learnings/paradedb-pg-search-and-voyage-rerank-3-are-the.md) — ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (i… (2026-12-02)
+- [Lexical half of search breaks on sentence queries due to plainto_tsquery AND](learnings/lexical-half-of-search-breaks-on-sentence-queries.md) — \`plainto_tsquery\` ANDs all query terms, so conversational queries like "i need to deliver a report tomorrow" leave the lexical side empty/de… (2026-12-02)
+- [Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor](learnings/search-quality-research-dec-2026-rerank-3-drop-in.md) — Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver… (2026-12-02)
 - [LLM-output robustness layers in analyst parsing](learnings/llm-output-robustness-layers-in-analyst-parsing.md) — Analyst LLM responses are normalized defensively: verdict-vocabulary bucketing ("rejected"/"top pick"/"backup"), 0–1 vs 0–10 fit-scale norma… (2026-12-02)
 - [Article↔tools mapping lives in candidates.picked[].listing_id](learnings/article-tools-mapping-lives-in-candidates-picked.md) — Per-article tech/tools answerability already exists: \`resolve_posts\` exposes \`archetype\`, \`candidates.frame\`, \`candidates.picked[]\` (with \`l… (2026-12-02)
 - [Reporting article invalid because corpus lacks BI/data-analytics tooling](learnings/reporting-article-invalid-because-corpus-lacks.md) — The reporting paradox case is not a pipeline bug — the corpus itself is thin on BI/reporting tools. Gate correctly returns \`valid=false\` wit… (2026-12-02)
 - [Article validity scoring rules](learnings/article-validity-scoring-rules.md) — Articles qualify as goals/criteria/feature requirements only when matched to more than 3 collection items each scoring above 6/10. An articl… (2026-12-02)
 - [Editing prod scripts via heredoc/string-patch mangles escapes and unicode](learnings/editing-prod-scripts-via-heredoc-string-patch.md) — Remote patching repeatedly failed on em-dash encoding mismatches, literal \`\\n\` vs newline escapes, and doubled statements from splices. Pref… (2026-12-02)
-- [Empty-valid-JSON must trigger fallback cascade](learnings/empty-valid-json-must-trigger-fallback-cascade.md) — The selection funnel only fell back when JSON parsing *threw*; a valid response with an empty \`analysis\` array produced 0 picks and 0 altern… (2026-12-02)
-- [updatePostDraft has a status guard that silently no-ops](learnings/updatepostdraft-has-a-status-guard-that-silently.md) — \`updatePostDraft\` only merges when the post status is \`drafting\` or \`draft\` (WHERE clause). A post still in \`shortlist\` causes drafted tabs … (2026-12-02)
-- [Ballot email token mismatch bug and fix](learnings/ballot-email-token-mismatch-bug-and-fix.md) — Ballot email choice links were signed with \`HMAC(ballotId)\` while the action route verified \`HMAC(ballotId:key)\`, so every choose-link bounc… (2026-12-02)
-- [Windows console codepage can break status prints without affecting the underlying write](learnings/windows-console-codepage-can-break-status-prints.md) — A file write landed successfully even though the accompanying Python status print crashed due to console codepage limitations (non-ASCII out… (2026-12-02)
-- [Deployment-crash alerts may be transient during rapid variable-setting sequences](learnings/deployment-crash-alerts-may-be-transient-during.md) — A 'Deployment crashed' alert observed during a rapid sequence of variable-setting deploys was an intermediate state, not a final failure. Ch… (2026-12-02)
-- [Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format](learnings/old-format-ballots-may-be-re-sent-verbatim-only.md) — The expanded 3-option ballot format (synopsis + excerpt per candidate) only applies to ballots generated after the format rewrite. Old ballo… (2026-12-02)
-- [Production skills live on mounted volume](learnings/production-skills-live-on-mounted-volume.md) — Production deploys now mount volume \`productsear.ch-volume\` at \`/skills\` with \`SKILLS_DIR=/skills\`, containing 4 files: \`te9-writing/SKILL.m… (2026-12-02)
-- [Railway API token creation lives in Account Settings, not the docs page](learnings/railway-api-token-creation-lives-in-account.md) — Railway's docs page at https://docs.railway.com/integrations/api only *lists* existing workspace tokens. Actual token creation happens under… (2026-12-02)
-- [Railway workspace tokens: dashed box is the create affordance](learnings/railway-workspace-tokens-dashed-box.md) — On the Railway workspace tokens page, the empty dashed 'No workspace tokens' box is itself the click target for creating a token — there may… (2026-12-02)
 
 ## Architecture
 
@@ -6572,6 +6756,18 @@ An animated ~6-scene promo MP4 that introduces productsear.ch: semantic bookmark
 ## Source
 
 - [driving-html-video-nexu-io-headlessly-to-render-a](../../learnings/driving-html-video-nexu-io-headlessly-to-render-a.md) — the full how-to and the gotchas (prereqs, why the Studio was skipped, the freeze/unfreeze breakage, the multi-frame fix).
+`,
+  "pages/artifacts/resolve-public-toggle-in-admin-resolve.md": `---
+type: Artifact
+title: Resolve public toggle in /admin/resolve
+description: A checkbox in the \`/admin/resolve\` header (next to ballot/digest buttons) that persists \`resolve_public\` in \`feed_settings\`. Controls whether the global site na
+tags: [admin, resolve]
+timestamp: "2026-12-02T19:51:02.714Z"
+---
+
+# Resolve public toggle in /admin/resolve
+
+A checkbox in the \`/admin/resolve\` header (next to ballot/digest buttons) that persists \`resolve_public\` in \`feed_settings\`. Controls whether the global site nav shows the resolve link to all visitors (between collections and the drum) vs admins only.
 `,
   "pages/artifacts/search-quality-research-report-2026-12.md": `---
 type: Artifact
@@ -8336,6 +8532,18 @@ a stable structure so pages are consistent, skimmable, and well-linked.
 - Generated from: [what data, process, or session produced it]
 \`\`\`
 `,
+  "paradedb-pg-search-and-voyage-rerank-3-are-the.md": `---
+type: Learning
+title: ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options
+description: ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-ar
+tags: [search, voyage, paradedb, railway]
+timestamp: "2026-12-02T16:07:50.550Z"
+---
+
+# ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options
+
+ParadeDB \`pg_search\` measured fusion 0.735 vs the current ts_rank shape 0.594 on SciFact, and Railway ships an official ParadeDB template (image swap, not re-architecture). Voyage rerank-3 (released Sep 2026) is score-calibrated to rerank-2.5 so the 0.45 floor survives migration, with biggest gains on long documents. Explicitly rejected: separate vector DB, SPLADE, ColBERT, self-hosted embedders — architecture shape is fine for the corpus size.
+`,
   "preferences/index.md": `# Preferences
 
 - [Suggested v1 spotlight starting five](./suggested-v1-spotlight-starting-five.md) - Starting set: Teardown, Head-to-Head Comparison, Ranked Listicle, State-of-the-Archetype Report, Search Demand Memo — chosen so no two overlap in job or length.
@@ -8351,6 +8559,18 @@ timestamp: "2026-11-19T10:12:16.263Z"
 # Suggested v1 spotlight starting five
 
 Starting set: Teardown, Head-to-Head Comparison, Ranked Listicle, State-of-the-Archetype Report, Search Demand Memo — chosen so no two overlap in job or length. Awaiting user confirmation on the v1 cut, naming (is 'Spotlight' the surface or just admin section?), and single vs multi-item scope.
+`,
+  "rerank-model-change-affects-the-other-session-s.md": `---
+type: Learning
+title: Rerank model change affects the other session's resolve stages
+description: The \`RERANK_MODEL\` swap (rerank-3-lite) also feeds resolve-recall stages owned by the concurrent session. Calibration is believed compatible, but if their E2E v
+tags: [search, coordination]
+timestamp: "2026-12-02T16:21:58.162Z"
+---
+
+# Rerank model change affects the other session's resolve stages
+
+The \`RERANK_MODEL\` swap (rerank-3-lite) also feeds resolve-recall stages owned by the concurrent session. Calibration is believed compatible, but if their E2E validates on scores, the model flip should be communicated — rerank model changes are cross-cutting, not search-only.
 `,
   "rules/attribute-build-failures-before-fixing-never.md": `---
 type: Rule
@@ -8625,7 +8845,8 @@ _Reusable heuristics, guidelines, and conventions will be listed here._
 - [Never trust LLM JSON mode; use plain text for prose and normalize verdict vocabulary](./never-trust-llm-json-mode-use-plain-text.md) - During the Nov/Dec provider degradation, JSON mode returned invalid, empty, or mis-keyed payloads for both providers. Always assume: (1) verdict words vary by r
 - [Refuse to ship empty pipeline outputs; revert status instead](./refuse-to-ship-empty-pipeline-outputs-revert.md) - Never email/notify on empty content: the finalize step must guard against empty articles and revert the post to \`shortlist\` (or prior status) rather than sendin
 - [Selection validity gate: ≥4 picks above 6/10 fit](./selection-validity-gate-4-picks-above-6-10-fit.md) - A resolve article is only valid if the pool produces **at least 4 picked items with fit score > 6/10**. One expansion round (6 queries, deeper pages, lower floo
-- [Case-frame requirements must drive corpus search queries](./case-frame-requirements-must-drive-corpus-search.md) - Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — not at topic drift. 
+- [Case-frame requirements must drive corpus search queries](./case-frame-requirements-must-drive-corpus-search.md) - Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — not at topic drift.
+- [Interpret repeated invalid gate as corpus thinness](./interpret-repeated-invalid-gate-as-corpus-thinness.md) - If the selection gate returns \`valid=false\` across 2+ consecutive runs, treat it as evidence the collection lacks strong candidates for that topic (e.g. reporti
 `,
   "rules/instrument-grade-design-principles-avoid-banned.md": `---
 type: Rule
@@ -8657,6 +8878,18 @@ All user-facing UI work on this app. Neutrals are tinted toward the brand hue (g
 - \`.impeccable.md\` — design brief (users, job-to-be-done, brand personality, principles, target tokens, signature element).
 - \`src/app.css\` — token + prose implementation.
 - Supersedes the agentos-sdk.dev warm-paper direction (see the design ADR).
+`,
+  "rules/interpret-repeated-invalid-gate-as-corpus-thinness.md": `---
+type: Rule
+title: Interpret repeated invalid gate as corpus thinness
+description: If the selection gate returns \`valid=false\` across 2+ consecutive runs, treat it as evidence the collection lacks strong candidates for that topic (e.g. reporti
+tags: [pipeline, gate, workflow]
+timestamp: "2026-12-02T17:00:11.806Z"
+---
+
+# Interpret repeated invalid gate as corpus thinness
+
+If the selection gate returns \`valid=false\` across 2+ consecutive runs, treat it as evidence the collection lacks strong candidates for that topic (e.g. reporting/BI), and fix by enriching the corpus (add sources → sync → re-run selection) or promoting trusted alternates — not by loosening the ≥4 items >6/10 rule.
 `,
   "rules/interview-questions-ship-with-lettered-options.md": `---
 type: Rule
@@ -9076,13 +9309,131 @@ timestamp: "2026-12-02T10:48:51.975Z"
 
 svelte-check doesn't cover \`.variate/\` (outside \`src/\`), so typecheck is not enough. Always switch each position in, watch the dev server, and screenshot it (desktop + key interaction state + 390px mobile) before handing off. Evidence: all six positions this turn rendered differently than a static read would suggest (e.g. dark-theme default, missing input type).
 `,
+  "run-to-run-llm-variance-destabilizes-the.md": `---
+type: Learning
+title: Run-to-run LLM variance destabilizes the selection gate
+description: "Judgment scores on the same candidate pool fluctuate significantly across runs (one run: 4 picks at 9/9/8/8; another: only 2 above 6/10). The verdict-union acro"
+tags: [pipeline, llm-variance, gate]
+timestamp: "2026-12-02T17:00:11.782Z"
+---
+
+# Run-to-run LLM variance destabilizes the selection gate
+
+Judgment scores on the same candidate pool fluctuate significantly across runs (one run: 4 picks at 9/9/8/8; another: only 2 above 6/10). The verdict-union across passes stabilizes the gate *within* a run, but across runs the gate still reflects genuine judgment variance. Repeated \`valid=false\` on the same topic is honest signal that the corpus is thin, not necessarily a pipeline bug.
+`,
+  "search-quality-research-dec-2026-rerank-3-drop-in.md": `---
+type: Learning
+title: "Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor"
+description: "Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow" "
+tags: [search, research, rerank, bm25, voyage, relevance-floor, hybrid-search]
+timestamp: "2026-12-02T16:07:30.264Z"
+---
+
+# Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor
+
+Full research report: \`docs/research/search-quality-research-2026-12.md\` (research-only, no code changes). Trigger: query "i need to deliver a report tomorrow" → 1 strong match @ 0.48 vs hero promise. Key findings (Dec 2026):
+
+1. **Diagnosis of the 1-hit page**: (a) \`plainto_tsquery\` AND-semantics empties the lexical half for sentence queries (measured elsewhere: 274/300 empty); degenerate text ranking + full-corpus RRF lets arbitrary tie-breaks promote junk; (b) hard \`RELEVANCE_FLOOR=0.45\` on uncalibrated per-query score distributions cliff-edges borderline queries; (c) reranker sees only 1200 chars of body.
+2. **Voyage rerank-3 / rerank-3-lite** (Sep 30 2026) is a drop-in upgrade for rerank-2.5(-lite): same API/price/context, **score distributions calibrated to 2.5 so the 0.45 floor survives**, biggest gains on long documents; reranking atop voyage-4-large adds +6.38% NDCG@10.
+3. **voyage-4-large is under-used at 1024 dims**: RTEB #9 @1024 → #6 @2048 → #2 @2048 with evolved (query instruction) prompts. Re-embed of ~4.8k listings ≈ $0.36.
+4. **ts_rank + vector RRF measured WORSE than vector alone** (0.594 vs 0.703 SciFact); BM25 fusion (ParadeDB pg_search) measured best (0.735). Railway ships an official ParadeDB deploy template — pg_search+pgvector in one image. Interim no-infra fixes: OR-fold plainto lexemes, per-side LIMIT before fusion, setweight+ts_rank_cd, k=60→10.
+5. **HyDE/query rewriting 2026 consensus**: targeted only (register mismatch = our exact case), search both original+rewrite and fuse, cache rewrites; never always-on.
+6. **Decision models** (Perplexity Decider etc., Nov 2026) match Voyage Rerank 3 quality at 20–45% cost on reasoning-heavy queries — a candidate calibrated floor judge; watchlist.
+7. Not recommended: separate vector DB, SPLADE/pg_sparse, ColBERT late-interaction, self-hosted open embedders (no GPU infra), Cohere Rerank 5 unless calibration becomes critical.
+
+Evaluation protocol before changes: 50–100 labeled queries from search_logs (include sentence-form problem queries), track strong-match-count distribution ("1-hit page rate"), one Tier-1 change at a time, re-run scripts/calibrate-floor.ts after any rerank model change.
+`,
+  "search-upgrade-rerank-3-lite-close-match-tier-or.md": `---
+type: Decision
+title: "Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion"
+description: Context
+tags: [search, rerank, relevance-floor, hybrid-search, rollback]
+status: accepted
+timestamp: "2026-12-02T16:21:31.362Z"
+---
+
+# Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion
+
+## Context
+
+The hero promises "Describe the problem. Get listings that solve it," but \`i need to deliver a report tomorrow\` returned exactly 1 result (score 0.48, floor 0.45). Research (docs/research/search-quality-research-2026-12.md) diagnosed three causes: \`plainto_tsquery\` AND-semantics emptying the lexical half for sentence queries (its degenerate ranking then poisoned RRF via arbitrary tie-breaks over full-corpus ranks), a hard absolute floor cliff on per-query score distributions, and a 1,200-char rerank doc truncation.
+
+## Choice (commit 046b5bb, restore point: tag \`restore/pre-search-upgrade-2026-12-02\`)
+
+1. **Rerank model → rerank-3-lite** (released 2026-09-30): drop-in, same API/price; score distributions calibrated to rerank-2.5, so \`RELEVANCE_FLOOR = 0.45\` carries over. Verified with \`scripts/calibrate-floor.ts\`: good-query tops 0.86–0.90, nonsense ceiling ≈0.37, floor 0.45 still separates.
+2. **Close-match tier**: band [0.36, 0.45) returned as \`closeResults\`/\`closeTotal\` and rendered under strong results on the homepage, **gated on at least one strong match existing** — nonsense queries can never surface anything (their top score sits below the floor, closing the band).
+3. **Lexical repair without new infra**: OR-fold \`plainto_tsquery\` lexemes (replace \`&\` with \`|\`) for the ranking half; ts_headline keeps the AND query for snippet precision. Each signal contributes its own top-100 (\`SIDE_K\`), fused with FULL OUTER JOIN so a doc absent from one side just earns that side's absence.
+4. **Rerank doc 1,200 → 4,000 chars** of page body (rerank-3's largest gains are on long documents).
+5. **Eval harness** \`scripts/eval-search.ts\`: runs real search_logs queries through the pipeline, reports thin-page rate / close-match coverage / latency, writes a labeling worksheet for human nDCG labeling.
+
+## Measured result
+
+- The failing query: 1 → **11 strong + 20 close** (Gotenberg PDF conversion, MDV HTML/PDF export, deep-research report generators, chartbrew reporting platform…), 1.5s local / 2.7s prod.
+- "url to markdown" (short query): unchanged quality — 49 strong, correct #1s.
+- Nonsense query: 0 strong / 0 close — noise rejection intact.
+- Eval over 40 real search_logs queries: 0% zero-strong pages, p50 812ms; OR-folding also helps typo/partial-typed queries ("video edut" → 49 strong).
+
+## Rollback (both independent)
+
+- Model only: Railway → set \`RERANK_MODEL=rerank-2.5-lite\` (env wins over the code default; triggers redeploy, ~1 min).
+- Full code: \`git reset --hard restore/pre-search-upgrade-2026-12-02 && git push --force origin main\`.
+- \`SearchResponse\` changes are additive (\`closeResults\`, \`closeTotal\`), so the env-only rollback is safe without a code revert.
+
+## Alternatives considered and deferred
+
+- **ParadeDB pg_search (BM25)**: measured best lexical half (0.735 vs 0.703 vector-alone on SciFact; ts_rank fusion 0.594), Railway has an official template — deferred until the labeling eval justifies the service migration. The OR-fold + per-side fusion repair is the no-migration interim.
+- **2048-dim re-embed** (RTEB #9 → ~#2 territory): deferred; ~$0.36 one-off, needs coordinated dim-contract change.
+- **Rerank query instructions**: skipped for now — instruction text may shift score distributions and invalidate the calibrated floor; revisit after labeling eval.
+- **Decision-model floor judge** (Perplexity Decider et al.): watchlist only.
+
+## Consequences
+
+- \`SearchResponse\` gained required \`closeResults\`/\`closeTotal\` (all consumers compile — svelte-check clean).
+- Resolve recall stages (floor override 0.2) are unaffected by the close tier by design; the rerank model change applies there too but is calibration-compatible.
+- Re-run \`scripts/calibrate-floor.ts\` after any rerank-model or corpus change; the labeling worksheet feeds the ParadeDB/dims decisions.
+`,
+  "string-patch-edits-lose-to-encoding-drift-use.md": `---
+type: Learning
+title: String-patch edits lose to encoding drift; use edit tool
+description: Repeated string-patching of source files kept failing due to encoding drift (non-ASCII/smart-quote drift in the file vs patch markers). Line-based splicing with
+tags: [tooling, editing]
+timestamp: "2026-12-02T17:35:16.825Z"
+---
+
+# String-patch edits lose to encoding drift; use edit tool
+
+Repeated string-patching of source files kept failing due to encoding drift (non-ASCII/smart-quote drift in the file vs patch markers). Line-based splicing with ASCII-only markers also proved unreliable.
+
+The edit tool with exact current strings from the file was reliable throughout. Prefer it over hand-built string replacement for modifying this codebase's files.
+`,
+  "windows-process-exit-triggers-libuv-assertion-in.md": `---
+type: Learning
+title: Windows process.exit triggers libuv assertion in probe scripts
+description: Probe/eval scripts that call \`process.exit\` on Windows can surface a trailing libuv assertion during teardown. This is a script-only artifact — production code 
+tags: [windows, tooling]
+timestamp: "2026-12-02T16:21:58.007Z"
+---
+
+# Windows process.exit triggers libuv assertion in probe scripts
+
+Probe/eval scripts that call \`process.exit\` on Windows can surface a trailing libuv assertion during teardown. This is a script-only artifact — production code never calls \`process.exit\`, so it can be ignored in probe output.
+`,
 };
 
 var WIKI_PAGES = [
   { path: "index.md", label: "Project Knowledge Wiki", group: "" },
+  { path: "close-match-band-structurally-gated-by-strong.md", label: "Close-match band structurally gated by strong matches", group: "" },
   { path: "glossary.md", label: "Glossary", group: "" },
+  { path: "lexical-half-of-search-breaks-on-sentence-queries.md", label: "Lexical half of search breaks on sentence queries due to plainto_tsquery AND", group: "" },
   { path: "memory.md", label: "Memory — the live contract", group: "" },
   { path: "overview.md", label: "Overview", group: "" },
+  { path: "paradedb-pg-search-and-voyage-rerank-3-are-the.md", label: "ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options", group: "" },
+  { path: "rerank-model-change-affects-the-other-session-s.md", label: "Rerank model change affects the other session's resolve stages", group: "" },
+  { path: "run-to-run-llm-variance-destabilizes-the.md", label: "Run-to-run LLM variance destabilizes the selection gate", group: "" },
+  { path: "search-upgrade-rerank-3-lite-close-match-tier-or.md", label: "Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion", group: "" },
+  { path: "search-quality-research-dec-2026-rerank-3-drop-in.md", label: "Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor", group: "" },
+  { path: "string-patch-edits-lose-to-encoding-drift-use.md", label: "String-patch edits lose to encoding drift; use edit tool", group: "" },
+  { path: "windows-process-exit-triggers-libuv-assertion-in.md", label: "Windows process.exit triggers libuv assertion in probe scripts", group: "" },
   { path: "architecture/file-tree.md", label: "File tree", group: "Architecture" },
   { path: "decisions/adapt-every-public-surface-for-touch-mobile.md", label: "Adapt every public surface for touch/mobile — rethink, don't scale", group: "Decisions" },
   { path: "decisions/add-a-corpus-narrated-magazine-feed.md", label: "Add a corpus-narrated magazine feed to productsear.ch (proposed)", group: "Decisions" },
@@ -9135,7 +9486,7 @@ var WIKI_PAGES = [
   { path: "decisions/resolve-post-five-tab-structured-article.md", label: "Resolve post is a five-tab structured article, not a living update or plain essay", group: "Decisions" },
   { path: "decisions/resolve-pipeline-three-touchpoints.md", label: "Resolve production pipeline is machine-drafted end-to-end with four human touchpoints (synopsis choice, shortlist review, draft approval, weekly digest)", group: "Decisions" },
   { path: "decisions/resolve-visual-identity-variant-pass.md", label: "Resolve visual identity — distinct editorial target, reached via a design-variant pass", group: "Decisions" },
-  { path: "decisions/search-upgrade-rerank-3-lite-close-match-tier-or-folded-lexi.md", label: "Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion", group: "Decisions" },
+  { path: "decisions/search-upgrade-rerank-3-lite-close-match-rrf.md", label: "Search upgrade: rerank-3-lite + close-match tier + OR-folded lexical half with per-side RRF fusion", group: "Decisions" },
   { path: "decisions/serve-the-llm-usage-guide-at-skill-md-and-distill.md", label: "Serve the LLM usage guide at /skill.md and distill it into the llms-view preamble", group: "Decisions" },
   { path: "decisions/set-up-utobo-as-transactional-email-sender.md", label: "Set up utobo as transactional email sender for productsear.ch; DMARC downgraded to p=none (temporarily)", group: "Decisions" },
   { path: "decisions/shift-visual-design-to-instrument-grade-precision.md", label: "Shift visual design to instrument-grade precision-tool system (OKLCH)", group: "Decisions" },
@@ -9161,6 +9512,7 @@ var WIKI_PAGES = [
   { path: "learnings/adapter-node-requires-origin-env-var-for-csrf.md", label: "adapter-node requires ORIGIN env var for CSRF protection", group: "Learnings" },
   { path: "learnings/agentos-sdk-dev-is-a-light-warm-paper-theme-not.md", label: "agentos-sdk.dev is a light warm-paper theme, not dark", group: "Learnings" },
   { path: "learnings/all-human-searches-flow-through-api-search.md", label: "All human searches flow through /api/search", group: "Learnings" },
+  { path: "learnings/analysis-json-truncates-on-full-15-candidate-pools.md", label: "Analysis JSON truncates on full 15-candidate pools", group: "Learnings" },
   { path: "learnings/analyzed-metric-100-analyzer-fallback-patch-what.md", label: "Analyzed metric 100%: analyzer fallback patch + what the metric actually counts", group: "Learnings" },
   { path: "learnings/approval-link-guard-behaves-correctly-on-double.md", label: "Approval-link guard behaves correctly on double-click", group: "Learnings" },
   { path: "learnings/article-validity-scoring-rules.md", label: "Article validity scoring rules", group: "Learnings" },
@@ -9176,11 +9528,14 @@ var WIKI_PAGES = [
   { path: "learnings/browser-defaults-to-dark-color-scheme-preference.md", label: "Browser defaults to dark color-scheme preference", group: "Learnings" },
   { path: "learnings/browserclaw-owns-ipv4-9222-harness-chrome-lands-on.md", label: "BrowserClaw owns IPv4 :9222; harness Chrome lands on IPv6 — discover CDP WS URL via curl, not undici fetch", group: "Learnings" },
   { path: "learnings/check-active-js-active-is-user-defined-as-pushed.md", label: "check-active.js: \"active\" is user-defined as pushed within 30 days; --resplit re-splits cached data without API calls", group: "Learnings" },
+  { path: "learnings/close-match-band-gated-by-strong-matches.md", label: "Close-match band structurally gated by strong matches", group: "Learnings" },
   { path: "learnings/concurrent-sessions-can-interleave-commits-on-main.md", label: "Concurrent sessions can interleave commits on main", group: "Learnings" },
+  { path: "learnings/concurrent-session-deploys-need-scoped-commits.md", label: "Concurrent-session deploys need scoped commits", group: "Learnings" },
   { path: "learnings/corpus-schema-facts-raindrop-created-at-analysis.md", label: "Corpus schema facts: raindrop_created_at, analysis who/what/how/when fields, 1,320 messy categories", group: "Learnings" },
   { path: "learnings/covered-month-guard-uses-signals-month-on-the-last.md", label: "Covered-month guard uses signals.month on the last published pulse", group: "Learnings" },
   { path: "learnings/dark-theme-token-architecture-theme-inline-html.md", label: "Dark theme token architecture: @theme inline + html.dark swap, no hardcoded oklch", group: "Learnings" },
   { path: "learnings/deactivating-a-feature-touches-agent-surfaces.md", label: "Deactivating a feature touches agent-facing surfaces too", group: "Learnings" },
+  { path: "learnings/deferred-search-upgrades-pending-labeled-eval.md", label: "Deferred search upgrades pending labeled eval", group: "Learnings" },
   { path: "learnings/deliberately-untracked-paths-archive.md", label: "Deliberately untracked paths: .archive/ is gitignored (holds .ghtoken); wave-loader-demo.html stays local-only", group: "Learnings" },
   { path: "learnings/deploy-verification-via-unique-copy-as-probe.md", label: "Deploy verification via unique copy as probe", group: "Learnings" },
   { path: "learnings/deployment-crash-alerts-may-be-transient-during.md", label: "Deployment-crash alerts may be transient during rapid variable-setting sequences", group: "Learnings" },
@@ -9221,7 +9576,7 @@ var WIKI_PAGES = [
   { path: "learnings/interactive-login-has-read-only-access-to-project.md", label: "Interactive login has read-only access to project writes", group: "Learnings" },
   { path: "learnings/interview-brevity-refinement-bare-lettered.md", label: "Interview brevity refinement: bare lettered options, no prose — \"way too complex\"", group: "Learnings" },
   { path: "learnings/index.md", label: "Learnings", group: "Learnings" },
-  { path: "learnings/lexical-half-of-search-breaks-on-sentence-queries-due-to-pla.md", label: "Lexical half of search breaks on sentence queries due to plainto_tsquery AND", group: "Learnings" },
+  { path: "learnings/lexical-half-breaks-on-sentence-queries.md", label: "Lexical half of search breaks on sentence queries due to plainto_tsquery AND", group: "Learnings" },
   { path: "learnings/llm-helper-return-shapes-draftjson-drafttext.md", label: "LLM helper return shapes: draftJson/draftText", group: "Learnings" },
   { path: "learnings/llm-json-output-size-correlates-with-malformed.md", label: "LLM JSON output size correlates with malformed payload rate", group: "Learnings" },
   { path: "learnings/llm-provider-flakiness-degrades-ballot-gracefully.md", label: "LLM provider flakiness degrades ballot gracefully", group: "Learnings" },
@@ -9236,7 +9591,7 @@ var WIKI_PAGES = [
   { path: "learnings/null-article-tags-from-json-stringify-undefined.md", label: "NULL article_tags from JSON.stringify(undefined)", group: "Learnings" },
   { path: "learnings/old-format-ballots-may-be-re-sent-verbatim-only.md", label: "Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format", group: "Learnings" },
   { path: "learnings/opacity-0-elements-still-occupy-layout-space.md", label: "opacity-0 elements still occupy layout space — closed tipboxes caused 54px of phantom overflow", group: "Learnings" },
-  { path: "learnings/paradedb-pg-search-and-voyage-rerank-3-are-the-new-mid-2026-.md", label: "ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options", group: "Learnings" },
+  { path: "learnings/paradedb-pg-search-and-voyage-rerank-3.md", label: "ParadeDB pg_search and Voyage rerank-3 are the new mid-2026 options", group: "Learnings" },
   { path: "learnings/phantom-module-imports-are-the-recurring-build.md", label: "Phantom-module imports are the recurring build failure mode", group: "Learnings" },
   { path: "learnings/pi-skill-name-fallback-and-prompts-dir.md", label: "pi loads every standalone .md in .agents/skills/ as a skill named after its parent dir; slash commands live in .pi/prompts/", group: "Learnings" },
   { path: "learnings/pi-project-mcp-config-location.md", label: "pi reads project MCP config from .pi/mcp.json — root .mcp.json is ignored", group: "Learnings" },
@@ -9262,11 +9617,14 @@ var WIKI_PAGES = [
   { path: "learnings/repo-dirty-files-parallel-sessions.md", label: "Repo carries dirty files from other parallel sessions", group: "Learnings" },
   { path: "learnings/reporting-article-invalid-because-corpus-lacks.md", label: "Reporting article invalid because corpus lacks BI/data-analytics tooling", group: "Learnings" },
   { path: "learnings/rerank-floor-too-high-can-silently-empty.md", label: "Rerank floor too high can silently empty the candidate pool", group: "Learnings" },
+  { path: "learnings/rerank-model-change-affects-resolve-stages.md", label: "Rerank model change affects the other session's resolve stages", group: "Learnings" },
   { path: "learnings/resolve-soft-launch-posture-pending.md", label: "resolve public-surface decision pending: soft launch recommended", group: "Learnings" },
   { path: "learnings/resolve-publish-monday-preferred.md", label: "Resolve publishing model: approvals gate, Monday preferred", group: "Learnings" },
+  { path: "learnings/resolve-visibility-gated-by-feed-settings.md", label: "Resolve visibility gated by feed_settings.resolve_public", group: "Learnings" },
+  { path: "learnings/llm-variance-destabilizes-the-selection-gate.md", label: "Run-to-run LLM variance destabilizes the selection gate", group: "Learnings" },
   { path: "learnings/search-demand-memo-is-the-unique-differentiator.md", label: "Search Demand Memo is the unique differentiator", group: "Learnings" },
   { path: "learnings/search-logging-must-be-fire-and-forget.md", label: "Search logging must be fire-and-forget", group: "Learnings" },
-  { path: "learnings/search-quality-research-dec-2026-rerank-3-drop-in-2048-dim-r.md", label: "Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor", group: "Learnings" },
+  { path: "learnings/search-quality-research-dec-2026-rerank-3.md", label: "Search-quality research Dec 2026: rerank-3 drop-in, 2048-dim re-embed, BM25 via ParadeDB, two-tier floor", group: "Learnings" },
   { path: "learnings/searchresult-already-carries-url.md", label: "SearchResult already carries url", group: "Learnings" },
   { path: "learnings/select-distinct-order-by-random-is-illegal.md", label: "SELECT DISTINCT ... ORDER BY random() is illegal in Postgres", group: "Learnings" },
   { path: "learnings/site-accent-is-0021ff-oklch-0-468-0-303-264-2-7-89.md", label: "Site accent is #0021FF = oklch(0.468 0.303 264.2), 7.89:1 AA-safe", group: "Learnings" },
@@ -9278,6 +9636,7 @@ var WIKI_PAGES = [
   { path: "learnings/spotlight-pipeline-maps-to-existing-stored-fields.md", label: "Spotlight pipeline maps to existing stored fields", group: "Learnings" },
   { path: "learnings/stale-orphan-server-on-a-test-port-makes-fresh.md", label: "Stale orphan server on a test port makes fresh changes look missing — verify what serves the port first", group: "Learnings" },
   { path: "learnings/standalone-tsx-scripts-hang-after-success-close.md", label: "Standalone tsx scripts hang after success — close the postgres pool or call process.exit()", group: "Learnings" },
+  { path: "learnings/string-patch-edits-lose-to-encoding-drift.md", label: "String-patch edits lose to encoding drift; use edit tool", group: "Learnings" },
   { path: "learnings/svelte-5-values-captured-in-plain-consts-go-stale.md", label: "Svelte 5: values captured in plain consts go stale across param navigation — use $derived", group: "Learnings" },
   { path: "learnings/svelte-script-blocks-terminate-at-a-literal.md", label: "Svelte script blocks terminate at a literal </script> — even in comments", group: "Learnings" },
   { path: "learnings/sveltekit-blocks-lib-server-imports-in-client.md", label: "SvelteKit blocks $lib/server imports in client components — even for pure-data modules", group: "Learnings" },
@@ -9301,6 +9660,7 @@ var WIKI_PAGES = [
   { path: "learnings/utobo-email-api-key-was-missing-from-the-railway.md", label: "UTOBO_EMAIL_API_KEY was missing from the Railway runtime — local-send success masked the prod gap", group: "Learnings" },
   { path: "learnings/variate-card-sidecar-fails-in-sandbox-exit-3.md", label: "Variate card sidecar fails in sandbox (exit 3)", group: "Learnings" },
   { path: "learnings/vercel-ai-sdk-v4-streamtext-exposes-async.md", label: "Vercel AI SDK v4 streamText exposes async textStream, not toReadableStream()", group: "Learnings" },
+  { path: "learnings/verdict-union-fix-was-lost-to-concurrent-commit.md", label: "Verdict-union fix was lost to concurrent commit", group: "Learnings" },
   { path: "learnings/verify-godaddy-dns-writes-by-polling.md", label: "Verify GoDaddy DNS writes by polling the authoritative nameservers — API writes are visible instantly", group: "Learnings" },
   { path: "learnings/voyage-free-tier-rate-limit-3-rpm-10k-tpm-blocks.md", label: "Voyage free-tier rate limit (3 RPM / 10K TPM) blocks bulk backfill without a payment method", group: "Learnings" },
   { path: "learnings/voyage-rerank-2-5-lite-has-run-to-run-rank.md", label: "Voyage rerank-2.5-lite has run-to-run rank variance (±2 positions)", group: "Learnings" },
@@ -9311,6 +9671,7 @@ var WIKI_PAGES = [
   { path: "learnings/wiki-validator-validates-against-head.md", label: "Wiki validator validates against HEAD, not the worktree", group: "Learnings" },
   { path: "learnings/wiki-note-auto-converts-wikilinks-to-relative.md", label: "wiki_note_* auto-converts wikilinks to relative links — cross-folder references need path-qualified slugs", group: "Learnings" },
   { path: "learnings/windows-console-codepage-can-break-status-prints.md", label: "Windows console codepage can break status prints without affecting the underlying write", group: "Learnings" },
+  { path: "learnings/windows-process-exit-triggers-libuv.md", label: "Windows process.exit triggers libuv assertion in probe scripts", group: "Learnings" },
   { path: "learnings/windows-shell-gotchas-for-seed-scripts.md", label: "Windows shell gotchas for seed scripts", group: "Learnings" },
   { path: "learnings/wiping-feed-items-due-max-created-at-rotation.md", label: "Wiping feed_items: due = max(created_at), rotation resets, empty state degrades gracefully", group: "Learnings" },
   { path: "learnings/write-up-example-corpus-data.md", label: "Write-up example corpus data", group: "Learnings" },
@@ -9329,6 +9690,7 @@ var WIKI_PAGES = [
   { path: "pages/artifacts/impeccable-pattern-one-pager-p3.md", label: "Impeccable pattern one-pager (P3)", group: "Pages / Artifacts" },
   { path: "pages/artifacts/insert-missing-repos-active-30d-sql.md", label: "insert-missing-repos-active-30d.sql", group: "Pages / Artifacts" },
   { path: "pages/artifacts/productsear-ch-promo-video.md", label: "productsear.ch promo video", group: "Pages / Artifacts" },
+  { path: "pages/artifacts/resolve-public-toggle-in-admin-resolve.md", label: "Resolve public toggle in /admin/resolve", group: "Pages / Artifacts" },
   { path: "pages/artifacts/search-quality-research-report-2026-12.md", label: "Search quality research report (2026-12)", group: "Pages / Artifacts" },
   { path: "pages/artifacts/spotlight-hand-off-document-handoff-md.md", label: "Spotlight hand-off document (HANDOFF.md)", group: "Pages / Artifacts" },
   { path: "pages/artifacts/spotlight-write-up-examples-16-formats.md", label: "Spotlight write-up examples (16 formats)", group: "Pages / Artifacts" },
@@ -9398,6 +9760,7 @@ var WIKI_PAGES = [
   { path: "rules/every-view-llm-branch-must-render-an-llm-document.md", label: "Every ?view=llm branch must render an LLM document — including no-parameter fallbacks", group: "Rules" },
   { path: "rules/guard-min-content-width-on-wrapping-sensitive-text.md", label: "Guard min-content width on wrapping-sensitive text", group: "Rules" },
   { path: "rules/instrument-grade-design-principles-avoid-banned.md", label: "Instrument-grade design principles; avoid banned tells", group: "Rules" },
+  { path: "rules/interpret-repeated-invalid-gate-as-corpus-thinness.md", label: "Interpret repeated invalid gate as corpus thinness", group: "Rules" },
   { path: "rules/interview-questions-ship-with-lettered-options.md", label: "Interview questions ship with lettered options plus a proceed/notes/add-your-own round", group: "Rules" },
   { path: "rules/keep-view-llm-surfaces-free-of-human-ui-chrome.md", label: "Keep ?view=llm surfaces free of human UI chrome", group: "Rules" },
   { path: "rules/never-trust-llm-json-mode-use-plain-text.md", label: "Never trust LLM JSON mode; use plain text for prose and normalize verdict vocabulary", group: "Rules" },

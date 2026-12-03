@@ -3,6 +3,7 @@ type: Decision
 title: Redesign The Drum /feed around the nine Gestalt principles
 description: "**Context.** The `/feed` page (The Drum, [[pages/entities/the-drum-feed]]) had shipped as a functional column of hairline-separated rows: unbounded cards with f"
 tags: [design, frontend, feed, the-drum]
+resource: src/routes/feed/+page.svelte
 status: accepted
 timestamp: "2026-11-06T20:56:48.699Z"
 ---

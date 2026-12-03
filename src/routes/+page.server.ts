@@ -44,6 +44,13 @@ export const load: PageServerLoad = async ({ url }) => {
 		return { ...data, llm: await corpusOverviewMd() };
 	}
 
+	// recent LLM/agent searches (last 30 min) — the "an LLM is browsing" feed
+	const llmActivity = await db.execute<{ query: string; results: number; created_at: string }>(sql`
+		SELECT query, results, created_at::text AS created_at
+		FROM te9_dev.search_logs
+		WHERE source IN ('api', 'llm') AND created_at >= now() - interval '30 minutes'
+		ORDER BY created_at DESC LIMIT 8`);
+
 	const settings = await getFeedSettings();
 	let drum: { items: Array<{ id: string; typeName: string; headline: string; standfirst: string | null; listingId: number | null }> } | null = null;
 	if (settings.homepageCardsEnabled) {
@@ -58,5 +65,5 @@ export const load: PageServerLoad = async ({ url }) => {
 			}))
 		};
 	}
-	return { ...data, drum };
+	return { ...data, drum, llmActivity };
 };

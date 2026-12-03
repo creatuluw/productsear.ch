@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: "Hybrid semantic search stack: pgvector + tsvector with RRF fusion"
-description: Context
+description: "**Context.** The founding search-stack decision: pgvector + tsvector fused with RRF in one SQL query. Since evolved — Voyage embeddings, cross-encoder rerank with relevance floor + close-match band, per-side top-k fusion with OR-folded lexemes; Ask/RAG removed."
 tags: [search, rag, architecture, stack, pgvector, postgres]
 resource: src/lib/server/search.ts
 status: accepted
@@ -21,6 +21,16 @@ productsear.ch needs semantic search and RAG ("ask") over ~2,270 existing bookma
 - **One searchable text blob** (title + tags + excerpt + `bookmark_analysis.purpose/how_to_use/relevance` + content snippet) feeds *both* the embedding and the tsvector, so semantic and keyword signals cover identical ground.
 - **OpenAI `text-embedding-3-small` (1536-dim)** for embeddings, **`gpt-4o-mini`** for RAG, streamed via the **Vercel `ai` SDK**.
 
+## The stack as it stands (2026-12 — verified against `src/lib/server/search.ts`)
+
+The Postgres-only architecture above held; three layers evolved on top of it (each with its own ADR):
+
+- **Embeddings**: Voyage `voyage-4-large` at **1024 dims** ([the Voyage ADR](embedding-provider-voyage-voyage-4-large-1024-dim.md)) — the OpenAI 1536-dim choice was superseded on 2026-07-04.
+- **Cross-encoder rerank on top of RRF**: the fused RRF list is only a *candidate pool* (`RERANK_POOL = 50`); Voyage `rerank-3-lite` re-scores every candidate (page content included, first 4000 chars), and a **calibrated relevance floor (0.45)** decides what is a match — `total` counts only entries that cleared the floor. A **close-match band** `[0.36, 0.45)` surfaces labeled runners-up under the strong results, but only when at least one strong match exists, so nonsense queries can never surface anything. See [the reranking ADR](adopt-cross-encoder-reranking-voyage-rerank-2-5.md) and [the search-upgrade ADR](search-upgrade-rerank-3-lite-close-match-rrf.md).
+- **Per-side top-k fusion with OR-folded lexemes**: the lexical half no longer ranks the whole corpus with `ts_rank` (empty halves ranked everything 0 and tie-breaks promoted junk into the pool). Each side contributes its own **top-100** (`SIDE_K`), `plainto_tsquery` lexemes are **OR-folded** (`&` → `|`) so sentence queries still match, and the two lists are fused with a **FULL OUTER JOIN** — a doc found by only one side earns only that side's RRF contribution (k = 60).
+- **Resilience**: if the rerank call fails, search falls back to RRF order (`poolLimited` flagged) rather than erroring; the relevance floor is overridable per call (the Resolve recall stage casts a wider net — analysis filters quality there, not the floor).
+- **Ask/RAG is gone** — the site is search-only ([the Ask-mode removal](remove-ask-mode-productsear-ch-becomes-search-only.md)).
+
 ## Alternatives considered
 - **Separate vector DB** (Pinecone/Qdrant/Weaviate): rejected — extra infra for 2.3k rows where an in-PG HNSW scan is sub-ms. Postgres already holds the source data.
 - **ParadeDB**: rejected as unnecessary given pgvector + native `tsvector` already cover the hybrid need.
@@ -30,14 +40,15 @@ productsear.ch needs semantic search and RAG ("ask") over ~2,270 existing bookma
 Keep everything in the Postgres you already have; fuse signals in SQL rather than in app code; isolate the LLM/embedding provider behind a thin seam so it can be swapped without touching search/RAG logic. At 2.3k rows exact/HNSW scan is sub-ms, so a dedicated vector store is pure overhead.
 
 ## Consequences
-- Two API routes: `/api/search` (hybrid RRF) and `/api/ask` (streaming RAG with citations).
+- Two API routes at adoption: `/api/search` (hybrid RRF) and `/api/ask` (streaming RAG with citations) — `/api/ask` was retired with Ask mode; `/api/search` remains, now also serving markdown output (`?format=md` / `Accept: text/markdown`) for LLM clients.
 - `bookmark_embeddings` table (pgvector) + HNSW + GIN indexes required (migration shipped).
 - A resumable backfill script (`scripts/embed-bookmarks.ts`) must run once (~1 min, ~$0.02) before live search works.
-- Search/ask return a clear "OPENAI_API_KEY not set" error until a real key is configured — the wiring is verified end-to-end but live run is gated on a key.
+- Search/ask returned a clear "OPENAI_API_KEY not set" error until a real key was configured — historical gate; the live providers are now Voyage (embeddings + rerank) via `VOYAGE_API_KEY`.
 
 ## Source
-- `research_semantic_search/research_report.md` — research backing the choice
-- `src/lib/server/search.ts` — hybrid RRF query
-- `src/lib/server/rag.ts` — streaming RAG
+- `research_semantic_search/research_report.md` — research backing the choice (historical)
+- `src/lib/server/search.ts` — hybrid RRF query + rerank floor/close-match tiers
+- `src/lib/server/rerank.ts` — Voyage cross-encoder client (added post-adoption)
 - `scripts/embed-bookmarks.ts` — resumable backfill
-- `scripts/migration.sql` — pgvector + indexes
+- `scripts/migration.sql` / `scripts/migration-voyage-1024.sql` — pgvector + indexes, then the 1024-dim rebuild
+- `scripts/calibrate-floor.ts` — floor/ceiling recalibration after any rerank model change

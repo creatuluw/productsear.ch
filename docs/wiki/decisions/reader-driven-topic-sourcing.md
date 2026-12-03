@@ -3,6 +3,7 @@ type: Decision
 title: Reader-driven topic sourcing with explicit reader credit
 description: Weekly ballot topics are sourced from readers (with machine top-up), rather than being generated purely by the owner or algorithm. Reader-sourced topics must be
 tags: [sourcing, digest, provenance]
+resource: src/lib/server/resolve/pipeline.ts
 timestamp: "2026-12-02T11:12:05.775Z"
 ---
 

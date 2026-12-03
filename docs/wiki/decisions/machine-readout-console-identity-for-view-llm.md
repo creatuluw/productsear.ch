@@ -3,6 +3,7 @@ type: Decision
 title: Machine-readout console identity for ?view=llm surfaces
 description: Context
 tags: [frontend, design, llms-view, css]
+resource: src/app.css
 status: accepted
 timestamp: "2026-11-03T09:30:39.301Z"
 ---
