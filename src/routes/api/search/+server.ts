@@ -19,7 +19,9 @@ export const GET: RequestHandler = async ({ url, request }) => {
 
 	// Analytics: every search gets a row (search_logs); the site's own UI tags
 	// itself with src=web so external API/agent traffic stays distinguishable.
-	logSearch(q, url.searchParams.get('src') === 'web' ? 'web' : 'api', res.total, tookMs);
+	if (res.total > 0) {
+		logSearch(q, url.searchParams.get('src') === 'web' ? 'web' : 'api', res.total, tookMs);
+	}
 
 	// The Floor's raw material: log zero-result searches (below the 0.45
 	// relevance floor). Fire-and-forget — logging must never slow a search.

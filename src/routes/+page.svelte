@@ -115,6 +115,7 @@
 			tookMs = null;
 			return;
 		}
+		if (q.length < 3) { results = []; closeResults = []; total = 0; closeTotal = 0; return; }
 		loading = true;
 		error_ = '';
 		// the drawer stays closed during a search; the wave loader in the results
@@ -152,7 +153,7 @@
 	function onInput() {
 		if (debounce) clearTimeout(debounce);
 		pageNum = 1;
-		debounce = setTimeout(() => runSearch(), 250);
+		debounce = setTimeout(() => runSearch(), 500);
 	}
 
 	function onSubmit(e: SubmitEvent) {
