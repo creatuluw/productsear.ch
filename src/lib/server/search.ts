@@ -17,6 +17,7 @@ export interface SearchResult {
 	rrf: number;
 	rerankScore: number | null;
 	snippet: string;
+	dateAdded: string | null;
 }
 
 export interface SearchResponse {
@@ -134,6 +135,7 @@ export async function hybridSearch(
 		SELECT
 			coalesce(v.bookmark_id, t.bookmark_id) AS bookmark_id,
 			b.title, b.url, b.domain, b.excerpt, b.tags,
+			b.raindrop_created_at,
 			a.purpose, a.category, c.markdown,
 			v.vec_distance,
 			t.text_rank_value AS text_rank,
@@ -165,7 +167,8 @@ export async function hybridSearch(
 		textRank: r.text_rank === null ? 0 : Number(r.text_rank),
 		rrf: Number(r.rrf),
 		rerankScore: null,
-		snippet: r.snippet
+		snippet: r.snippet,
+		dateAdded: r.raindrop_created_at ? new Date(r.raindrop_created_at).toISOString() : null
 	}));
 
 	if (mapped.length === 0) {

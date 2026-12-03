@@ -55,6 +55,7 @@
 		purpose: string | null;
 		tags: string | null;
 		rerankScore: number | null;
+		dateAdded: string | null;
 	};
 
 	const initialQ = page.url.searchParams.get('q') ?? '';
@@ -358,6 +359,9 @@
 									<span class="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">
 										{r.domain ?? host(r.url)}
 									</span>
+									{#if r.dateAdded}
+										<span class="ml-2 font-mono text-[10px] text-ink-faint">{new Date(r.dateAdded).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+									{/if}
 									<h3
 										class="mt-0.5 break-words font-semibold tracking-[-0.01em] text-ink transition-colors duration-150 group-hover:text-accent"
 									>
