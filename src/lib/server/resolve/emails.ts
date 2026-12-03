@@ -69,6 +69,7 @@ const base = (inner: string) => `
 export function buildBallotHtml(ballot: SynopsisBallot): string {
 	const n = ballot.synopses.length;
 	const intro = `${n} resolve candidate${n === 1 ? '' : 's'} for this week — pick one and the full article gets drafted.`;
+	const created = ballot.createdAt ? new Date(ballot.createdAt).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
 	const rows = ballot.synopses
 		.map(
 			(s) => `
@@ -84,6 +85,7 @@ export function buildBallotHtml(ballot: SynopsisBallot): string {
 		.join('');
 	return base(`
 	<p>${intro}</p>
+	${created ? `<p style="margin:0 0 6px;font-size:12px;color:#8a8a8a">${created}</p>` : ''}
 	${rows}`);
 }
 
