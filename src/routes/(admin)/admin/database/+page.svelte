@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { Database, ChevronLeft, ChevronRight } from 'lucide-svelte';
 	import type { PageProps } from './$types';
 
