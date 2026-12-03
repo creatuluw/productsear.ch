@@ -69,7 +69,8 @@ const base = (inner: string) => `
 export function buildBallotHtml(ballot: SynopsisBallot): string {
 	const n = ballot.synopses.length;
 	const intro = `${n} resolve candidate${n === 1 ? '' : 's'} for this week — pick one and the full article gets drafted.`;
-	const created = ballot.createdAt ? new Date(ballot.createdAt).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
+	const createdDate = ballot.createdAt ? new Date(ballot.createdAt) : null;
+	const created = createdDate && !Number.isNaN(createdDate.getTime()) ? createdDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : '';
 	const rows = ballot.synopses
 		.map(
 			(s) => `
