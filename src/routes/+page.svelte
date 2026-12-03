@@ -345,7 +345,7 @@ If nothing good comes up, refine the query and search again. Don't settle for th
 					autocomplete="off"
 					spellcheck="false"
 					rows="1"
-					class="morph-input w-full resize-none overflow-y-hidden bg-transparent pr-10 font-medium tracking-[-0.01em] text-ink outline-none placeholder:text-ink-faint/70 {query
+					class="morph-input w-full resize-none overflow-y-hidden bg-transparent pr-10 font-medium tracking-[-0.01em] text-ink outline-none focus-visible:outline-none placeholder:text-ink-faint/70 {query
 						? 'rounded-none border-0 border-b-2 border-ink px-0 py-3 text-2xl focus:border-accent'
 						: 'rounded-[var(--radius)] border border-ink/25 px-5 py-3.5 text-lg focus:border-b-2 focus:border-b-accent'}"
 					style="caret-color: var(--color-accent); min-height: 3.5rem;"
