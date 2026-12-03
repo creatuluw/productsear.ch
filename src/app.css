@@ -132,13 +132,14 @@ kbd {
 }
 
 /* selection + focus ring — accessibility, accent-tinted.
-   Inputs excluded: the search field uses its own gold underline (focus:border-signal)
-   as its focus indicator instead of this green outline. */
+   The search field excluded: it uses its own bottom-border accent as its
+   focus indicator. (Unlayered here, so it beats Tailwind's layered
+   outline utilities — the exclusion must live on this selector.) */
 ::selection {
 	background: color-mix(in oklab, var(--success) 30%, transparent);
 	color: var(--ink);
 }
-:where(a, button, textarea, select, [tabindex]):focus-visible {
+:where(a, button, textarea, select, [tabindex]):focus-visible:not(.morph-input) {
 	outline: 2px solid var(--color-accent);
 	outline-offset: 2px;
 	border-radius: 2px;
