@@ -2,6 +2,7 @@
 // with a compact usage preamble distilled from the skill doc.
 
 import type { SearchResponse } from './search';
+import type { ConstellationGraph } from './constellation-graph';
 
 export function llmPreamble(currentUrl: string): string {
 	return `# productsear.ch — semantic tool search
@@ -120,6 +121,39 @@ export function collectionsIndexLlmView(groups: { slug: string; name: string; n:
 	];
 	const body = groups.map((g) => `- ${g.name} (${g.n}) — /collections/${g.slug}`);
 	return [...head, ...body].join('\n');
+}
+
+export function constellationMapLlmView(graph: ConstellationGraph): string {
+	const hubs = graph.nodes
+		.filter((n) => n.kind === 'hub')
+		.sort((a, b) => (b.count ?? 0) - (a.count ?? 0));
+	const links = graph.edges
+		.filter((e) => e.kind === 'co-occurs')
+		.sort((a, b) => b.weight - a.weight)
+		.slice(0, 30);
+	const head = [
+		llmPreamble('/collections/map'),
+		'',
+		'# constellation map — the corpus as a network',
+		'',
+		`Graph summary: ${graph.meta.hubs} constellation hubs (archetypes),`,
+		`${graph.meta.satellites} sampled listings (newest per archetype),`,
+		`${graph.meta.edges} edges. The visual map lives at /collections/map;`,
+		'this text twin lists the same data for LLM consumption.',
+		'',
+		'## Constellations (archetype → listing count)',
+		''
+	];
+	const hubLines = hubs.map(
+		(h) => `- ${h.label} (${h.count}) — /collections/${h.id.replace('hub:', '')}`
+	);
+	const linkHead = ['', '## Strongest shared-membership links (A ↔ B = listings in both)', ''];
+	const linkLines = links.map((l) => {
+		const a = l.from.replace('hub:', '').replaceAll('-', ' ');
+		const b = l.to.replace('hub:', '').replaceAll('-', ' ');
+		return `- ${a} ↔ ${b}: ${l.weight}`;
+	});
+	return [...head, ...hubLines, ...linkHead, ...linkLines].join('\n');
 }
 
 export function collectionsGroupLlmView(

@@ -9,12 +9,14 @@ import {
 	archiveLlmView,
 	collectionsGroupLlmView,
 	collectionsIndexLlmView,
+	constellationMapLlmView,
 	feedLlmView,
 	listingStackLlmView,
 	llmPreamble,
 	methodologyLlmView,
 	searchLlmView
 } from '$lib/server/llmview';
+import { getConstellationGraph } from '$lib/server/constellation-graph';
 import { listPublished, getFeedSettings } from '$lib/server/feed/queries';
 import { nextDueInfo } from '$lib/server/feed/rotation';
 import { getStack } from '$lib/server/feed/stack';
@@ -147,6 +149,11 @@ export async function llmMarkdown(url: URL): Promise<Response | null> {
 			.filter((g) => g.n > 0)
 			.sort((a, b) => b.n - a.n);
 		return mdResponse(collectionsIndexLlmView(list));
+	}
+
+	if (pathname === '/collections/map') {
+		const graph = await getConstellationGraph();
+		return mdResponse(constellationMapLlmView(graph));
 	}
 
 	const groupMatch = pathname.match(/^\/collections\/([a-z0-9-]+)$/);
