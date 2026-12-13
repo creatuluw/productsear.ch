@@ -20,6 +20,26 @@ export interface SearchResult {
 	dateAdded: string | null;
 }
 
+interface PoolRow extends Record<string, unknown> {
+	bookmark_id: number;
+	title: string;
+	url: string;
+	domain: string | null;
+	excerpt: string | null;
+	tags: string | null;
+	purpose: string | null;
+	category: string | null;
+	when_to_use: string | null;
+	how_to_use: string | null;
+	relevance: string | null;
+	raindrop_created_at: string | null;
+	markdown: string | null;
+	vec_distance: number | null;
+	text_rank: number | null;
+	rrf: number;
+	snippet: string;
+}
+
 export interface SearchResponse {
 	results: SearchResult[];
 	/** results just under the strong floor — only populated when at least one
@@ -60,18 +80,43 @@ export const CLOSE_MATCH_FLOOR = 0.36;
 // retrieval is exactly where rerank-3 gains most over rerank-2.5.
 const RERANK_DOC_CHARS = 4000;
 
+// Noise gate thresholds (see the gate comment in hybridSearch). NOISE_VEC_DISTANCE
+// sits just under the observed normal-query p95 of nearest-neighbor cosine
+// distance (0.669 over 150 queries) — above it, the query has no semantic home
+// here. NOISE_RERANK_CEILING sits just above the measured noise-query rerank
+// tops (0.507–0.510) and below the lowest genuinely-relevant top scores on
+// legitimate far-queries (0.53).
+const NOISE_VEC_DISTANCE = 0.62;
+const NOISE_RERANK_CEILING = 0.52;
+
 function rerankText(r: {
 	title: string;
 	purpose: string | null;
 	excerpt: string | null;
 	tags: string | null;
+	category?: string | null;
+	when_to_use?: string | null;
+	how_to_use?: string | null;
+	relevance?: string | null;
 	markdown?: string | null;
 }): string {
-	// The cross-encoder decides relevance from this text alone. Feed it the page
-	// content (first ~1200 chars) too — the embedder already sees it, and without
-	// it the reranker under-scores bookmarks whose signal lives in the body
-	// (measured: MotionClone went rerank #32 → ~#20 for a conversational query).
-	return [r.title, r.purpose, r.excerpt, r.tags, (r.markdown ?? '').slice(0, RERANK_DOC_CHARS)]
+	// The cross-encoder decides relevance from this text alone. Feed it the
+	// analysis fields (category/when_to_use/how_to_use/relevance — populated on
+	// ~all listings) plus page content: "when to use"/"how to use" carry the
+	// problem-and-use-case language that problem-style queries are matched on,
+	// and without them the reranker judged on title+purpose alone and promoted
+	// vocabulary-adjacent partial fits (measured 2026-12-13 gauntlet).
+	return [
+		r.title,
+		r.category,
+		r.purpose,
+		r.when_to_use,
+		r.how_to_use,
+		r.relevance,
+		r.excerpt,
+		r.tags,
+		(r.markdown ?? '').slice(0, RERANK_DOC_CHARS)
+	]
 		.filter(Boolean)
 		.join(' · ');
 }
@@ -92,22 +137,7 @@ export async function hybridSearch(
 	const poolSize = Math.max(pageSize, RERANK_POOL);
 	const queryVec = await embedQuery(query);
 
-	const rows = (await db.execute<{
-		bookmark_id: number;
-		title: string;
-		url: string;
-		domain: string | null;
-		excerpt: string | null;
-		tags: string | null;
-		purpose: string | null;
-		category: string | null;
-		raindrop_created_at: string | null;
-		markdown: string | null;
-		vec_distance: number | null;
-		text_rank: number | null;
-		rrf: number;
-		snippet: string;
-	}>(sql`
+	const rows = (await db.execute<PoolRow>(sql`
 		-- Lexical half with OR-folded lexemes: plainto_tsquery ANDs every term,
 		-- which empties the half entirely for sentence queries ("i need to deliver
 		-- a report tomorrow" matches nothing). OR-matching gives ts_rank something
@@ -137,7 +167,7 @@ export async function hybridSearch(
 			coalesce(v.bookmark_id, t.bookmark_id) AS bookmark_id,
 			b.title, b.url, b.domain, b.excerpt, b.tags,
 			b.raindrop_created_at,
-			a.purpose, a.category, c.markdown,
+			a.purpose, a.category, a.when_to_use, a.how_to_use, a.relevance, c.markdown,
 			v.vec_distance,
 			t.text_rank_value AS text_rank,
 			coalesce(1.0 / (60 + v.vec_rank), 0) + coalesce(1.0 / (60 + t.text_pos_rank), 0) AS rrf,
@@ -184,6 +214,32 @@ export async function hybridSearch(
 			rows.length
 		);
 		for (const h of hits) mapped[h.index].rerankScore = h.score;
+
+		// Noise gate: a query whose nearest semantic neighbor is far away
+		// (minVecDistance >= NOISE_VEC_DISTANCE) AND whose best rerank score sits
+		// in the uncertain band (< NOISE_RERANK_CEILING) has no real subject in
+		// this corpus — everything it would surface is vocabulary-adjacent noise.
+		// Measured on the 2026-12-13 gauntlet: catches gibberish + word-salad
+		// queries ("asdf jkl qwerty uiop", "totally unrelated grand piano mars",
+		// which surfaced 3 strong + 40 close results) while keeping all 20
+		// legitimate long-tail queries whose nearest neighbor is also far —
+		// their genuine matches rerank ≥ 0.53. Only applies at the default floor
+		// (resolve's wider recall is analysis-filtered, not floor-filtered).
+		const minVecDistance = Math.min(
+			...rows.filter((r) => r.vec_distance !== null).map((r) => Number(r.vec_distance))
+		);
+		const topRerankScore = hits[0]?.score ?? 0;
+		if (floor === RELEVANCE_FLOOR && minVecDistance >= NOISE_VEC_DISTANCE && topRerankScore < NOISE_RERANK_CEILING) {
+			return {
+				results: [],
+				closeResults: [],
+				closeTotal: 0,
+				total: 0,
+				page,
+				pageSize,
+				poolLimited: false
+			};
+		}
 
 		const strong = hits.filter((h) => h.score >= floor).map((h) => mapped[h.index]);
 		const poolLimited = strong.length === hits.length; // floor never kicked in

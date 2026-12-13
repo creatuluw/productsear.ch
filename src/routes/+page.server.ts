@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { hybridSearch } from '$lib/server/search';
-import { logSearch } from '$lib/server/search-logs';
+import { logSearch, logSearchEvent } from '$lib/server/search-logs';
 import { searchLlmView } from '$lib/server/llmview';
 	import { corpusOverviewMd } from '$lib/server/llms';
 import { getFeedSettings, listPublished } from '$lib/server/feed/queries';
@@ -39,6 +39,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			const res = await hybridSearch(q, page, 20);
 			// agent twin searches land in the same log, tagged 'llm'
 			logSearch(q, 'llm', res.total, performance.now() - started);
+			logSearchEvent(q, 'llm', res, performance.now() - started);
 			return { ...data, llm: searchLlmView(q, res, 0) };
 		}
 		return { ...data, llm: await corpusOverviewMd() };
