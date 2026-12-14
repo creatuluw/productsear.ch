@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from './db';
 import { embedQuery } from './embeddings';
-import { rerank } from './rerank';
+import { rerankWithBaseline, ANCHOR_VERSION } from './rerank';
 
 export interface SearchResult {
 	id: number;
@@ -53,6 +53,8 @@ export interface SearchResponse {
 	pageSize: number;
 	/** true when the strong-match list ended because the pool was exhausted, not the floor */
 	poolLimited: boolean;
+	/** median anchor-doc rerank score for this query (calibration baseline) */
+	rerankBaseline?: number | null;
 }
 
 // RRF retrieves this many candidates, then the cross-encoder reranker scores
@@ -88,6 +90,25 @@ const RERANK_DOC_CHARS = 4000;
 // legitimate far-queries (0.53).
 const NOISE_VEC_DISTANCE = 0.62;
 const NOISE_RERANK_CEILING = 0.52;
+
+// Calibrated (anchor-baseline) gates — see rerank.ts for the method. Raw
+// cross-encoder floors abstain at query-phrasing-dependent rates because the
+// training loss leaves a per-query offset free; score-minus-anchor-baseline is
+// shift-invariant. Both env-overridable for live tuning without redeploy.
+// CALIBRATED_GATE: a strong match must beat the query's noise baseline by this
+// much (initial value conservative; re-tune from search_events margins after
+// the gauntlet suite runs). NOISE_MARGIN: OR'd into the noise gate — a far
+// query whose best result barely clears its own noise baseline has no subject
+// here.
+const CALIBRATED_GATE = Number(process.env.RERANK_CALIBRATED_GATE ?? '0.10');
+const NOISE_MARGIN = Number(process.env.RERANK_NOISE_MARGIN ?? '0.08');
+
+// Per-query ranked-pool cache so page 2+ slices the SAME reranked list page 1
+// served. Fixes the cross-page duplicate/drop defect (each page used to re-run
+// the whole pipeline; Voyage score drift re-shuffled the floor boundary between
+// calls) and halves latency for pagination. 60s TTL, default-floor only.
+const POOL_CACHE_TTL_MS = 60_000;
+const poolCache = new Map<string, { ts: number; strong: SearchResult[]; close: SearchResult[]; poolLimited: boolean; baseline: number }>();
 
 function rerankText(r: {
 	title: string;
@@ -134,6 +155,22 @@ export async function hybridSearch(
 	 * (analysis filters quality, not the floor) */
 	floor = RELEVANCE_FLOOR
 ): Promise<SearchResponse> {
+	// Serve pages 2+ from the cached ranked pool when one exists (60s TTL).
+	const cacheKey = `${floor}::${query.trim().toLowerCase()}`;
+	const cached = floor === RELEVANCE_FLOOR ? poolCache.get(cacheKey) : undefined;
+	if (cached && Date.now() - cached.ts < POOL_CACHE_TTL_MS) {
+		const start = (page - 1) * pageSize;
+		return {
+			results: cached.strong.slice(start, start + pageSize),
+			closeResults: page === 1 ? cached.close.slice(0, pageSize) : [],
+			closeTotal: cached.close.length,
+			total: cached.strong.length,
+			page,
+			pageSize,
+			poolLimited: cached.poolLimited,
+			rerankBaseline: cached.baseline
+		};
+	}
 	const poolSize = Math.max(pageSize, RERANK_POOL);
 	const queryVec = await embedQuery(query);
 
@@ -206,9 +243,10 @@ export async function hybridSearch(
 		return { results: [], closeResults: [], closeTotal: 0, total: 0, page: 1, pageSize, poolLimited: false };
 	}
 
-	// Cross-encoder scores over the whole pool, floor applied after.
+	// Cross-encoder scores over the whole pool, floor applied after. Anchors
+	// ride along in the same request to measure this query's noise baseline.
 	try {
-		const hits = await rerank(
+		const { hits, baseline } = await rerankWithBaseline(
 			query,
 			rows.map(rerankText),
 			rows.length
@@ -229,7 +267,16 @@ export async function hybridSearch(
 			...rows.filter((r) => r.vec_distance !== null).map((r) => Number(r.vec_distance))
 		);
 		const topRerankScore = hits[0]?.score ?? 0;
-		if (floor === RELEVANCE_FLOOR && minVecDistance >= NOISE_VEC_DISTANCE && topRerankScore < NOISE_RERANK_CEILING) {
+		const topMargin = topRerankScore - baseline;
+		const isNoise =
+			minVecDistance >= NOISE_VEC_DISTANCE &&
+			(topRerankScore < NOISE_RERANK_CEILING || topMargin < NOISE_MARGIN);
+		if (floor === RELEVANCE_FLOOR && isNoise) {
+			poolCache.set(cacheKey, { ts: Date.now(), strong: [], close: [], poolLimited: false, baseline });
+			if (poolCache.size > 200) {
+				const oldest = [...poolCache.entries()].sort((a, b) => a[1].ts - b[1].ts)[0];
+				if (oldest) poolCache.delete(oldest[0]);
+			}
 			return {
 				results: [],
 				closeResults: [],
@@ -241,7 +288,13 @@ export async function hybridSearch(
 			};
 		}
 
-		const strong = hits.filter((h) => h.score >= floor).map((h) => mapped[h.index]);
+		const strong = hits
+			.filter((h) => h.score >= floor)
+			// Calibrated gate (default floor only): must beat this query's own
+			// anchor-measured noise baseline by CALIBRATED_GATE. Raw floors cannot
+			// do this — cross-encoder scores carry a per-query offset.
+			.filter((h) => floor !== RELEVANCE_FLOOR || h.score - baseline >= CALIBRATED_GATE)
+			.map((h) => mapped[h.index]);
 		const poolLimited = strong.length === hits.length; // floor never kicked in
 
 		// Close-match band: scores just under the floor. Only when the caller did
@@ -257,6 +310,19 @@ export async function hybridSearch(
 				: [];
 
 		const start = (page - 1) * pageSize;
+		if (floor === RELEVANCE_FLOOR) {
+			poolCache.set(cacheKey, {
+				ts: Date.now(),
+				strong,
+				close,
+				poolLimited,
+				baseline
+			});
+			if (poolCache.size > 200) {
+				const oldest = [...poolCache.entries()].sort((a, b) => a[1].ts - b[1].ts)[0];
+				if (oldest) poolCache.delete(oldest[0]);
+			}
+		}
 		return {
 			results: strong.slice(start, start + pageSize),
 			closeResults: page === 1 ? close.slice(0, pageSize) : [],
@@ -264,11 +330,12 @@ export async function hybridSearch(
 			total: strong.length,
 			page,
 			pageSize,
-			poolLimited
+			poolLimited,
+			rerankBaseline: baseline
 		};
 	} catch (e) {
 		console.error('rerank failed, returning RRF order:', e);
 		const start = (page - 1) * pageSize;
-		return { results: mapped.slice(start, start + pageSize), closeResults: [], closeTotal: 0, total: mapped.length, page, pageSize, poolLimited: true };
+		return { results: mapped.slice(start, start + pageSize), closeResults: [], closeTotal: 0, total: mapped.length, page, pageSize, poolLimited: true, rerankBaseline: null };
 	}
 }

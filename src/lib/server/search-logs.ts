@@ -5,7 +5,7 @@
 
 import { sql } from 'drizzle-orm';
 import { db } from './db';
-import { RERANK_MODEL } from './rerank';
+import { RERANK_MODEL, ANCHOR_VERSION } from './rerank';
 import type { SearchResponse } from './search';
 
 /** web = the site's own UI · api = external callers of GET /api/search · llm = the ?view=llm machine twin */
@@ -64,6 +64,6 @@ export function logSearchEvent(
 			(query, source, took_ms, total, close_total, pool_limited, rerank_model, top_results, metrics)
 			VALUES (${query.slice(0, 300)}, ${source}, ${Math.round(tookMs)}, ${res.total},
 				${res.closeTotal}, ${res.poolLimited}, ${RERANK_MODEL},
-				${JSON.stringify(scored)}::jsonb, ${JSON.stringify(metrics)}::jsonb)`
+				${JSON.stringify(scored)}::jsonb, ${JSON.stringify({ ...metrics, rerankBaseline: res.rerankBaseline ?? null, anchorVersion: ANCHOR_VERSION })}::jsonb)`
 	).catch(() => {});
 }
