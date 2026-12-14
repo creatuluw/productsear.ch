@@ -58,8 +58,12 @@ export interface SearchResponse {
 }
 
 // RRF retrieves this many candidates, then the cross-encoder reranker scores
-// them and the relevance floor decides what is actually a match.
-const RERANK_POOL = 50;
+// them and the relevance floor decides what is actually a match. 100 (up from
+// 50): niche-relevant listings were missing the pool entirely — the gauntlet
+// showed canonical tools (aider, tldraw) absent from top-30s on queries with
+// many relevant items. ParadeDB guidance: 100-200 per branch for top-10 quality.
+// The pool cache makes the extra rerank cost page-1-only per query.
+const RERANK_POOL = Number(process.env.RERANK_POOL ?? '100');
 // Per-signal candidate list length before fusion. Each side contributes its own
 // top-k only, so a doc absent from one side just earns that side's absence —
 // instead of the old full-corpus ranking, where an empty lexical half ranked
