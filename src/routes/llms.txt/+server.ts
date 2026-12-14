@@ -59,6 +59,7 @@ export const GET: RequestHandler = async () => {
 - [Collections](${ORIGIN}/collections): the corpus rolled up into ${ARCHETYPES.length} archetypes
 ${drumSurfaces}- [Resolve](${ORIGIN}/resolve): weekly problem-solving articles — problem intro, solution paths from the collection, a copy-paste spec for your LLM, and a grilling prompt for your own situation
 - [RSS — Resolve](${ORIGIN}/resolve.xml): the weekly resolve article as RSS 2.0
+- [Blog](https://blog.productsear.ch): articles on tasks, tools and choosing software for knowledge work (served from the blog subdomain)
 - [llms.txt](${ORIGIN}/llms.txt): this file
 - [XML sitemap](${ORIGIN}/sitemap.xml): hub surfaces and the ${ARCHETYPES.length} collections (listing pages are crawled via the archive)
 
