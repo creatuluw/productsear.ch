@@ -58,17 +58,22 @@ export interface SearchResponse {
 }
 
 // RRF retrieves this many candidates, then the cross-encoder reranker scores
-// them and the relevance floor decides what is actually a match. 100 (up from
-// 50): niche-relevant listings were missing the pool entirely — the gauntlet
-// showed canonical tools (aider, tldraw) absent from top-30s on queries with
-// many relevant items. ParadeDB guidance: 100-200 per branch for top-10 quality.
-// The pool cache makes the extra rerank cost page-1-only per query.
-const RERANK_POOL = Number(process.env.RERANK_POOL ?? '100');
-// Per-signal candidate list length before fusion. Each side contributes its own
-// top-k only, so a doc absent from one side just earns that side's absence —
-// instead of the old full-corpus ranking, where an empty lexical half ranked
-// everything 0 and arbitrary tie-breaks promoted junk into the pool.
-const SIDE_K = 100;
+// them and the relevance floor decides what is actually a match. 300 (up from
+// 100, up from 50): the agent-harness gauntlet (2026-12-22) proved retrieval —
+// not reranking — was the bottleneck. Canonical listings (cline, zot.sh,
+// deepseek-harness, deepagents…) sat at vec-rank 100–300 for broad topical
+// queries and never reached the reranker; every one of them scored STRONG once
+// given to it. Measured at pool 300: same p50 latency (~2.5s/query, Voyage
+// batches server-side), 3x rerank tokens on uncached queries (pool cache
+// makes it page-1-only per query).
+const RERANK_POOL = Number(process.env.RERANK_POOL ?? '300');
+// Per-signal candidate list length before fusion — must match RERANK_POOL,
+// otherwise the side truncation (not the fused rank) becomes the bottleneck.
+// Each side contributes its own top-k only, so a doc absent from one side just
+// earns that side's absence — instead of the old full-corpus ranking, where an
+// empty lexical half ranked everything 0 and arbitrary tie-breaks promoted
+// junk into the pool.
+const SIDE_K = 300;
 // rerank-3-lite relevance floor: calibrated so entries users call "should be
 // found" (≈0.64+) survive and noise (≤0.45) does not. rerank-3 score
 // distributions are calibrated to rerank-2.5, so the floor carries over —
@@ -226,7 +231,19 @@ export async function hybridSearch(
 		LIMIT ${poolSize}
 	`));
 
-	const mapped: SearchResult[] = rows.map((r) => ({
+	// Dedupe by normalized URL (strip query/fragment — raindrop sync keeps
+	// ?ref=… variants as separate rows, wasting pool slots and result slots
+	// with the same listing twice). rows arrive ordered by rrf DESC, so first
+	// occurrence = best rank.
+	const seenUrls = new Set<string>();
+	const deduped = rows.filter((r) => {
+		const key = r.url.split(/[?#]/)[0].toLowerCase();
+		if (seenUrls.has(key)) return false;
+		seenUrls.add(key);
+		return true;
+	});
+
+	const mapped: SearchResult[] = deduped.map((r) => ({
 		id: r.bookmark_id,
 		title: r.title,
 		url: r.url,
@@ -252,8 +269,8 @@ export async function hybridSearch(
 	try {
 		const { hits, baseline } = await rerankWithBaseline(
 			query,
-			rows.map(rerankText),
-			rows.length
+			deduped.map(rerankText),
+			deduped.length
 		);
 		for (const h of hits) mapped[h.index].rerankScore = h.score;
 
