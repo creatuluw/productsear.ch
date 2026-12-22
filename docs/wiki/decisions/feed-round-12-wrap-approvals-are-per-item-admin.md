@@ -3,12 +3,15 @@ type: Decision
 title: "Feed round 12 wrap: approvals are per-item admin toggles; The Digest in as admin-toggled dark launch (off by default); The Backlog pitched (launch pre-draft)"
 description: Context
 tags: [feed, listings, editorial-workflow, admin-gate, the-digest, the-backlog, dark-launch, default-states, brainstorm, proposed]
+resource: src/routes/(admin)/admin/feed/+page.server.ts
 status: proposed
 supersedes: feed-round-12-editorial-workflow-in-corpus
 timestamp: "2026-11-06T19:32:55.391Z"
 ---
 
 # Feed round 12 wrap: approvals are per-item admin toggles; The Digest in as admin-toggled dark launch (off by default); The Backlog pitched (launch pre-draft)
+
+> **Status (2026-12-14, verified against `src/routes/(admin)/admin/feed/+page.server.ts`).** The per-item approval dial shipped (`toggleApproval` action, spec Q12); since round 13 every draw additionally gates on an approval email ([the email-gate ADR](drum-items-gate-on-email-approval-preview-approve.md)). The Digest shipped dark behind its admin toggle and is off with the deactivated Drum — [the deactivation ADR](the-drum-deactivated.md). The Backlog verdict landed in round 13 ([the round-13 ADR](feed-round-13-stream-order-fixed-round-robin.md)).
 
 ## Context
 

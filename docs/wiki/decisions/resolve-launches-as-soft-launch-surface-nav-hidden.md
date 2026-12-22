@@ -5,6 +5,7 @@ description: Resolve ships at a standalone /resolve hub with its own RSS feed, i
 tags: [resolve, surfaces, routing, rss, sitemap, llms, nav]
 status: accepted
 timestamp: "2026-12-02T11:00:00.000Z"
+resource: src/routes/resolve/+page.svelte
 ---
 
 # Resolve launches as a standalone soft-launch surface — /resolve + /resolve.xml, nav-hidden

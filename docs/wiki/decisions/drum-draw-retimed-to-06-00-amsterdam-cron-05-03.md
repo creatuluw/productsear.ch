@@ -6,10 +6,12 @@ resource: .github/workflows/feed-draw.yml
 tags: [feed, the-drum, cron, cadence, timezone, github-actions, railway]
 status: accepted
 supersedes: decisions/drum-draw-cadence-once-daily-at-07-00-amsterdam
-timestamp: "2026-11-12T15:58:17.797Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Drum draw retimed to 06:00 Amsterdam (cron 05:03 UTC, DST drift accepted)
+
+> **Update (2026-11-13, `b9ccb22`).** The single 05:03 UTC cron was widened: morning attempts at **04:03, 05:03, 06:03 UTC** (cadence-gated — the first attempt past the 24h clock draws, redundant attempts no-op) plus an **evening catch-up at 16:03 UTC** so a missed morning never costs the drum a day. Nominal draw is still 06:03 Amsterdam CET. The approval email now goes through **utobo** (`UTOBO_EMAIL_API_KEY` secret; optional — without it cards still draft and can be approved via `/admin/feed`). **The Drum was fully deactivated on 2026-12-02** (master switch; see [the deactivation ADR](the-drum-deactivated.md)) — the schedule lives on in the workflow, gated by the disabled flag.
 
 ## Context
 

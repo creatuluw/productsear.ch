@@ -6,7 +6,7 @@ description: Context
 tags: [search, embeddings, voyage, architecture]
 status: accepted
 supersedes: "["decisions/hybrid-semantic-search-stack-pgvector-tsvector"]"
-timestamp: "2026-07-04T09:57:20.862Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Embedding provider: Voyage voyage-4-large (1024-dim)
@@ -31,7 +31,7 @@ The search stack (see [hybrid-semantic-search-stack](../pages/concepts/hybrid-se
 Voyage `voyage-4-large` gives stronger retrieval quality at 1024-dim; the embed layer was already isolated behind a thin seam (`embeddings.ts` + the backfill script), so the swap touches no search/RAG logic. Asymmetric `input_type` (query vs document) is Voyage's recommended usage and improves ranking.
 
 ## Consequences
-- Dimension is now a hard-coded contract (1024) across the migration, Drizzle schema, and `embeddings.ts`. Changing it again requires a coordinated drop+recreate + full re-embed.
+- Dimension is a coordinated contract (1024) across the migration, Drizzle schema, and `embeddings.ts` — changing it again requires a drop+recreate + full re-embed. Model and dims are now env-tunable defaults (`EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, both defaulting to voyage-4-large / 1024) so experiments don't need code edits.
 - The corpus must be fully re-embedded (~2,270 rows, ~700K tokens) before live search returns results.
 - See [voyage-free-tier-rate-limit](../learnings/voyage-free-tier-rate-limit-3-rpm-10k-tpm-blocks.md) — the backfill is blocked until a Voyage billing method is added or the script self-throttles.
 

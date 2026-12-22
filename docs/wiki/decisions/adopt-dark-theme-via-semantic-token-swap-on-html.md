@@ -3,6 +3,7 @@ type: Decision
 title: Adopt dark theme via semantic token swap on html.dark (reverses earlier deferral)
 description: Context
 tags: [theming, dark-mode, design-system, css, tailwind]
+resource: src/app.css
 status: accepted
 timestamp: "2026-11-06T19:17:28.285Z"
 ---

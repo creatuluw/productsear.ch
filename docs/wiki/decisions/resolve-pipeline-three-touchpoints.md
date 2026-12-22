@@ -5,6 +5,7 @@ description: "The resolve post is machine-drafted end-to-end, gated by four huma
 tags: [resolve, blog, pipeline, approval, email, digest, analytics, search]
 status: accepted
 timestamp: "2026-12-02T10:00:00.000Z"
+resource: src/lib/server/resolve/pipeline.ts
 ---
 
 # Resolve production pipeline is machine-drafted end-to-end with three human touchpoints

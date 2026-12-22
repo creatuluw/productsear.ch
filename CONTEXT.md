@@ -1,12 +1,36 @@
 # productsear.ch
 
-Semantic bookmark search over ~4.8k listings, plus a weekly "resolve" problem-blog feature now being designed. This glossary pins the language used while designing resolve.
+Semantic bookmark search over ~4.8k listings, plus a weekly "resolve" problem-blog feature now being designed and a native markdown blog under `/blog`. This glossary pins the language used while designing resolve and the blog.
 
 ## Language
 
 **Resolve**:
 The weekly problem-blog feature — each post walks a reader from a stated problem to a reusable spec.
 _Avoid_: blog, The Drum
+
+**Blog**:
+The human-authored publication at `/blog` — its front page is the index at `/blog`, and every post lives under `/blog/posts/<slug>`. Its own surface and nav item, separate from Resolve (which stays a separate nav item at `/resolve`).
+_Avoid_: Resolve, The Drum
+
+**Blog post**:
+A markdown file with YAML frontmatter committed to the repo, rendered at `/blog/posts/<slug>`.
+_Avoid_: article, essay, resolve post
+
+**Blog image**:
+A cover or inline image generated with the phygital plugin during authoring and committed under `static/blog/posts/`; never generated at build or request time.
+_Avoid_: runtime-generated image, Brainer image
+
+**Blog writing skill**:
+The self-contained guide for writing blog posts — embeds the `writing-like-patrick` voice rules and the blog workflow, and is served as pure text at `/blog/skill/`.
+_Avoid_: style guide, prompt page
+
+**Blog front**:
+The `/blog` index page — reverse-chronological list of published blog posts with category and tag filters and no search or pagination in v1.
+_Avoid_: blog home, blog landing
+
+**Blog slug**:
+The markdown filename stem of a blog post, used as the last segment of `/blog/posts/<slug>`.
+_Avoid_: post id, url id
 
 **Resolve post**:
 A structured article with five tabs: problem, solution paths, the spec, "your take", and suggest.

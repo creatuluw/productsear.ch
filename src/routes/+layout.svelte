@@ -38,9 +38,7 @@
 		{ href: '/collections', label: 'collections' },
 		...(data?.feedNav !== false ? [{ href: '/feed', label: 'the drum' }] : []),
 		...(data?.resolvePublic ? [{ href: '/resolve', label: 'resolve' }] : []),
-		// the blog lives on its own Brainer subdomain — external, so the pill
-		// never highlights (isActive only matches same-app paths)
-		{ href: 'https://blog.productsear.ch', label: 'blog' }
+		{ href: '/blog', label: 'blog' }
 	]);
 	const isActive = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);

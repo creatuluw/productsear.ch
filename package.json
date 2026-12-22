@@ -48,6 +48,8 @@
 		"d3-shape": "^3.2.1",
 		"dotenv": "^17.4.2",
 		"drizzle-orm": "^0.45.4",
+		"gray-matter": "^4.0.3",
+		"highlight.js": "^11.13.0",
 		"jsdom": "^29.1.1",
 		"layerchart": "^2.16.0",
 		"lucide-svelte": "^1.0.1",

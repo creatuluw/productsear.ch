@@ -6,10 +6,12 @@ tags: [[feed, listings, item-types, receipt-cards, bluesky, share, resurrections
 resource: src/lib/server/og.ts
 status: proposed
 supersedes: feed-stream-runs-on-rotation-personalization-post
-timestamp: "2026-11-06T19:16:36.555Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Feed round 6: Bluesky-only share; Receipt cards accepted
+
+> **Status (2026-12-13, verified against `src/lib/server/og.ts`).** Receipt cards shipped — as the shared OG builder in `src/lib/server/og.ts`, rendered by `@resvg/resvg-js` (see [[decisions/receipt-card-og-images-hand-built-svg-resvg-resvg]] and the shared-cards ADR that extends it). "Still unbuilt" below is historical. The Drum's feed surface — including these cards — went dark on 2026-12-02 ([the deactivation ADR](the-drum-deactivated.md)).
 
 ## Context
 

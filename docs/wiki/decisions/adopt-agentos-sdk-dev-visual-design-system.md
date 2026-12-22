@@ -1,14 +1,16 @@
 ---
 type: Decision
 title: Adopt agentos-sdk.dev visual design system
-description: Context
+description: Adopted the agentos-sdk.dev warm-paper look (2026-07); fully superseded by the instrument-grade OKLCH system in app.css.
 tags: [design, frontend, styling, design-system]
 resource: src/app.css
 status: accepted
-timestamp: "2026-07-03T16:09:45.329Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Adopt agentos-sdk.dev visual design system
+
+> **SUPERSEDED (2026-08-06).** The agentos-sdk.dev look was replaced by the [instrument-grade precision-tool system](shift-visual-design-to-instrument-grade-precision.md) — OKLCH semantic tokens (`canvas/surface/ink/accent`), Hanken Grotesk + Martian Mono, accent `#0021FF`, dark theme via `html.dark` ([the dark-theme ADR](adopt-dark-theme-via-semantic-token-swap-on-html.md)). Nothing below describes the current `src/app.css`; kept as design history. (2026-12-02 the owner also confirmed the warm-paper **instrument** styling stays — see [old styling kept](old-styling-kept-home-page-is-two-state-catalog.md).)
 
 ## Context
 productsear.ch needs a visual identity. The user chose to restyle the app to match https://agentos-sdk.dev/ exactly. The assistant extracted the full design system by pulling the live site's HTML/CSS, capturing exact RGB/HSL color tokens, typography, signature elements, and structural patterns.

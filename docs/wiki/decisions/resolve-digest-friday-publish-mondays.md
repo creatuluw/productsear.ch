@@ -5,6 +5,7 @@ description: The weekly digest cockpit lands Friday afternoon; the owner's appro
 tags: [resolve, digest, scheduling, publication, pipeline, grill]
 status: accepted
 timestamp: "2026-12-02T13:00:00.000Z"
+resource: src/lib/server/resolve/scheduler.ts
 ---
 
 # Digest lands Friday; approved articles publish Mondays — approval gates, schedule preferred

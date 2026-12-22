@@ -3,12 +3,15 @@ type: Decision
 title: "Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search"
 description: "**Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa"
 tags: [frontend, design, homepage, morph, variate]
+resource: src/routes/+page.svelte
 status: accepted
 supersedes: home-search-redesigned-to-the-catalog
 timestamp: "2026-12-02T11:23:35.397Z"
 ---
 
 # Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search
+
+> **Status (2026-12-14, verified against `src/app.css` + `src/routes/+page.svelte`).** The restored identity is the instrument-grade OKLCH token system — hue-165 green-tinted neutrals plus the `#0021FF` accent ("warm-paper" in this record loosely names the pre-variate styling). The two-state shape verified live: `.morph-box`/`.morph-input` class swaps, auto-opening system drawer, `prefers-reduced-motion` opt-out all present.
 
 **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-paper + #0021FF blue identity stays** (`src/app.css` and the `+layout.svelte` header restored to git HEAD, 2026-12-02).
 

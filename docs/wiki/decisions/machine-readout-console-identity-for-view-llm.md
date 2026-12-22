@@ -5,7 +5,7 @@ description: Context
 tags: [frontend, design, llms-view, css]
 resource: src/app.css
 status: accepted
-timestamp: "2026-11-03T09:30:39.301Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Machine-readout console identity for ?view=llm surfaces
@@ -30,4 +30,4 @@ Isolating machine styling to one greppable layer (`.md-machine`) makes llm-view 
 ## Consequences
 
 - Any llm-view styling change goes in `.md-machine` (`src/app.css`) or `src/lib/components/LlmDoc.svelte`; human markdown surfaces keep `.md` untouched.
-- Verified commit `0500b2d`: all four raw surfaces (`/`, `/?q=…`, `/archive`, `/compendium`) still serve `text/markdown`; build green.
+- Verified against `llms.ts` (2026-12-03): the raw markdown surfaces are `/`, `/?q=…`, `/archive`, `/collections` + `/collections/[slug]`, `/feed`, `/feed/methodology`, `/resolve` + `/resolve/[slug]`, `/listings/[id]` — all still serve `text/markdown`; `/compendium` was renamed to `/collections` on 2026-11-06.

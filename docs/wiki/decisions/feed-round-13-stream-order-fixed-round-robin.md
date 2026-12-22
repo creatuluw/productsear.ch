@@ -6,10 +6,12 @@ tags: [[feed, listings, stream-order, round-robin, the-backlog, inline-editor, a
 resource: src/lib/server/feed/rotation.ts
 status: proposed
 supersedes: feed-round-12-wrap-approvals-are-per-item-admin
-timestamp: "2026-11-06T19:35:36.941Z"
+timestamp: "2026-12-13T21:24:17.031Z"
 ---
 
 # Feed round 13: stream order fixed round-robin; The Backlog in (draw-time drafts + auto-publish); inline editor on all posts; accounts = phase 2; Same Day Last Year pitched (type #12)
+
+> **Resolution (verified 2026-12-13).** Q14 was answered **B — The Drum**. The fixed round-robin shipped in `src/lib/server/feed/rotation.ts` (`draws % typeOrder.length`, catch-and-skip). The auto-publish path did not survive: every draw is approval-gated by email now — see [the email-approval ADR](drum-items-gate-on-email-approval-preview-approve.md). The cadence later moved to daily ([the retiming ADR](drum-draw-retimed-to-06-00-amsterdam-cron-05-03.md)); Same Day Last Year was never built. The whole feed went dark 2026-12-02 ([deactivation](the-drum-deactivated.md)). The record below is the proposal state at the time.
 
 ## Context
 

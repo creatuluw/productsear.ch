@@ -5,7 +5,7 @@ description: Context
 tags: [llms-view, content-negotiation, hooks, markdown, sveltekit]
 resource: src/lib/server/llms.ts
 status: accepted
-timestamp: "2026-11-01T01:49:55.401Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Content-negotiate llms views: raw text/markdown for LLM clients, rendered markdown for browsers
@@ -18,14 +18,14 @@ The [[dual-view-surfaces-humans-llms-tabs-with-view-llm]] decision gave every ro
 
 Content negotiation at the hook layer — one canonical URL, two faces:
 
-- `src/hooks.server.ts` intercepts every request. If `view=llm` and the client wants raw markdown (`?raw=1`, or the `Accept` header does not include `text/html`), the hook returns the document directly as `text/markdown; charset=utf-8` from `src/lib/server/llms.ts` (`llmMarkdown()` routes per pathname: search, archive, compendium index/group).
+- `src/hooks.server.ts` intercepts every request. If `view=llm` and the client wants raw markdown, the hook returns the document directly as `text/markdown; charset=utf-8` from `src/lib/server/llms.ts`. "Wants raw markdown" (`wantsRawMarkdown()`) is: `?raw=1`, a known LLM/script user agent (`MARKDOWN_USER_AGENTS` allowlist — added 2026-11-06, see [the UA-allowlist decision](detect-llm-clients-by-user-agent-allowlist.md)), or an `Accept` header that does not include `text/html`. `llmMarkdown()` routes per pathname: home/search, archive (with a `last=30` recency filter), collections index + group + `/collections/map` (the constellation graph, added 2026-12-13) (originally the compendium, renamed 2026-11-06), /feed + /feed/methodology (master-switch-gated), /resolve hub + posts, /listings/[id].
 - Browsers (`Accept: text/html`) fall through to the normal page, which renders the **same markdown string** styled via the `LlmDoc` component (marked, GFM), with a `raw .md` link that sets `raw=1`.
 - Every document opens with an instruction-bearing preamble (`llmPreamble()` in `llmview.ts`): shortlist 2–4 → verify candidate URLs before adopting → search deeper via the API (`total` = honest count) → browse archetypes → decide per candidate.
 
 ## Alternatives considered
 
 - **Separate raw routes** (e.g. `/search.llm.md`) — rejected: two URLs to paste/maintain; the whole point is one URL that works in a chat and a browser.
-- **User-agent sniffing** — rejected: `Accept`-header negotiation is the standard web mechanism and trivially testable with `curl`.
+- **User-agent sniffing** — rejected at decision time (`Accept`-header negotiation is the standard web mechanism and trivially testable with `curl`); later adopted as a complement on 2026-11-06, see the Decision above.
 - **Keep `<pre>` raw markdown for browsers** — rejected: unreadable for the human half of the dual-view contract.
 
 ## Rationale

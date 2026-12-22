@@ -5,6 +5,7 @@ description: Context
 tags: [frontend, routing, rename, ux]
 status: accepted
 timestamp: "2026-11-06T12:33:18.322Z"
+resource: src/routes/collections/+page.svelte
 ---
 
 # Rename compendium to collections (routes moved, 308 redirects)

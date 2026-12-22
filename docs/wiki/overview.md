@@ -13,9 +13,9 @@ User-facing vocabulary (2026-11): the nav, homepage, and archive/collections hea
 
 ## Tech stack
 
-- **Frontend**: SvelteKit 2 + Svelte 5, Tailwind CSS v4. Visual design follows the agentos-sdk.dev look (light warm paper theme) — see [the ADR](./decisions/adopt-agentos-sdk-dev-visual-design-system.md).
+- **Frontend**: SvelteKit 2 + Svelte 5, Tailwind CSS v4. Visual design is the instrument-grade OKLCH token system (green-tinted neutrals, `#0021FF` accent, Hanken Grotesk + Martian Mono, dark theme via the `html.dark` class swap) — see [the instrument-grade ADR](./decisions/shift-visual-design-to-instrument-grade-precision.md); the founding agentos-sdk.dev adoption is historical.
 - **Database**: PostgreSQL on Railway (`te9_dev` schema), with the `pgvector` extension. Embeddings are 1024-dimensional (Voyage `voyage-4-large`) after a migration from the original 384-dim OpenAI/HuggingFace model — see the [embedding-provider ADR](./decisions/embedding-provider-voyage-voyage-4-large-1024-dim.md).
-- **Embeddings & reranking**: Voyage AI (`VOYAGE_API_KEY`). `src/lib/server/embeddings.ts` (embeddings) and `src/lib/server/rerank.ts` (cross-encoder rerank with `rerank-2.5-lite`) — both raw `fetch`, no SDK. Reranking was added on top of RRF — see the [reranking ADR](./decisions/adopt-cross-encoder-reranking-voyage-rerank-2-5.md).
+- **Embeddings & reranking**: Voyage AI (`VOYAGE_API_KEY`). `src/lib/server/embeddings.ts` (embeddings) and `src/lib/server/rerank.ts` (cross-encoder rerank, default `rerank-3-lite`, with anchor-baseline calibration) — both raw `fetch`, no SDK. Reranking was added on top of RRF — see the [reranking ADR](./decisions/adopt-cross-encoder-reranking-voyage-rerank-2-5.md) and the [gauntlet rounds 2-3 ADR](./decisions/search-gauntlet-rounds-2-3-anchor-calibrated-gates.md).
 - **Chat/RAG**: Vercel AI SDK v4 `streamText`. Chat provider is DeepSeek by default (OpenAI-compatible); `OPENAI_API_KEY` + `CHAT_BASE_URL` switch to OpenAI/OpenRouter.
 - **Deployment**: Railway via `@sveltejs/adapter-node`. `npm start` runs `node build`.
 - **Transactional email**: utobo (`UTOBO_*`) — used by the Drum approval and digest mails; see [the utobo decision](./decisions/set-up-utobo-as-transactional-email-sender.md).

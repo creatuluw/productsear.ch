@@ -1,7 +1,7 @@
 ---
 type: Artifact
 title: The Drum feed spec
-description: "**The Drum feed spec** — the formal, converged specification for the [The Drum feed](../entities/the-drum-feed.md) entity, committed at `docs/specs/the-drum.md` after the 15-turn diverge/con"
+description: "**The Drum feed spec** — the formal, converged specification for the The Drum feed entity (pages/entities/the-drum-feed.md), committed at `docs/specs/the-drum.md` after the 15-turn diverge/con"
 tags: [the-drum, feed, spec, editorial-workflow, designed-not-built]
 timestamp: "2026-11-06T19:39:44.066Z"
 ---

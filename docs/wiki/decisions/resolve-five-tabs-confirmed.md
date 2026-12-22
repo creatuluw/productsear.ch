@@ -5,6 +5,7 @@ description: Owner retracts the turn-8 "your take = webform" reading; the origin
 tags: [resolve, tabs, structure, your-take, suggest, grill]
 status: accepted
 timestamp: "2026-12-02T11:56:10.000Z"
+resource: src/lib/server/resolve/llm.ts
 ---
 
 # Structure confirmed at five tabs — your take is the grilling prompt tab, Suggest is the single reader webform

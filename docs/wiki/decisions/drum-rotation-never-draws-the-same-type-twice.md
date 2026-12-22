@@ -5,7 +5,7 @@ title: Drum rotation never draws the same type twice in a row
 description: Context
 tags: [the-drum, rotation, no-repeat, feed]
 status: accepted
-timestamp: "2026-11-20T13:38:51.453Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Drum rotation never draws the same type twice in a row
@@ -32,3 +32,8 @@ A general no-consecutive-repeat rule in the rotation itself (`src/lib/server/fee
 
 - Consecutive-type streaks are now structurally impossible in the published stream, even during full LLM outages.
 - During an outage the drum may skip a day entirely rather than repeat — accepted trade, consistent with the human-gated editorial philosophy.
+
+## Later amendments (verified 2026-12-13 against `src/lib/server/feed/rotation.ts`)
+
+- The rule now sits **below the master-switch gate** (2026-12-02): `drawNext()` returns null when `enabled` is false — no draws, no drafts, no approval email, covering both the cron slots and admin draw-now ([the Drum deactivation](the-drum-deactivated.md)).
+- It interleaves with **the Pulse month-opener** (2026-11-25): while the Pulse is eligible it leads the draw ahead of the cursor, and `pulse` is skipped in the main loop so it is never tried twice in one draw. The no-repeat skip applies to every other type as before.

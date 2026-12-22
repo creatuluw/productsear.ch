@@ -5,7 +5,7 @@ description: Context
 tags: [feed, the-drum, og-images, receipt-cards, rendering, slice-d]
 resource: src/lib/server/og.ts
 status: accepted
-timestamp: "2026-11-06T20:33:40.064Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Receipt-card OG images: hand-built SVG + @resvg/resvg-js (replaces broken-outside-Vercel @vercel/og)
@@ -31,7 +31,8 @@ Slice D of [the-drum](../pages/entities/the-drum-feed.md) needed **receipt cards
 
 - The route uses **hex colors hardcoded from the site identity** (`#F9FBFA` canvas, `#0021FF` accent, etc.) — deliberate: an OG image is an asset, not app CSS, so the semantic-token rule doesn't reach into SVG (noted in the file header).
 - This `@resvg/resvg-js` version wants **`fontFiles` paths, not buffers** — fonts are read from `static/fonts/` at render time.
-- Fonts ship in-repo (`static/fonts/HankenGrotesk-{Regular,SemiBold}.ttf`, ~57KB each), fetched from Google Fonts via the css2 TTF trick (see [the gstatic TTF learning](../learnings/gstatic-css2-api-serves-ttf-urls-with-an-old-user.md)) — no runtime CDN dependency, deterministic rendering.
+- Fonts ship in-repo, fetched from Google Fonts via the css2 TTF trick (see [the gstatic TTF learning](../learnings/gstatic-css2-api-serves-ttf-urls-with-an-old-user.md)) — no runtime CDN dependency, deterministic rendering. Originally just `HankenGrotesk-{Regular,SemiBold}.ttf`; the shared-builder pass (2026-11-07) added **Martian Mono** `StdRg`/`StdBd` — `renderOgPng` now loads 4 faces.
+- The mascot PNG is read **tolerantly** (missing file → the card renders without the image; an OG asset must never take the server down at boot), and OG URLs carry a `?v=N` cache-bust after redesigns ([the cache-bust learning](../learnings/bluesky-caches-og-image-aggressively-bump-a-v-n.md)).
 - Stack pages (`/listings/[id]`, feed cards) emit the right `og:image`/`twitter:card` meta so Bluesky unfurls work.
 
 Commit `2a72c2a`.

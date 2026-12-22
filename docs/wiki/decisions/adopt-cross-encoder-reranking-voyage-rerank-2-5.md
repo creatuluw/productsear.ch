@@ -5,10 +5,12 @@ title: Adopt cross-encoder reranking (Voyage rerank-2.5-lite) on top of RRF hybr
 description: Context
 tags: [search, rerank, voyage, architecture, rag]
 status: accepted
-timestamp: "2026-07-04T10:54:34.585Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Adopt cross-encoder reranking (Voyage rerank-2.5-lite) on top of RRF hybrid search
+
+> **Update (2026-12-02, re-verified 2026-12-13/14 against `src/lib/server/rerank.ts`).** The default model is now **`rerank-3-lite`** (`RERANK_MODEL` env-overridable; rerank-2.5-lite remains a one-line rollback) — drop-in upgrade with a calibrated relevance floor, close-match band, and per-side RRF fusion on top of the same pool-then-rerank shape described here. See [the search-upgrade ADR](search-upgrade-rerank-3-lite-close-match-rrf.md). More drifts since adoption: the reranker scores the **whole pool** (`top_k` = pool size, not the page limit — the close-match band needs pool-wide scores) and the pool is now **100** (`RERANK_POOL` env; 50 at adoption); `rerank.ts` gained **anchor-baseline calibration** — three frozen off-topic anchor docs ride every request so gates cut on `score − baseline` ([the gauntlet rounds 2-3 ADR](search-gauntlet-rounds-2-3-anchor-calibrated-gates.md)); and Ask mode is gone ([the Ask-mode removal](remove-ask-mode-productsear-ch-becomes-search-only.md)), so only [[api-search-endpoint]] consumes rerank today.
 
 ## Context
 
@@ -30,7 +32,7 @@ A cross-encoder scores the query and each candidate *together*, so it captures r
 
 ## Consequences
 
-- **Latency**: one extra API call per query (Voyage rerank). Pool is capped at 50 candidates to bound it.
+- **Latency**: one extra API call per query (Voyage rerank). Pool was capped at 50 candidates to bound it — raised to **100** (`RERANK_POOL` env, 2026-12-14) after the gauntlet showed niche-relevant listings missing the pool entirely ([rounds 2-3 ADR](search-gauntlet-rounds-2-3-anchor-calibrated-gates.md)).
 - **Resilience**: rerank is non-critical — if the Voyage rerank call fails, `search.ts` falls back to plain RRF order. Search degrades gracefully, never breaks.
 - **Cost**: small per-query rerank call; acceptable for a search/RAG workload.
 - **Content cap raised** as a follow-on: `bookmark-text.ts` 1500 → 6000 chars (the 1500 cap only existed for MiniLM's 512-token limit; Voyage voyage-4-large takes 32k). Re-embedded all 2,277 bookmarks.

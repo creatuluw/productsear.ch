@@ -3,6 +3,7 @@ type: Decision
 title: Adapt every public surface for touch/mobile — rethink, don't scale
 description: "**Context.** The site was desktop-first. A diagnosis pass (impeccable adapt skill, run through the [[rules/redesign-surfaces-via-the-gestalt-diagnosis-then-map-"
 tags: [frontend, mobile, responsive, touch, gestalt, design]
+resource: src/app.css
 status: accepted
 timestamp: "2026-11-06T23:46:41.433Z"
 ---

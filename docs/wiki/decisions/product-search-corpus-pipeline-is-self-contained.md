@@ -5,7 +5,7 @@ description: Context
 tags: [pipeline, architecture, self-containment, ingestion]
 resource: .github/workflows/embed-new-bookmarks.yml
 status: accepted
-timestamp: "2026-11-06T10:17:03.275Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Product-search corpus pipeline is self-contained in productsear.ch

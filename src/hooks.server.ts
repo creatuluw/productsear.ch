@@ -19,7 +19,7 @@ startResolveScheduler();
 // than /api wholesale so the /api/feed/og image endpoints stay unfurlable)
 const PRIVATE_PREFIXES = ['/admin', '/api/auth', '/api/digest', '/digest'];
 
-// the blog lives on a Brainer subdomain (see the /blog hand-off in handle)
+// the legacy blog subdomain — repointed at us, so hand it back /blog (301)
 const BLOG_HOST = 'blog.productsear.ch';
 
 const LINK_DISCOVERY = [
@@ -29,21 +29,17 @@ const LINK_DISCOVERY = [
 const LINK_RSS = '</feed.xml>; rel="alternate"; type="application/rss+xml"; title="The Drum"';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	// Brainer-hosted blog hand-off (308 — permanent, method-preserving): the
-	// blog lives on blog.productsear.ch (a separate Brainer app) and Brainer
-	// can't mount it at a path. /blog exists here so the address space stays
-	// complete and expected links resolve; it hands off to the subdomain.
-	// Skipped when the request already IS the blog host (defensive).
+	// Legacy blog subdomain cutover: blog.productsear.ch (formerly an empty
+	// Brainer app) now points at this deployment, so any request that arrives
+	// on that host is 301'd onto the native /blog surface. One target — the
+	// old host never had published posts, so there is nothing pathwise to
+	// preserve.
 	const { pathname, search } = event.url;
-	if (
-		event.url.host !== BLOG_HOST &&
-		(pathname === '/blog' || pathname === '/blog/' || pathname.startsWith('/blog/'))
-	) {
-		const target =
-			pathname === '/blog' || pathname === '/blog/'
-				? `https://${BLOG_HOST}/${search}`
-				: `https://${BLOG_HOST}${pathname}${search}`;
-		return new Response(null, { status: 308, headers: { location: target } });
+	if (event.url.host === BLOG_HOST) {
+		return new Response(null, {
+			status: 301,
+			headers: { location: `https://productsear.ch/blog${search}` }
+		});
 	}
 	// never intercept SvelteKit's client-navigation data requests (event.url is
 	// normalized to the route, so /?view=llm data fetches look like the page) —

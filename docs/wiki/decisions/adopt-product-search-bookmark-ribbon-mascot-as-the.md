@@ -3,6 +3,7 @@ type: Decision
 title: Adopt product-search bookmark-ribbon mascot as the brand character
 description: Context
 tags: [brand, mascot, design, illo, illustration]
+resource: static/mascot-product-search.png
 status: accepted
 timestamp: "2026-11-01T13:14:28.517Z"
 ---

@@ -6,10 +6,13 @@ resource: .github/workflows/feed-draw.yml
 tags: [feed, the-drum, cron, cadence, timezone]
 status: accepted
 supersedes: decisions/feed-round-9-cadence-1-item-2-days-admin
-timestamp: "2026-11-12T15:44:58.115Z"
+superseded_by: decisions/drum-draw-retimed-to-06-00-amsterdam-cron-05-03
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Drum draw cadence: once daily at 07:00 Amsterdam time
+
+> **Status (2026-12-13, verified against `.github/workflows/feed-draw.yml`).** Historical: the 07:00 slot was overridden to 06:00 Amsterdam the same day ([the retime ADR](drum-draw-retimed-to-06-00-amsterdam-cron-05-03.md)) and the single cron was widened to the miss-proof morning window + evening catch-up on 2026-11-13 ([the miss-proof ADR](drum-draw-schedule-made-miss-proof-cron-redundancy.md)). The daily cadence gate still stands in code, but the Drum is dark since 2026-12-02 ([the deactivation ADR](the-drum-deactivated.md)) and the schedule is disabled on GitHub.
 
 ## Context
 

@@ -3,12 +3,15 @@ type: Decision
 title: "Feed round 11: The Floor in (type #10), Impress the Boss in as user-originated type #11; The Drum pitched (countdown mechanic)"
 description: Context
 tags: [feed, listings, item-types, the-floor, impress-the-boss, the-drum, disclosure, methodology-page, brainstorm, proposed]
+resource: src/lib/server/feed/generators/floor.ts
 status: proposed
 supersedes: feed-round-10-tombola-selection-corpus-derived
 timestamp: "2026-11-06T19:27:39.566Z"
 ---
 
 # Feed round 11: The Floor in (type #10), Impress the Boss in as user-originated type #11; The Drum pitched (countdown mechanic)
+
+> **Status (2026-12-14, verified against the generators).** The Floor ships as `src/lib/server/feed/generators/floor.ts` — theme tokens aggregated from the `search_misses` table, 30-day window, never raw queries — and Impress the Boss as `generators/impress-the-boss.ts`; the methodology page lives at `/feed/methodology`. The Drum was deactivated 2026-12-02 — [the deactivation ADR](the-drum-deactivated.md).
 
 ## Context
 

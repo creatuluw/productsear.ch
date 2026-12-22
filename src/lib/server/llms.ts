@@ -223,6 +223,28 @@ export async function llmMarkdown(url: URL): Promise<Response | null> {
 		return mdResponse(resolveHubLlmView(await listPublishedPosts(50)));
 	}
 
+	if (pathname === '/blog' || pathname === '/blog/') {
+		const { getPublishedPosts, blogLlmView } = await import('$lib/server/blog');
+		return mdResponse(blogLlmView(getPublishedPosts()));
+	}
+
+	if (pathname === '/blog/skill' || pathname === '/blog/skill/') {
+		const { blogSkillMd } = await import('$lib/server/blog-skill');
+		return mdResponse(await blogSkillMd());
+	}
+
+	const blogMatch = pathname.match(/^\/blog\/posts\/([a-z0-9-]+)$/);
+	if (blogMatch) {
+		const { getPublishedPostBySlug, blogPostLlmView } = await import('$lib/server/blog');
+		const post = getPublishedPostBySlug(blogMatch[1]);
+		if (!post)
+			return new Response('blog post not found\n', {
+				status: 404,
+				headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+			});
+		return mdResponse(blogPostLlmView(post));
+	}
+
 	const resolveMatch = pathname.match(/^\/resolve\/([a-z0-9-]+)$/);
 	if (resolveMatch) {
 		const { getPublishedPostBySlug } = await import('$lib/server/resolve/queries');

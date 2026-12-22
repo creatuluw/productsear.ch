@@ -3,11 +3,14 @@ type: Decision
 title: Home/search redesigned to "the catalog" on "the drafting table" styling with white header
 description: **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on `src/routes/+page.svelte` a
 tags: [frontend, design, homepage, styling, variate]
+resource: src/routes/+page.svelte
 status: accepted
 timestamp: "2026-12-02T11:03:36.332Z"
 ---
 
 # Home/search redesigned to "the catalog" on "the drafting table" styling with white header
+
+> **Status (2026-12-14, verified against `src/app.css`).** The styling half was reverted the same day — [the two-state ADR](old-styling-kept-home-page-is-two-state-catalog.md) — and the surviving identity is the instrument-grade OKLCH system (green-tinted hue-165 neutrals, `#0021FF` accent, radius 0.375rem; [the instrument-grade ADR](shift-visual-design-to-instrument-grade-precision.md)). The catalog-hero layout survives as the resting state of the two-state homepage.
 
 **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on `src/routes/+page.svelte` and `src/app.css`; all positions were rendered and screenshot-verified against localhost:5173 before the verdict.
 

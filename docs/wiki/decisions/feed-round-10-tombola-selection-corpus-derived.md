@@ -6,7 +6,7 @@ tags: [[feed, listings, item-types, the-tombola, the-floor, disclosure, origin-c
 resource: src/lib/server/feed/generators/tombola.ts
 status: proposed
 supersedes: feed-round-9-cadence-1-item-2-days-admin
-timestamp: "2026-11-06T19:24:54.611Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Feed round 10: Tombola selection corpus-derived; Origin card parked; The Floor pitched (aggregated search misses)

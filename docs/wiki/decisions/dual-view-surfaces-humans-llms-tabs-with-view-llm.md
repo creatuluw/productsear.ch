@@ -5,7 +5,7 @@ description: Context
 tags: [design, gui, llm-collaboration, compendium, url-driven-state]
 resource: src/lib/server/llms.ts
 status: accepted
-timestamp: "2026-11-01T00:45:34.032Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Dual-view surfaces: humans | llms tabs with ?view=llm on every route
@@ -16,12 +16,12 @@ During the compendium-page design interview (P2), the user added a major scope r
 
 ## Decision
 
-Every major surface (search, all-entries, compendium) ships two views of the same content:
+Every major surface (search/home, archive listings, collections — originally named compendium, later joined by /feed, /resolve, /listings/[id], and /collections/map the constellation graph) ships two views of the same content:
 
 - **humans** — the designed GUI (the instrument-grade visual system)
 - **llms** — the same content rendered as dense, paste-ready markdown (llms.txt-style: structured headings, flat lists, URLs inline)
 
-URL pattern: `?view=llm` query parameter on each route (composing with existing params, e.g. `?q=…&mode=ask&view=llm`). The tab switcher is a plain link — no JS state.
+URL pattern: `?view=llm` query parameter on each route (composing with existing params). The tab switcher is a plain link — no JS state. (The original example `?q=…&mode=ask&view=llm` predates the Ask-mode removal — the site is search-only now.)
 
 ## Alternatives considered
 

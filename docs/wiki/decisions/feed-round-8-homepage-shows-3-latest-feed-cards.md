@@ -2,7 +2,8 @@
 type: Decision
 title: "Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched"
 description: "Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched"
-tags: [[feed, listings, item-types, homepage, the-walk, ribbons-diary, brainstorm, proposed]]
+tags: [feed, listings, item-types, homepage, the-walk, ribbons-diary, brainstorm, proposed]
+resource: src/routes/+page.svelte
 status: proposed
 supersedes: feed-round-7-v1-ships-all-7-item-types-the-walk
 timestamp: "2026-11-06T19:20:18.124Z"
@@ -10,7 +11,7 @@ timestamp: "2026-11-06T19:20:18.124Z"
 
 # Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched
 
-# Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched
+> **Status (2026-12-14, verified against `src/routes/+page.svelte` / `+page.server.ts`).** Shipped as proposed: the idle homepage renders the latest Drum cards under the promise (gated by the `homepage_cards_enabled` admin switch) and they vanish the moment a query exists. With The Drum deactivated (2026-12-02) no cards render — [the deactivation ADR](the-drum-deactivated.md).
 
 ## Context
 

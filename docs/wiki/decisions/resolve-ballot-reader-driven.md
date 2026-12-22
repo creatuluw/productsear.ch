@@ -5,6 +5,7 @@ description: Suggest submissions auto-become synopsis-ballot candidates (deduped
 tags: [resolve, synopsis-ballot, suggest, sourcing, attribution, provenance, grill]
 status: accepted
 timestamp: "2026-12-02T12:00:00.000Z"
+resource: src/lib/server/resolve/emails.ts
 ---
 
 # Synopsis ballot: reader-driven, machine top-up, credited

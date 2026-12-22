@@ -13,3 +13,9 @@
 - [Shortlist review stage (/admin/resolve candidates section)](./shortlist-review-stage-admin-resolve-candidates.md) - A new owner review gate sits between the selection funnel and drafting: shortlist email → admin candidates section shows the case frame, analyst picks (fit badg
 - [resolve_posts article selection schema](./resolve-posts-article-selection-schema.md) - Each article row stores: `article_tags` (text[], the article↔item collection key), `candidates` jsonb ({frame, picked[] with listing_id/fit/reason, alternates[]
 - [Admin database explorer](./admin-database-explorer.md) - `/admin/database` (commit `fd618e0`) adds a nav item with a dropdown of all `te9_dev` tables (validated against `information_schema`), showing a paginated table
+- [/resolve article hub and /admin/resolve pipeline cockpit](./resolve-article-hub-admin-pipeline-cockpit.md) - `/resolve` is a soft-launched article hub (hidden from nav but present in sitemap and llms.txt) showing the demo article with 4 tabs, collection tags, and a sug
+- [Cheaper Inference gateway (embedding/rerank provider)](./cheaper-inference-gateway-embedding-rerank.md) - OpenAI-compatible inference gateway, key `CHEAPER_INFERENCE_KEY` in `.env`, docs at cheaperinference.com/docs. Catalog includes Voyage reranks (`rerank-3` $0.04
+- [Constellation map](./constellation-map.md) - Constellation map
+- [LayerChart](./layerchart.md) - LayerChart
+- [Empty Brainer blog shell](./empty-brainer-blog-shell.md) - The live blog at blog.productsear.ch contains only Brainer's generated shell ("Tools for the work people do" tagline + search widget) with zero articles. No con
+- [phygital plugin (E:\plugins.monster\phygital)](./phygital-plugin-e-plugins-monster-phygital.md) - The phygital plugin in the `E:\plugins.monster` plugin tree is the image/video/audio generation plugin for this project. Its `phygital-generate` skill drives th

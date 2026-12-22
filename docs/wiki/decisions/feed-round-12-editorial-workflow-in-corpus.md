@@ -6,6 +6,7 @@ tags: [[feed, listings, editorial-workflow, admin-gate, the-drum, the-digest, im
 status: proposed
 supersedes: feed-round-11-the-floor-in-type-10-impress
 timestamp: "2026-11-06T19:29:47.720Z"
+resource: src/routes/(admin)/admin/feed/+page.server.ts
 ---
 
 # Feed round 12: editorial workflow in (corpus-drafted, admin-approved); artifact source D hybrid+origin tags; The Drum in; The Digest pitched (utobo email)

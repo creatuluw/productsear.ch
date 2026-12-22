@@ -5,7 +5,7 @@ title: "Elegant shared OG cards: one card builder in $lib/server/og plus a dedic
 description: Context
 tags: [og-images, the-drum, frontend, resvg, share-cards]
 status: accepted
-timestamp: "2026-11-07T12:12:53.577Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Elegant shared OG cards: one card builder in $lib/server/og plus a dedicated Drum OG endpoint
@@ -31,3 +31,9 @@ The first real Bluesky unfurl of a receipt card showed a nearly blank image — 
 - The real TTFs are committed (root cause closed) — commit `faf3818`. Bluesky/its CDN may cache the old broken image per URL for a while.
 - Future card changes happen in one place; both cards stay typographically consistent.
 - Extends the renderer ADR [[decisions/receipt-card-og-images-hand-built-svg-resvg-resvg]] — resvg stays; this decision covers the card design, shared module, and route coverage.
+
+## Later additions (verified 2026-12-13 against `src/lib/server/og.ts`)
+
+- A third card variant, **`homeCardSvg()`**, shipped with the discovery stack (2026-11-10): root-URL shares unfurl via **`/api/og/home`** — the builder pattern held, only a new copy object was added.
+- OG URLs carry a `?v=N` cache-bust after card redesigns (Bluesky caches aggressively — [the cache-bust learning](../learnings/bluesky-caches-og-image-aggressively-bump-a-v-n.md)).
+- The Drum went dark on 2026-12-02 ([the deactivation ADR](the-drum-deactivated.md)); the drum OG endpoint is dormant while the master switch is off.

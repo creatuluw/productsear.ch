@@ -5,10 +5,13 @@ description: Context
 tags: [feed, listings, item-types, rotation, the-pulse, receipt-cards, accounts, brainstorm, proposed]
 status: proposed
 supersedes: corpus-feed-anatomy-stream-stack-ambition-path
+resource: src/lib/server/feed/rotation.ts
 timestamp: "2026-11-06T19:10:50.639Z"
 ---
 
 # Feed stream runs on rotation (personalization post-accounts); The Pulse accepted; Receipt cards pitched (proposed)
+
+> **Status (2026-12-14, verified against `src/lib/server/feed/rotation.ts`).** The ordering choice shipped as a fixed round-robin over the admin-editable type order (cursor + skip rules, exactly the B option here); personalization is still deferred — no accounts exist. The Drum was deactivated 2026-12-02 — [the deactivation ADR](the-drum-deactivated.md); the proposal-state inventory below is historical.
 
 ## Context
 

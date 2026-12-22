@@ -5,7 +5,7 @@ description: "**Context.** The founding search-stack decision: pgvector + tsvect
 tags: [search, rag, architecture, stack, pgvector, postgres]
 resource: src/lib/server/search.ts
 status: accepted
-timestamp: "2026-07-03T14:41:28.829Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Hybrid semantic search stack: pgvector + tsvector with RRF fusion
@@ -26,9 +26,10 @@ productsear.ch needs semantic search and RAG ("ask") over ~2,270 existing bookma
 The Postgres-only architecture above held; three layers evolved on top of it (each with its own ADR):
 
 - **Embeddings**: Voyage `voyage-4-large` at **1024 dims** ([the Voyage ADR](embedding-provider-voyage-voyage-4-large-1024-dim.md)) — the OpenAI 1536-dim choice was superseded on 2026-07-04.
-- **Cross-encoder rerank on top of RRF**: the fused RRF list is only a *candidate pool* (`RERANK_POOL = 50`); Voyage `rerank-3-lite` re-scores every candidate (page content included, first 4000 chars), and a **calibrated relevance floor (0.45)** decides what is a match — `total` counts only entries that cleared the floor. A **close-match band** `[0.36, 0.45)` surfaces labeled runners-up under the strong results, but only when at least one strong match exists, so nonsense queries can never surface anything. See [the reranking ADR](adopt-cross-encoder-reranking-voyage-rerank-2-5.md) and [the search-upgrade ADR](search-upgrade-rerank-3-lite-close-match-rrf.md).
+- **Cross-encoder rerank on top of RRF**: the fused RRF list is only a *candidate pool* (`RERANK_POOL = 100`, env-overridable — 50 originally); Voyage `rerank-3-lite` re-scores every candidate (page content + analysis fields included, first 4000 chars), a **calibrated relevance floor (0.45)** decides what is a match — `total` counts only entries that cleared the floor — and strong matches must additionally beat the query's **anchor-measured noise baseline** by ≥ 0.10 (three frozen off-topic anchors ride every rerank request; [the gauntlet rounds 2-3 ADR](search-gauntlet-rounds-2-3-anchor-calibrated-gates.md)). A **close-match band** `[0.36, 0.45)` surfaces labeled runners-up under the strong results, but only when at least one strong match exists, so nonsense queries can never surface anything. Pages 2+ slice a **cached ranked pool** (60s TTL) so pagination can't reshuffle results. See [the reranking ADR](adopt-cross-encoder-reranking-voyage-rerank-2-5.md) and [the search-upgrade ADR](search-upgrade-rerank-3-lite-close-match-rrf.md).
 - **Per-side top-k fusion with OR-folded lexemes**: the lexical half no longer ranks the whole corpus with `ts_rank` (empty halves ranked everything 0 and tie-breaks promoted junk into the pool). Each side contributes its own **top-100** (`SIDE_K`), `plainto_tsquery` lexemes are **OR-folded** (`&` → `|`) so sentence queries still match, and the two lists are fused with a **FULL OUTER JOIN** — a doc found by only one side earns only that side's RRF contribution (k = 60).
 - **Resilience**: if the rerank call fails, search falls back to RRF order (`poolLimited` flagged) rather than erroring; the relevance floor is overridable per call (the Resolve recall stage casts a wider net — analysis filters quality there, not the floor).
+- **Results carry provenance**: each `SearchResult` includes `dateAdded` (the Raindrop save date, `raindrop_created_at`) — surfaced in the API and the result cards since 2026-12-03.
 - **Ask/RAG is gone** — the site is search-only ([the Ask-mode removal](remove-ask-mode-productsear-ch-becomes-search-only.md)).
 
 ## Alternatives considered

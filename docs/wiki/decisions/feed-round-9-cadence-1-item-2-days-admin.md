@@ -5,6 +5,7 @@ description: Context
 tags: [feed, listings, item-types, the-tombola, cadence, admin-console, origin-card, brainstorm, proposed]
 status: proposed
 supersedes: feed-round-8-homepage-shows-3-latest-feed-cards
+resource: src/lib/server/feed/rotation.ts
 timestamp: "2026-11-06T19:23:36.322Z"
 ---
 

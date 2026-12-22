@@ -5,6 +5,7 @@ description: "Resolve drafting runs inside the Railway deployment; the te9-writi
 tags: [resolve, deployment, railway, volume, skills, te9-writing, unslop, grill-with-docs, security]
 status: accepted
 timestamp: "2026-12-02T10:20:00.000Z"
+resource: src/lib/server/resolve/pipeline.ts
 ---
 
 # Resolve drafting runs in the Railway deployment; skills deploy via Railway variables

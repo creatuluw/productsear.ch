@@ -5,6 +5,7 @@ description: Context
 tags: [resolve, data-model, schema, postgres, tables]
 status: accepted
 timestamp: "2026-12-02T10:45:00.000Z"
+resource: scripts/migration-resolve.sql
 ---
 
 # Resolve gets fresh dedicated tables, not feed_items reuse

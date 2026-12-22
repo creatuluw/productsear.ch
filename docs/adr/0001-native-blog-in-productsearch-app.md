@@ -1,0 +1,5 @@
+# Native `/blog` in productsear.ch, retiring the Brainer subdomain
+
+Status: accepted
+
+`/blog` (the blog front) and `/blog/posts/[slug]` become native SvelteKit routes in productsear.ch, mirroring the markdown-blog pattern in `E:\patrick.te9.nl`, and the 308 hand-off in `src/hooks.server.ts` to the Brainer-built `blog.productsear.ch` is removed. The owner specified on 2026-12-22 that the blog front lives at `/blog` and all posts live under `/blog/posts/` — there is no `/blog/[slug]` route. Plan A was approved on 2026-12-22. The owner also directed that the cutover happens in this pass and that all logic from the previous Brainer-subdomain version is removed: no Brainer hand-off, no external blog nav link, no `blog.productsear.ch` references in `llms.txt`; `blog.productsear.ch` is repointed to `productsear.ch/blog` now (GoDaddy DNS + Railway custom domain). Chosen over keeping the Brainer subdomain (Plan B) because the Brainer shell has zero articles and a native surface consolidates SEO signals (sitemap, canonical, llms.txt) on one origin.

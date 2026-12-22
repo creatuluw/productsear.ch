@@ -5,7 +5,7 @@ title: Detect LLM clients by user-agent allowlist, not Accept header alone, for 
 description: Context
 tags: [llms-view, content-negotiation, user-agent, api, llm-clients]
 status: accepted
-timestamp: "2026-11-06T14:35:35.979Z"
+timestamp: "2026-12-13T21:19:19.548Z"
 ---
 
 # Detect LLM clients by user-agent allowlist, not Accept header alone, for raw-markdown negotiation
@@ -18,7 +18,7 @@ The original negotiation (see [Content-negotiate llms views](content-negotiate-l
 
 `wantsRawMarkdown()` (`src/lib/server/llms.ts`) now matches **user agents** as well as headers:
 
-- `MARKDOWN_USER_AGENTS` allowlist: known LLM/agent clients (ChatGPT, Claude, Perplexity, GPTBot, …) plus CLI/script clients (curl, wget, python, httpx, …) → raw markdown immediately, even with `Accept: text/html`.
+- `MARKDOWN_USER_AGENTS` allowlist: known LLM/agent clients (ChatGPT, Claude, Perplexity, GPTBot, plus later additions DeepSeek, Qwen, Grok/xAI, Meta-ExternalAgent, Bytespider, Diffbot, Google-Extended, Applebot-Extended, Imagesift, Amazonbot, and the agent frameworks langchain / llama-index / autogen / crewai / mcp-), anchored CLI/script clients (curl, wget, python, httpx, axios, node-fetch, undici, …), and generic agent/tool patterns (`\bllm\b`, `ai-agent`/`ai-crawler`/`ai-search`, `webscraper`/`web-fetcher`) → raw markdown immediately, even with `Accept: text/html`. (Verified 2026-12-13/14 against `src/lib/server/llms.ts`.)
 - Real browser UAs are **never** in the allowlist, so the humans|llms tab switch still renders the styled view.
 
 Same commit also added markdown as an API output format (`GET /api/search?q=…&format=md` or `Accept: text/markdown`) and a prominent "Search the API" advertisement section at the top of every `?view=llm` document — see [api-search-endpoint](../pages/entities/api-search-endpoint.md) and [llm-content-negotiation](../pages/concepts/llm-content-negotiation.md).
