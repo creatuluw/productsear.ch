@@ -19,3 +19,4 @@
 - [LayerChart](./layerchart.md) - LayerChart
 - [Empty Brainer blog shell](./empty-brainer-blog-shell.md) - The live blog at blog.productsear.ch contains only Brainer's generated shell ("Tools for the work people do" tagline + search widget) with zero articles. No con
 - [phygital plugin (E:\plugins.monster\phygital)](./phygital-plugin-e-plugins-monster-phygital.md) - The phygital plugin in the `E:\plugins.monster` plugin tree is the image/video/audio generation plugin for this project. Its `phygital-generate` skill drives th
+- [/admin/guard management report](./admin-guard-management-report.md) - Admin section for the agent-guard system (nav label `guard`; `/admin/agents` was already taken by the AI agents list). Shows 24h/7-day/unreviewed counters, even

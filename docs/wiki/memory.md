@@ -8,7 +8,7 @@ okf_version: "0.2"
 Auto-generated digest of the most recent conventions, decisions, rules and
 development patterns, plus architecture — newest first.
 The actual files live in the wiki subfolders; follow the links.
-Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-28T20:39:47.599Z.
+Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-28T20:40:19.615Z.
 
 ## Recent Decisions
 
@@ -63,6 +63,8 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-28T20
 
 ## Recent Learnings — development patterns
 
+- [PowerShell escaping workaround: write temp script](learnings/powershell-escaping-workaround-write-temp-script.md) — Complex Node/DB one-liners via the shell hit PowerShell escaping issues in this environment; the reliable pattern is writing a temp script f… (2026-12-28)
+- [agent_events table events and alert routing](learnings/agent-events-table-events-and-alert-routing.md) — `te9_dev.agent_events` logs trap hits, probes (≥400 on `/admin`/`/api/auth`/`/api/*`), 404 sweeps (≥15/min), and rate outliers (≥180 req/min… (2026-12-28)
 - [prettier --write on .svelte files fails environment-wide in this repo](learnings/prettier-write-on-svelte-files-fails-environment-wide-in-thi.md) — Running `npx prettier --write <file>.svelte` in this repo (Windows, prettier v3 + prettier-plugin-svelte as of 2026-12-28) fails with `TypeE… (2026-12-28)
 - [tarpits.ai as honeypot option](learnings/tarpits-ai-as-honeypot-option.md) — [tarpits.ai](https://tarpits.ai/) (Eye Security) generates trap files/folders for websites that waste autonomous AI pentest agents' resource… (2026-12-28)
 - [blog.productsear.ch is served via 301 from the main app](learnings/blog-productsear-ch-is-served-via-301-from-the-main-app.md) — Rather than a separate deployment, the app's `hooks.server.ts` handles the blog subdomain with a 301 redirect to `productsear.ch/blog` (repl… (2026-12-22)
@@ -81,8 +83,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-28T20
 - [grill-docs plugin powers pre-build scoping for new features](learnings/grill-docs-plugin-powers-pre-build-scoping-for-new-features.md) — The user's grilling plugin lives at `E:\plugins.monster\grill-docs` and exposes a `grill-with-docs` skill. Its working style is: ask **one q… (2026-12-22)
 - [Some popular agent repos are simply missing from the corpus](learnings/some-popular-agent-repos-are-simply-missing-from-the-corpus.md) — Aider, goose, and opencode (as repo URLs) were not retrievable on some queries because the listings themselves may not exist in the DB — a r… (2026-12-22)
 - [Duplicate listing URLs with query params occupied duplicate result slots](learnings/duplicate-listing-urls-with-query-params-occupied-duplicate.md) — The pool contained near-duplicate URLs differing only by query params/fragments (e.g. `openai/symphony` vs `openai/symphony?ref=dailydev`), … (2026-12-22)
-- [Broad queries saturated the old 100-doc pool](learnings/broad-queries-saturated-the-old-100-doc-pool.md) — For broad queries like 'agent harness', the 'strong' count capped at exactly 100 — the effective visible surface (top 20) was a rerank-noise… (2026-12-22)
-- [Side truncation was the real search bottleneck, not rerank](learnings/side-truncation-was-the-real-search-bottleneck-not-rerank.md) — In `src/lib/server/search.ts` hybrid search, the per-side top-100 truncation (SIDE_K) dropped candidates at vec-rank 100–300 *before* RRF fu… (2026-12-22)
 
 ## Architecture
 
