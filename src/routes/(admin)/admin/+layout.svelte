@@ -15,6 +15,7 @@
 		{ href: '/admin/settings', label: 'settings' },
 		{ href: '/admin/features', label: 'features' },
 		{ href: '/admin/searches', label: 'searches' },
+		{ href: '/admin/guard', label: 'guard' },
 		{ href: '/admin/resolve', label: 'resolve' },
 		{ href: '/admin/database', label: 'database' }
 	];

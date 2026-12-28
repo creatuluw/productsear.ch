@@ -1,4 +1,5 @@
 import type { Handle } from '@sveltejs/kit';
+import { agentGuardRequest, noteAgentResponse } from '$lib/server/agent-guard';
 import { wantsRawMarkdown, llmMarkdown } from '$lib/server/llms';
 import { getFeedSettings } from '$lib/server/feed/queries';
 import { startResolveScheduler } from '$lib/server/resolve/scheduler';
@@ -45,11 +46,17 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// normalized to the route, so /?view=llm data fetches look like the page) —
 	// they must return data JSON or the router throws a 500
 	if (event.isDataRequest) return resolve(event);
+	// agent guard first: tar pits + probe/rate logging (see agent-guard.ts).
+	// Legitimate agents on the documented surface (llms.txt, /skill.md,
+	// ?view=llm, /api/search) never touch a trap and pass straight through.
+	const guarded = agentGuardRequest(event);
+	if ('response' in guarded) return guarded.response;
 	if (wantsRawMarkdown(event.url, event.request)) {
 		const md = await llmMarkdown(event.url);
 		if (md) return md;
 	}
 	const res = await resolve(event);
+	noteAgentResponse(event, res.status);
 	if (PRIVATE_PREFIXES.some((p) => event.url.pathname.startsWith(p))) {
 		res.headers.set('X-Robots-Tag', 'noindex, nofollow');
 	}

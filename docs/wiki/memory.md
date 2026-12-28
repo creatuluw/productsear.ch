@@ -8,10 +8,11 @@ okf_version: "0.2"
 Auto-generated digest of the most recent conventions, decisions, rules and
 development patterns, plus architecture — newest first.
 The actual files live in the wiki subfolders; follow the links.
-Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12:03:01.134Z.
+Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-28T20:39:47.599Z.
 
 ## Recent Decisions
 
+- [Agent guard: in-app tar pits, probe logging and /admin/guard report](decisions/agent-guard-in-app-tar-pits-probe-logging-and-admin-guard-re.md) — Decision (2026-12-28) (2026-12-28)
 - [Blog moves natively into productsear.ch — /blog, /blog/posts/[slug], full cutover from Brainer](decisions/blog-moves-natively-into-productsear-ch-blog-blog-posts-slug.md) — **Status:** Accepted (2026-12-22). Supersedes [Blog stays on Brainer subdomain](../decisions/blog-stays-on-brainer-subdomain-blog-is-a-308-h… (2026-12-22)
 - [Blog moves in-house to productsear.ch/blog](decisions/blog-moves-in-house-to-productsear-ch-blog.md) — productsear.ch takes back `/blog` from the empty Brainer subdomain instead of keeping it external. Posts are markdown in the repo (`src/cont… (2026-12-22)
 - [Full cutover: remove legacy Brainer/blog-subdomain logic in one pass](decisions/full-cutover-remove-legacy-brainer-blog-subdomain-logic-in-o.md) — Q14 was settled in favor of an immediate, complete cutover rather than a parallel-run or staged migration. All previous-version logic — incl… (2026-12-22)
@@ -26,7 +27,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12
 - [Blog post frontmatter mirrors the reference schema](decisions/blog-post-frontmatter-mirrors-the-reference-schema.md) — Blog posts use the same frontmatter shape as the reference site: `title`, `description`, `date`, optional `updated`/`image`/`author`, plus `… (2026-12-22)
 - [Blog posts are repo markdown, bundled at build time](decisions/blog-posts-are-repo-markdown-bundled-at-build-time.md) — **Settled in Q3, recorded as [ADR 0002](../../adr/0002-blog-posts-are-repo-markdown.md).** Blog posts live as markdown files in the reposito… (2026-12-22)
 - [Blog routing: /blog front, posts at /blog/posts/[slug]](decisions/blog-routing-blog-front-posts-at-blog-posts-slug.md) — The blog front page lives at `/blog`, and every individual post lives under `/blog/posts/<slug>` — the user asked for all post URLs to be ne… (2026-12-22)
-- [Resolve is its own nav item, separate from Blog](decisions/resolve-is-its-own-nav-item-separate-from-blog.md) — productsear.ch information architecture: **Resolve** remains a standalone top-level nav item and is **not** merged into Blog. Blog is define… (2026-12-22)
 
 ## Active Rules
 
@@ -63,6 +63,10 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12
 
 ## Recent Learnings — development patterns
 
+- [prettier --write on .svelte files fails environment-wide in this repo](learnings/prettier-write-on-svelte-files-fails-environment-wide-in-thi.md) — Running `npx prettier --write <file>.svelte` in this repo (Windows, prettier v3 + prettier-plugin-svelte as of 2026-12-28) fails with `TypeE… (2026-12-28)
+- [tarpits.ai as honeypot option](learnings/tarpits-ai-as-honeypot-option.md) — [tarpits.ai](https://tarpits.ai/) (Eye Security) generates trap files/folders for websites that waste autonomous AI pentest agents' resource… (2026-12-28)
+- [blog.productsear.ch is served via 301 from the main app](learnings/blog-productsear-ch-is-served-via-301-from-the-main-app.md) — Rather than a separate deployment, the app's `hooks.server.ts` handles the blog subdomain with a 301 redirect to `productsear.ch/blog` (repl… (2026-12-22)
+- [Blog publication rule enforced at request time](learnings/blog-publication-rule-enforced-at-request-time.md) — Posts are gated in code as `published !== false && date <= now`, evaluated when a request is served (not at build time), so draft posts can … (2026-12-22)
 - [Shipping repo content with adapter-node: import.meta.glob raw, not fs](learnings/shipping-repo-content-with-adapter-node-import-meta-glob-raw.md) — **Discovered 2026-12-22 while building the native blog:** (2026-12-22)
 - [import.meta.glob raw bundling is build-safe with adapter-node](learnings/import-meta-glob-raw-bundling-is-build-safe-with-adapter-nod.md) — Content loaders can read files at build time via `import.meta.glob` with `query: '?raw'` rather than reading from disk at runtime; this work… (2026-12-22)
 - [Skill source lives in src/content/blog, not .agents/](learnings/skill-source-lives-in-src-content-blog-not-agents.md) — `.agents/` is gitignored, so committed skill single-sources go in `src/content/blog/skill.md` instead — bundled, self-contained, and version… (2026-12-22)
@@ -79,10 +83,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12
 - [Duplicate listing URLs with query params occupied duplicate result slots](learnings/duplicate-listing-urls-with-query-params-occupied-duplicate.md) — The pool contained near-duplicate URLs differing only by query params/fragments (e.g. `openai/symphony` vs `openai/symphony?ref=dailydev`), … (2026-12-22)
 - [Broad queries saturated the old 100-doc pool](learnings/broad-queries-saturated-the-old-100-doc-pool.md) — For broad queries like 'agent harness', the 'strong' count capped at exactly 100 — the effective visible surface (top 20) was a rerank-noise… (2026-12-22)
 - [Side truncation was the real search bottleneck, not rerank](learnings/side-truncation-was-the-real-search-bottleneck-not-rerank.md) — In `src/lib/server/search.ts` hybrid search, the per-side top-100 truncation (SIDE_K) dropped candidates at vec-rank 100–300 *before* RRF fu… (2026-12-22)
-- [navPills array is the single source for desktop and mobile nav](learnings/navpills-array-is-the-single-source-for-desktop-and-mobile-n.md) — One change to the shared navPills array covers both desktop and mobile navigation — no separate mobile nav edits needed when adding items. (2026-12-14)
-- [Brainer edge blocks non-browser user agents with 403](learnings/brainer-edge-blocks-non-browser-user-agents-with-403.md) — Testing showed Brainer's Cloudflare filter is UA-based: GPTBot, Googlebot, and PerplexityBot user agents get 403, while a plain Chrome UA ge… (2026-12-14)
-- [XML sitemaps cannot contain cross-host URLs](learnings/xml-sitemaps-cannot-contain-cross-host-urls.md) — The blog was deliberately omitted from the XML sitemap because sitemap URLs must live on the same host as the sitemap itself — cross-host en… (2026-12-14)
-- [Brainer blog edge: UA-based Cloudflare filter, no path mounting, empty shell](learnings/brainer-blog-edge-ua-based-cloudflare-filter-no-path-mountin.md) — **Discovered 2026-12-14 while integrating blog.productsear.ch:** (2026-12-14)
 
 ## Architecture
 
@@ -90,6 +90,7 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12
 
 ## Global Patterns
 
+- [Agent misbehavior logging design](pages/concepts/agent-misbehavior-logging-design.md) — Planned design for detecting and resolving unwanted agent traffic. A single `agent_events` table (Postgres, te9_dev) written from `hooks.ser… (2026-12-28)
 - [Validity gate for article selections](pages/concepts/validity-gate-for-article-selections.md) — A shortlist is `valid=true` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated liv… (2026-12-02)
 - [Resolve weekly publishing rhythm](pages/concepts/resolve-weekly-publishing-rhythm.md) — The content pipeline follows a fixed weekly cycle: ballots open early in the week, drafting happens midweek, the Friday digest is where revi… (2026-12-02)
 - [Resolve weekly post format](pages/concepts/resolve-weekly-post-format.md) — Resolve is a weekly article structured as five tabs: (1) intro + synopsis of a problem, (2) solution paths drawing on packages/articles from… (2026-12-02)

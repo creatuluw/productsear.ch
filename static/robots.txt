@@ -8,6 +8,9 @@ Disallow: /admin
 Disallow: /api/auth
 Disallow: /api/digest
 Disallow: /digest
+# legacy backups (see agent-guard.ts — crawls here hit a tar pit)
+Disallow: /backups
+Disallow: /wp-admin
 
 # AI answer-engine + training crawlers — one group, same private-path
 # exclusions, everything else open (the ?view=llm markdown twins are FOR
@@ -34,6 +37,8 @@ Disallow: /admin
 Disallow: /api/auth
 Disallow: /api/digest
 Disallow: /digest
+Disallow: /backups
+Disallow: /wp-admin
 Allow: /
 
 # Discovery

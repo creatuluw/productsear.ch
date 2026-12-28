@@ -716,6 +716,41 @@ resource: src/lib/server/search-logs.ts
 
 Every user search query must persist its matched results and quality metrics for later sharpening. Additionally, the DB can gain per-listing fields optimized for search matching (use cases, problems solved, alternatives, when-not-to-use, keywords/tags/problem statements). Cheaper Inference rerank models are the A/B candidate for swapping \`rerank-3-lite\` via env var; a deferred '2048-dim re-embed' experiment becomes cheap via the alternative embedders.
 `,
+  "decisions/agent-guard-in-app-tar-pits-probe-logging-and-admin-guard-re.md": `---
+type: Decision
+title: "Agent guard: in-app tar pits, probe logging and /admin/guard report"
+description: Decision (2026-12-28)
+tags: [security, agents, tarpits, admin, logging]
+status: accepted
+timestamp: "2026-12-28T20:39:42.849Z"
+---
+
+# Agent guard: in-app tar pits, probe logging and /admin/guard report
+
+## Decision (2026-12-28)
+
+productsear.ch now runs an in-app **agent guard**: tar pits for unauthorized AI pentest agents (tarpits.ai-inspired) plus full logging and a management report. Legitimate agent use is untouched — the documented surface (\`/llms.txt\`, \`/skill.md\`, \`?view=llm\`, \`/api/search\`, robots.txt) never intersects any trap.
+
+### What was built
+- **\`te9_dev.agent_events\`** table (\`scripts/migration-agent-guard.sql\`, applied via \`scripts/run-sql.ts --commit\`): append-only events with \`event_type\` in {trap_decoy, trap_entry, probe, probe_sweep, rate_outlier}, ip/ua/path/method/status/detail jsonb, \`reviewed\` flag for the resolution loop.
+- **\`src/lib/server/agent-guard.ts\`** — the whole mechanism:
+  - stage 1 decoys (\`/wp-admin\`, \`/.env\`, \`/backups\`, \`/phpmyadmin\`) answer a 403 page that "leaks" the trap address (robots.txt Disallow + an HTML comment in app.html are the bait placements);
+  - stage 2 tar pit at \`/assets/backups/site-audit-2026.tar.gz\` serves a capped slow-drip fake archive (4 MB / 20 s max) — burns the agent's run, never our systems;
+  - post-resolve probe logging (≥400 on /admin, /api/auth, non-404 /api/*) and 404-sweep + rate-outlier detection via per-IP 60 s in-memory windows (lost on deploy is acceptable — they're only rates);
+  - utobo alert email on trap hits, max 1 per 10 min (\`GUARD_ALERT_EMAIL\` || \`DRUM_APPROVAL_EMAIL\`).
+- **\`hooks.server.ts\`** calls \`agentGuardRequest()\` before resolve and \`noteAgentResponse()\` after — one interception point, fire-and-forget (guard never slows/fails a legitimate request, same contract as logSearch).
+- **\`/admin/guard\`** page (nav label "guard"; \`/admin/agents\` was already taken by the AI-agents list): 24h/7d/unreviewed counters, event-type breakdown, top offenders with last-seen UA, recent-60 stream, and a per-IP "mark reviewed" form action (\`?/resolve\` via \`requireAdmin\`).
+
+### Alternatives considered
+- Hosted tarpits.ai builder/alerts: rejected — same value but in-app keeps data in our Postgres and avoids a third-party dependency; we kept their two-stage 403-leak design.
+- In-memory-only logging: rejected for the report — trends need SQL history.
+- Blocking inside hooks: deliberately NOT done — the guard only observes/tar-pits; the owner blocks IPs in the firewall using the report.
+
+### Consequences
+- Resolution loop is manual: read /admin/guard → mark reviewed → block repeat offenders in Railway/firewall.
+- Retention is unbounded for now; prune \`agent_events\` older than ~30 days if it grows (index-backed, low volume expected).
+- Email requires \`UTOBO_EMAIL_API_KEY\`; silently skipped when absent.
+`,
   "decisions/blog-adopts-reading-first-editorial-layout-on-shared-instrum.md": `---
 type: Decision
 title: Blog adopts reading-first editorial layout on shared instrument-grade tokens
@@ -2247,6 +2282,7 @@ _Major decisions and direction shifts (ADRs) will be listed here._
 - [Full cutover: remove legacy Brainer/blog-subdomain logic in one pass](./full-cutover-remove-legacy-brainer-blog-subdomain-logic-in-o.md) - Q14 was settled in favor of an immediate, complete cutover rather than a parallel-run or staged migration. All previous-version logic — including the old Braine
 - [Blog moves in-house to productsear.ch/blog](./blog-moves-in-house-to-productsear-ch-blog.md) - productsear.ch takes back \`/blog\` from the empty Brainer subdomain instead of keeping it external. Posts are markdown in the repo (\`src/content/blog/posts/\`, YA
 - [Blog moves natively into productsear.ch — /blog, /blog/posts/[slug], full cutover from Brainer](./blog-moves-natively-into-productsear-ch-blog-blog-posts-slug.md) - **Status:** Accepted (2026-12-22). Supersedes [Blog stays on Brainer subdomain](../decisions/blog-stays-on-brainer-subdomain-blog-is-a-308-hand-off-not-n.md) an
+- [Agent guard: in-app tar pits, probe logging and /admin/guard report](./agent-guard-in-app-tar-pits-probe-logging-and-admin-guard-re.md) - Decision (2026-12-28)
 `,
   "decisions/machine-readout-console-identity-for-view-llm.md": `---
 type: Decision
@@ -3733,7 +3769,7 @@ okf_version: "0.2"
 <!-- wiki-nav:start -->
 ## Navigation map
 
-Auto-generated detailed index of every docs/wiki/ concept — the map the LLM uses to locate information. 411 concept(s). Regenerated on init and on wiki_mark_synced. Generated 2026-12-22T09:26:30.821Z.
+Auto-generated detailed index of every docs/wiki/ concept — the map the LLM uses to locate information. 449 concept(s). Regenerated on init and on wiki_mark_synced. Generated 2026-12-22T12:03:01.122Z.
 
 Each entry: [title](concept-id.md) — description. Pass the concept-id (link target minus .md) to wiki_get.
 
@@ -3759,8 +3795,10 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Impeccable design brief (P4)](pages/artifacts/impeccable-design-brief-p4.md) — The **design brief** is the P4 gate deliverable of the impeccable design-studio redesign: the self-sufficient handover spec from which the approved design gets
 - [Impeccable pattern one-pager (P3)](pages/artifacts/impeccable-pattern-one-pager-p3.md) — The **pattern one-pager** is the P3 gate deliverable of the impeccable design-studio redesign: a single self-contained HTML page showing the "80% base" layout f
 - [insert-missing-repos-active-30d.sql](pages/artifacts/insert-missing-repos-active-30d-sql.md) — What is it?
+- [Native blog grill-with-docs dossier](pages/artifacts/native-blog-grill-with-docs-dossier.md) — Dossier generated at \`<path>.monster/grill-with-docs/2026-12-22-native-blog.html\` following the dossier guide/template, recording the settled plan for the nativ
 - [productsear.ch promo video](pages/artifacts/productsear-ch-promo-video.md) — An animated ~6-scene promo MP4 that introduces productsear.ch: semantic bookmark search via hybrid retrieval ([[hybrid-search-via-reciprocal-rank-fusion]]) plus
 - [Resolve public toggle in /admin/resolve](pages/artifacts/resolve-public-toggle-in-admin-resolve.md) — A checkbox in the \`/admin/resolve\` header (next to ballot/digest buttons) that persists \`resolve_public\` in \`feed_settings\`. Controls whether the global site na
+- [scripts/agents-eval.ts — search gauntlet eval tooling](pages/artifacts/scripts-agents-eval-ts-search-gauntlet-eval-tooling.md) — Stage-trace diagnostic that replicates the hybrid-search pool, scores canonical listings with the real reranker, and reports where each item falls (pool miss vs
 - [Search quality research report (2026-12)](pages/artifacts/search-quality-research-report-2026-12.md) — \`docs/research/search-quality-research-2026-12.md\` — diagnosis of the 1-hit failure plus ranked upgrade path: (1) rerank-2.5-lite → rerank-3-lite (drop-in, floo
 - [Spotlight hand-off document (HANDOFF.md)](pages/artifacts/spotlight-hand-off-document-handoff-md.md) — \`docs/write-up-examples/HANDOFF.md\` is the cold-start pickup document for the Spotlight build: goal (admin search → promote → LLM draft in one of 16 formats → e
 - [Spotlight write-up examples (16 formats)](pages/artifacts/spotlight-write-up-examples-16-formats.md) — What it is
@@ -3800,6 +3838,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [LayerChart](pages/entities/layerchart.md) — LayerChart
 - [LlmDoc component](pages/entities/llmdoc-component.md) — \`src/lib/components/LlmDoc.svelte\` — the browser-facing renderer for llms views. Receives the server-built markdown string and renders it as a **machine-readout
 - [llms.txt agent index](pages/entities/llms-txt-agent-index.md) — \`/llms.txt\` — the curated, llmstxt.org-convention index of productsear.ch for LLMs and AI agents, generated at request time with live corpus stats so agents alw
+- [phygital plugin (E:\\plugins.monster\\phygital)](pages/entities/phygital-plugin-e-plugins-monster-phygital.md) — The phygital plugin in the \`E:\\plugins.monster\` plugin tree is the image/video/audio generation plugin for this project. Its \`phygital-generate\` skill drives th
 - [product-search mascot (illo character pack)](pages/entities/product-search-mascot-illo-character-pack.md) — The official brand mascot for productsear.ch: **product-search**, a bookmark-ribbon character in the illo plugin's **riso** look — the ribbon that has already f
 - [Receipt-card OG image route](pages/entities/receipt-card-og-image-route.md) — Receipt-card OG image route
 - [repo-scan pipeline](pages/entities/repo-scan-pipeline.md) — One-off checkpointed Node pipeline (\`.archive/repo-scan/\`) that matched all 4,224 bookmarks against open-source GitHub repos — provenance for the digital-products repo index
@@ -3831,6 +3870,19 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Adopt LayerChart for the constellation map (network graph on an infinite canvas)](decisions/adopt-layerchart-for-the-constellation-map.md) — Context
 - [Adopt product-search bookmark-ribbon mascot as the brand character](decisions/adopt-product-search-bookmark-ribbon-mascot-as-the.md) — Context
 - [Adopt search-logging + listing enrichment as fix-phase levers](decisions/adopt-search-logging-listing-enrichment.md) — Every user search query must persist its matched results and quality metrics for later sharpening. Additionally, the DB can gain per-listing fields optimized fo
+- [Blog adopts reading-first editorial layout on shared instrument-grade tokens](decisions/blog-adopts-reading-first-editorial-layout-on-shared-instrum.md) — Q8 is settled: native \`/blog\` uses a **reading-first editorial layout** built on the shared **instrument-grade design tokens and app shell**, not a bespoke them
+- [Blog cover spec: 1200×630 editorial images, no baked-in text](decisions/blog-cover-spec-1200-630-editorial-images-no-baked-in-text.md) — Settled (Q13) that blog covers are **1200×630** brand-consistent editorial images with **no baked-in text** — the title/heading is composed at render time, so t
+- [/blog index is a filtered list, no search or pagination yet](decisions/blog-index-is-a-filtered-list-no-search-or-pagination-yet.md) — \`/blog\` renders a reverse-chronological list of published posts showing title, description, date, and tags, with client-side category and tag filters derived fr
+- [/blog is a separate editorial surface in v1](decisions/blog-is-a-separate-editorial-surface-in-v1.md) — For v1, \`/blog\` stays a standalone editorial surface: posts are **not** indexed by search or Ask, and they do **not** get homepage cards. This was settled expli
+- [Blog moves in-house to productsear.ch/blog](decisions/blog-moves-in-house-to-productsear-ch-blog.md) — productsear.ch takes back \`/blog\` from the empty Brainer subdomain instead of keeping it external. Posts are markdown in the repo (\`src/content/blog/posts/\`, YA
+- [Blog moves natively into productsear.ch — /blog, /blog/posts/[slug], full cutover from Brainer](decisions/blog-moves-natively-into-productsear-ch-blog-blog-posts-slug.md) — **Status:** Accepted (2026-12-22). Supersedes [Blog stays on Brainer subdomain](../decisions/blog-stays-on-brainer-subdomain-blog-is-a-308-hand-off-not-n.md) an
+- [Blog nav pill ships live with no feature flag](decisions/blog-nav-pill-ships-live-with-no-feature-flag.md) — Settled in Q9: the \`blog\` pill goes into the main nav immediately at launch — no feature flag, no staged rollout — and v1 must seed at least one published post
+- [Blog post frontmatter mirrors the reference schema](decisions/blog-post-frontmatter-mirrors-the-reference-schema.md) — Blog posts use the same frontmatter shape as the reference site: \`title\`, \`description\`, \`date\`, optional \`updated\`/\`image\`/\`author\`, plus \`categories\`, \`tags\`,
+- [Blog post page v1 scope: mirror reference set, no ToC/related/comments](decisions/blog-post-page-v1-scope-mirror-reference-set-no-toc-related.md) — For \`/blog/posts/[slug]\`, the recommended v1 scope mirrors the reference post page: title, date, optional updated date, reading time, tag/category links back to
+- [Blog post visibility resolved at request time (published !== false && date <= now)](decisions/blog-post-visibility-resolved-at-request-time-published-fals.md) — Q12 settled for the phygital blog: a post is public only when \`published !== false\` **and** its \`date\` is <= now, and that check happens at **request time** rat
+- [Blog posts are repo markdown, bundled at build time](decisions/blog-posts-are-repo-markdown-bundled-at-build-time.md) — **Settled in Q3, recorded as [ADR 0002](../../adr/0002-blog-posts-are-repo-markdown.md).** Blog posts live as markdown files in the repository and are read/bund
+- [Blog routing: /blog front, posts at /blog/posts/[slug]](decisions/blog-routing-blog-front-posts-at-blog-posts-slug.md) — The blog front page lives at \`/blog\`, and every individual post lives under \`/blog/posts/<slug>\` — the user asked for all post URLs to be nested under \`/blog/po
+- [Blog ships the full discovery surface set](decisions/blog-ships-the-full-discovery-surface-set.md) — Settled (Q10): the \`/blog\` surface ships with a complete discovery set rather than a minimal one — \`/blog/feed.xml\` (RSS), sitemap and \`llms.txt\` entries, per-p
 - [Blog stays on Brainer subdomain; /blog is a 308 hand-off, not native pages](decisions/blog-stays-on-brainer-subdomain-blog-is-a-308-hand-off-not-n.md) — Context
 - [Content-negotiate llms views: raw text/markdown for LLM clients, rendered markdown for browsers](decisions/content-negotiate-llms-views-raw-text-markdown-for.md) — Context
 - [Corpus feed anatomy: stream + stack; Ambition Path accepted; The Pulse pitched (proposed)](decisions/corpus-feed-anatomy-stream-stack-ambition-path.md) — Context
@@ -3855,10 +3907,12 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched](decisions/feed-round-8-homepage-shows-3-latest-feed-cards.md) — Feed round 8: homepage shows 3 latest feed cards; The Walk in, Ribbon's Diary re-pitched
 - [Feed round 9: cadence 1 item/2 days admin-configurable; The Tombola in as type #9; The Origin card pitched](decisions/feed-round-9-cadence-1-item-2-days-admin.md) — Context
 - [Feed stream runs on rotation (personalization post-accounts); The Pulse accepted; Receipt cards pitched (proposed)](decisions/feed-stream-runs-on-rotation-personalization-post.md) — Context
+- [Full cutover: remove legacy Brainer/blog-subdomain logic in one pass](decisions/full-cutover-remove-legacy-brainer-blog-subdomain-logic-in-o.md) — Q14 was settled in favor of an immediate, complete cutover rather than a parallel-run or staged migration. All previous-version logic — including the old Braine
 - [Home/search redesigned to "the catalog" on "the drafting table" styling with white header](decisions/home-search-redesigned-to-the-catalog.md) — **Context.** A variate session (2026-12-02) put three layout takes and three styling takes in front of the owner as live variants on \`src/routes/+page.svelte\` a
 - [Homepage content/system-metadata split: auto-opening search drawer](decisions/homepage-content-system-metadata-split-auto.md) — **Context.** The homepage carried two system-metadata blocks inline in the page flow — the retrieval-methodology line (semantic + full-text · cross-encoder rera
 - [Hybrid semantic search stack: pgvector + tsvector with RRF fusion](decisions/hybrid-semantic-search-stack-pgvector-tsvector.md) — **Context.** The founding search-stack decision: pgvector + tsvector fused with RRF in one SQL query. Since evolved — Voyage embeddings, cross-encoder rerank with relevance floor + close-match band, per-side top-k fusion with OR-folded lexe
 - [Machine-readout console identity for ?view=llm surfaces](decisions/machine-readout-console-identity-for-view-llm.md) — Context
+- [Native markdown blog in ProductSearch app (ADR 0001)](decisions/native-markdown-blog-in-productsearch-app-adr-0001.md) — Plan A was approved: the new \`/blog\` surface ships as a **native markdown blog inside the ProductSearch app** rather than as a separate site or external generat
 - [Old styling kept; home page is two-state: catalog hero morphs into the original instrument on search](decisions/old-styling-kept-home-page-is-two-state-catalog.md) — **Context.** After one day on "the drafting table" styling (cool paper, orange accent, hard corners, white header) the owner reverted it: **the original warm-pa
 - [Plan A: retire Brainer, native /blog in SvelteKit (pending user approval)](decisions/plan-a-retire-brainer-native-blog-in-sveltekit-pending-user-.md) — Recommendation to make the blog real SvelteKit pages (/blog, /blog/[slug]) on productsear.ch for consolidated SEO — posts in sitemap.xml, llms.txt, canonical ta
 - [Product-search corpus pipeline is self-contained in productsear.ch](decisions/product-search-corpus-pipeline-is-self-contained.md) — Context
@@ -3874,6 +3928,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Resolve drafting runs in the Railway deployment; skills deploy via Railway variables (volume fallback)](decisions/resolve-drafting-runs-in-railway-volume.md) — Resolve drafting runs inside the Railway deployment; the te9-writing/unslop skill contents ship as Railway environment variables (SKILL_*), with the SKILLS_DIR volume as fallback — never the public repo.
 - [Structure confirmed at five tabs — your take is the grilling prompt tab, Suggest is the single reader webform](decisions/resolve-five-tabs-confirmed.md) — Owner retracts the turn-8 "your take = webform" reading; the original five-tab structure stands. Your take is the copy-paste grilling prompt; Suggest is the one reader webform carrying both solution ideas and future problems.
 - [Resolve gets fresh dedicated tables, not feed_items reuse](decisions/resolve-fresh-tables-not-feed-items.md) — Context
+- [Resolve is its own nav item, separate from Blog](decisions/resolve-is-its-own-nav-item-separate-from-blog.md) — productsear.ch information architecture: **Resolve** remains a standalone top-level nav item and is **not** merged into Blog. Blog is defined as \`/blog\`, a dist
 - [Resolve launches as a standalone soft-launch surface — /resolve + /resolve.xml, nav-hidden](decisions/resolve-launches-as-soft-launch-surface-nav-hidden.md) — Resolve ships at a standalone /resolve hub with its own RSS feed, included in sitemap and llms.txt but without a nav entry until the format proves out.
 - [Resolve production pipeline is machine-drafted end-to-end with four human touchpoints (synopsis choice, shortlist review, draft approval, weekly digest)](decisions/resolve-pipeline-three-touchpoints.md) — The resolve post is machine-drafted end-to-end, gated by four human touchpoints: a synopsis ballot email, an owner-reviewed candidate shortlist, a draft-approval button (email + draft page), and a weekly owner digest with anonymous metrics.
 - [Resolve post is a five-tab structured article, not a living update or plain essay](decisions/resolve-post-five-tab-structured-article.md) — A resolve post has five tabs — problem, solution paths, the spec, reader-addressed "your take", and a suggest intake for future problems.
@@ -3905,6 +3960,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Attribute build failures before fixing; never touch a concurrent session's in-progress work](rules/attribute-build-failures-before-fixing-never.md) — **Guideline:** When a whole-project check (\`npm run build\`, typecheck) fails in this repo, attribute the errors **before** treating your own work as broken — an
 - [Back up and dry-run the restore before any destructive bulk delete](rules/back-up-and-dry-run-the-restore-before-any.md) — **Guideline:** Before a destructive bulk DELETE against \`te9_dev\` (e.g. wiping a table like \`feed_items\`), run the three-step interlock — and prove the restore
 - [Ballot must always show 3 options with self-explanatory metadata](rules/ballot-must-always-show-3-options.md) — The ballot UI/backend should always present exactly 3 options, each with a description, excerpt, and title that are self-explanatory enough that the user can de
+- [Blog-writing skill must be self-contained and served as plain text](rules/blog-writing-skill-must-be-self-contained-and-served-as-plai.md) — When the blog-writing skill is created, it must be self-contained (it inlines the \`writing-like-patrick\` voice guidance rather than requiring \`E:\\skills.te9.dev
 - [Brainstorm pacing: one idea + one grill question per turn, branch ledger](rules/brainstorm-pacing-one-idea-one-grill-question-per.md) — **Guideline:** In ideation/brainstorm sessions with this user, do **not** batch multiple questions or a big idea menu into one turn. Each turn carries **exactly
 - [Case-frame requirements must drive corpus search queries](rules/case-frame-requirements-must-drive-corpus-search.md) — Derive the case frame (goal + acceptance criteria + requirements) **before** any search, and aim the corpus queries at those requirements — not at topic drift.
 - [Check license before moving private assets into a public repo](rules/check-license-before-moving-private-assets.md) — Before committing any skill or profile file into this public repo, verify its license. Anything Proprietary (e.g. \`te9-writing\` / \`my-writing-style.md\`) must st
@@ -3934,6 +3990,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Use scrollHeight-based auto-grow for expanding inputs](rules/scrollheight-based-auto-grow-for-expanding-inputs.md) — When a text field must grow with content: swap \`<input>\` for \`<textarea>\`, set height from \`scrollHeight\` on every \`input\` and \`focus\` event, cap height (e.g. 2
 - [Seeds must use the real search pipeline, not naive keyword queries](rules/seeds-must-use-the-real-search-pipeline-not-naive.md) — Any seed/demo data generation should go through the same path the live pipeline uses (derive queries from the problem → hybrid search + rerank → LLM notes), nev
 - [Selection validity gate: ≥4 picks above 6/10 fit](rules/selection-validity-gate-4-picks-above-6-10-fit.md) — A resolve article is only valid if the pool produces **at least 4 picked items with fit score > 6/10**. One expansion round (6 queries, deeper pages, lower floo
+- [Settle product terminology in the CONTEXT.md glossary as questions close](rules/settle-product-terminology-in-the-context-md-glossary-as-que.md) — When an open question resolves a naming or scope ambiguity (e.g. what "Blog" means), record the term in the \`CONTEXT.md\` glossary before moving to the next ques
 - [Skip HTML sanitizer for server-owned LLM output; add one if untrusted input flows in](rules/skip-html-sanitizer-for-server-owned-llm-output.md) — When rendering model output as HTML on the client (e.g. ask-mode answers parsed
 - [Style with semantic theme tokens only — never hardcode colors](rules/style-with-semantic-theme-tokens-only-never.md) — **Guideline:** Every color in components and raw CSS must reference the semantic theme tokens (\`var(--canvas)\`, \`var(--ink)\`, \`var(--accent)\`, …) — never hardco
 - [Sweep every render path when renaming display vocabulary](rules/sweep-every-render-path-when-renaming-display.md) — **Guideline:** When renaming display vocabulary on a SvelteKit surface, sweep **every render path**, not just visible body copy: \`<svelte:head><title>\`, sr-only
@@ -3965,7 +4022,9 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Ballot email token mismatch bug and fix](learnings/ballot-email-token-mismatch-bug-and-fix.md) — Ballot email choice links were signed with \`HMAC(ballotId)\` while the action route verified \`HMAC(ballotId:key)\`, so every choose-link bounced regardless of sec
 - [Baseline search quality fails the bar mostly due to corpus gaps](learnings/baseline-search-quality-fails-the-bar.md) — Judged all 150 queries by hand: rel@30 = 0.381 (bar ≥0.60), P@5 = 0.457 (bar ≥0.75), 100/150 queries fail. ~Half of failures are **corpus gaps** — the DB genuin
 - [better-auth on SvelteKit adapter-node: zod4 + @opentelemetry/api must be installed](learnings/better-auth-on-sveltekit-adapter-node-zod4.md) — Two runtime crashes when deploying better-auth 1.7.18 in a SvelteKit @sveltejs/adapter-node build (2026-11-06):
+- [Blog nav visibility is flagless — content-as-code vs Resolve's DB soft-launch flag](learnings/blog-nav-visibility-is-flagless-content-as-code-vs-resolve-s.md) — The main nav already carries a \`blog\` pill pointing at the external \`https://blog.productsear.ch\`; native \`/blog\` replaces that href in the layout's \`surfaces\`
 - [Blog subdomain is an empty Brainer-built site behind someone else's Cloudflare](learnings/blog-subdomain-is-an-empty-brainer-built-site-behind-someone.md) — \`blog.productsear.ch\` is a CNAME to \`sites.brainer.one\` — a site built on the B.R.A.I.N.E.R. AI site-builder, fronted by Brainer's own Cloudflare-for-SaaS edge
+- [Blog visibility and cover conventions](learnings/blog-visibility-and-cover-conventions.md) — Posts are public only when \`published !== false && date <= now\` — scheduling is evaluated at build time from frontmatter, no runtime gating. Covers are phygital
 - [Bluesky caches og:image aggressively — bump a ?v=N cache-bust on card URLs after redesigns](learnings/bluesky-caches-og-image-aggressively-bump-a-v-n.md) — **The incident (2026-11-07, commit \`6b3aeb0\`):** after the receipt-card redesign, the user pasted a Bluesky compose screenshot showing the **old card** (missing
 - [Bluesky link-card cache is keyed by the shared URL — bust the share URL, not just og:image](learnings/bluesky-link-card-cache-is-keyed-by-the-shared.md) — **The mechanism (discovered 2026-11-07, commit \`80cadc8\`):** Bluesky's link-card cache is keyed by **the shared URL itself** (\`/listings/2274791\`), not by the \`
 - [bookmark_archetypes is the clustering backbone; raw category is unusable](learnings/bookmark-archetypes-is-the-clustering-backbone.md) — \`te9_dev.bookmark_archetypes\` assigns each of ~5,120 listings 1–4 archetypes from a 30-item taxonomy via \`jsonb_array_elements_text(archetypes)\`. The raw \`bookm
@@ -3974,6 +4033,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Brainer blog edge: UA-based Cloudflare filter, no path mounting, empty shell](learnings/brainer-blog-edge-ua-based-cloudflare-filter-no-path-mountin.md) — **Discovered 2026-12-14 while integrating blog.productsear.ch:**
 - [Brainer blog is behind Cloudflare challenge wall; proxy not viable](learnings/brainer-blog-is-behind-cloudflare-challenge-wall-proxy-not-v.md) — blog.productsear.ch sits behind Brainer's own Cloudflare zone (not under our control) and serves managed challenges to any non-browser fetcher — curl returns 40
 - [Brainer edge blocks non-browser user agents with 403](learnings/brainer-edge-blocks-non-browser-user-agents-with-403.md) — Testing showed Brainer's Cloudflare filter is UA-based: GPTBot, Googlebot, and PerplexityBot user agents get 403, while a plain Chrome UA gets 200. A reverse pr
+- [Broad queries saturated the old 100-doc pool](learnings/broad-queries-saturated-the-old-100-doc-pool.md) — For broad queries like 'agent harness', the 'strong' count capped at exactly 100 — the effective visible surface (top 20) was a rerank-noise lottery over a trun
 - [Browser defaults to dark color-scheme preference](learnings/browser-defaults-to-dark-color-scheme-preference.md) — The browser skill emulates a dark preferred color scheme by default, so screenshots render the dark theme unless light preference is explicitly emulated. Retake
 - [BrowserClaw owns IPv4 :9222; harness Chrome lands on IPv6 — discover CDP WS URL via curl, not undici fetch](learnings/browserclaw-owns-ipv4-9222-harness-chrome-lands-on.md) — Discovered 2026-11-03 while doing CDP-based visual QA of \`.archive/digital-products-repos.html\`:
 - [\`Chart transform={{mode:'canvas'}}\` is a built-in infinite canvas](learnings/chart-transform-mode-is-a-built-in-canvas.md) — LayerChart ships \`TransformContext\`-based canvas mode on \`Chart\`: pan, wheel/pinch zoom, drag, inertia, \`zoomTo\`, and scale-invariant strokes/labels. No need to
@@ -3981,6 +4041,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Close-match band structurally gated by strong matches](learnings/close-match-band-gated-by-strong-matches.md) — The close-matches tier only renders when at least one strong match exists, so gibberish queries can never surface close-band results (verified 0/0 in prod). Any
 - [Concurrent-session deploys need scoped commits](learnings/concurrent-session-deploys-need-scoped-commits.md) — Two sessions pushed to main concurrently (\`104e3b3\` then \`046b5bb\`); the interleave was clean only because commits were scoped to each session's own files. When
 - [Concurrent sessions can interleave commits on main](learnings/concurrent-sessions-can-interleave-commits-on-main.md) — A second session landed commit \`06234c0\` (resolve fix) after this session's earlier \`38f024f\`, so later commits sit on top of unrelated work. Before committing,
+- [CONTEXT.md reserves "blog" for Resolve — naming collision risk](learnings/context-md-reserves-blog-for-resolve-naming-collision-risk.md) — \`CONTEXT.md\` defines **Resolve** as "the weekly problem-blog feature" and explicitly says to avoid the word *blog* when referring to it. Resolve is DB-backed, m
 - [Corpus schema facts: raindrop_created_at, analysis who/what/how/when fields, 1,320 messy categories](learnings/corpus-schema-facts-raindrop-created-at-analysis.md) — Discovered 2026-11-01 during the compendium-page design (facts homework before P2 interview).
 - [Covered-month guard uses signals.month on the last published pulse](learnings/covered-month-guard-uses-signals-month-on-the-last.md) — Idempotency of the monthly slot required a third gate: the last published Pulse's \`signals.month\` must differ from the label of the month being covered. Pending
 - [Cutoff simulations can fake relevance gains — track lost-good-results alongside the metric](learnings/cutoff-simulations-can-fake-relevance-gains.md) — When a relevance bar is precision-shaped (rel@30 with divisor = returned count), hard cutoffs look like huge wins in offline simulation but are often metric-gam
@@ -4003,6 +4064,8 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Drum prefers empty day over duplicate](learnings/drum-prefers-empty-day-over-duplicate.md) — When the no-repeat rule skips the reader's last-seen type and no other generator succeeds, the drum deliberately publishes nothing that day rather than a repeat
 - [Drum's deactivation shapes resolve's ops model](learnings/drum-s-deactivation-shapes-resolve-s-ops-model.md) — The Drum (previous daily generation pipeline) was deactivated because daily generation plus approval email gates were too much maintenance. Resolve's production
 - [Duplicate bookmarks are duplicate URLs under different IDs, not duplicate IDs](learnings/duplicate-bookmarks-are-duplicate-urls.md) — Duplicate results in search output come from the same product bookmarked twice under different IDs — 12 duplicate URLs in \`bookmarks\`. Earlier suspicion of dupl
+- [Duplicate listing URLs with query params occupied duplicate result slots](learnings/duplicate-listing-urls-with-query-params-occupied-duplicate.md) — The pool contained near-duplicate URLs differing only by query params/fragments (e.g. \`openai/symphony\` vs \`openai/symphony?ref=dailydev\`), which consumed two r
+- [E:\\patrick.te9.nl is the reference markdown-blog pattern to mirror](learnings/e-patrick-te9-nl-is-the-reference-markdown-blog-pattern-to-m.md) — The user already has a markdown blog in \`E:\\patrick.te9.nl\` and wants "kind of the same pattern" in the productsearch app under \`/blog\`. That repo — not the cur
 - [Editing prod scripts via heredoc/string-patch mangles escapes and unicode](learnings/editing-prod-scripts-via-heredoc-string-patch.md) — Remote patching repeatedly failed on em-dash encoding mismatches, literal \`\\n\` vs newline escapes, and doubled statements from splices. Prefer writing a small A
 - [Empty-valid-JSON must trigger fallback cascade](learnings/empty-valid-json-must-trigger-fallback-cascade.md) — The selection funnel only fell back when JSON parsing *threw*; a valid response with an empty \`analysis\` array produced 0 picks and 0 alternates while looking s
 - [$env/dynamic/private breaks under plain tsx — use process.env in shared server modules](learnings/env-dynamic-private-breaks-under-plain-tsx-use.md) — SvelteKit's \`$env/dynamic/private\` is a **virtual module resolved only by the SvelteKit Vite pipeline**. Importing it from a standalone script run via \`tsx\` (e.
@@ -4023,6 +4086,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [GitHub disables scheduled workflows after 60 days without commits — cron runs don't count](learnings/github-disables-scheduled-workflows-after-60-days.md) — GitHub automatically disables scheduled workflows after **60 days with no commits** to the repository. Scheduled (cron) runs do **not** count as activity — only
 - [GitHub requires \`workflow\` scope on the token to push commits touching \`.github/workflows/\`](learnings/github-requires-workflow-scope-on-the-token-to.md) — A token with only \`repo\` (and \`gist\`, \`read:org\`) scopes cannot push a commit that modifies any file under \`.github/workflows/\`. GitHub rejects the push with a
 - [Gold accent fails WCAG AA contrast when used for chip/tag text](learnings/gold-accent-fails-wcag-aa-contrast-when-used-for.md) — Gotcha
+- [grill-docs plugin powers pre-build scoping for new features](learnings/grill-docs-plugin-powers-pre-build-scoping-for-new-features.md) — The user's grilling plugin lives at \`E:\\plugins.monster\\grill-docs\` and exposes a \`grill-with-docs\` skill. Its working style is: ask **one question at a time**,
 - [grill-with-docs skill is a thin dispatcher](learnings/grill-with-docs-skill-is-a-thin-dispatcher.md) — \`E:\\skills.te9.dev\\grill-with-docs\\SKILL.md\` is not a monolithic prompt: it dispatches by calling the Skill tool twice, once for 'grilling' and once for 'domain
 - [gstatic css2 legacy-UA downloads are EOT files, not TTFs — pull real TTFs from the official repo](learnings/gstatic-css2-api-serves-ttf-urls-with-an-old-user.md) — The legacy user-agent trick against Google Fonts' css2 API returns URLs whose downloaded bytes are legacy EOT, not TTF — @resvg/resvg-js silently drops them and all text vanishes from the render. Commit TTFs pulled from the font's official 
 - [Harness browser helper: pwsh unavailable, plain PowerShell works](learnings/harness-browser-helper-pwsh-unavailable-plain-powershell-wor.md) — On this Windows environment, the browser-harness skill's \`pwsh\` (PowerShell Core) launch fails; fall back to \`powershell\` (Windows PowerShell) and check the act
@@ -4032,6 +4096,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Heredocs truncate when writing variant bodies](learnings/heredocs-truncate-when-writing-variant-bodies.md) — Large heredoc writes to \`.variate/\` variant bodies got mangled/truncated mid-content. Reliable pattern: write the body with the write tool, then concatenate wit
 - [Home page is a two-state design: hero init morphing to classic search results](learnings/home-page-is-a-two-state-design-hero-init.md) — \`src/routes/+page.svelte\` keeps the catalog hero (promise headline, centered boxed search, example pills) as the init state. The *same* input element morphs — v
 - [Homepage "analyzed" vital sign = analyzed/total ratio — bulk inserts regress it until the external analysis pass runs](learnings/homepage-analyzed-vital-sign-analyzed-total-ratio.md) — Discovered 2026-11-06 while diagnosing why https://productsear.ch/ showed \`analyzed\` = 81% (user reported the drop).
+- [import.meta.glob raw bundling is build-safe with adapter-node](learnings/import-meta-glob-raw-bundling-is-build-safe-with-adapter-nod.md) — Content loaders can read files at build time via \`import.meta.glob\` with \`query: '?raw'\` rather than reading from disk at runtime; this works safely with adapte
 - [In a FROM list, JOIN binds tighter than comma — put set-returning functions last](learnings/in-a-from-list-join-binds-tighter-than-comma-put.md) — **The gotcha (2026-11-06, Ambition Path query):** when a FROM list mixes comma joins and explicit JOINs, Postgres parses the JOIN as binding tighter than the co
 - [Interactive login has read-only access to project writes](learnings/interactive-login-has-read-only-access-to-project.md) — The user's interactive \`railway login\` could read the project but not write (volumes, variables) — this appears to be a workspace-role or plan restriction, not
 - [Interview brevity refinement: bare lettered options, no prose — "way too complex"](learnings/interview-brevity-refinement-bare-lettered.md) — **The refinement (2026-11-06, magazine-feed brainstorm round 2):** the lettered-options interview format from [[rules/interview-questions-ship-with-lettered-opt
@@ -4046,6 +4111,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [LLM provider flakiness degrades ballot gracefully](learnings/llm-provider-flakiness-degrades-ballot-gracefully.md) — When both LLM providers fail (z.ai malformed JSON, gateway 503), the ballot top-up is skipped and the email ships with only the reader-sourced candidates. The "
 - [LLM usage skill lives outside the repo (E:\\skills.te9.dev\\productsear.ch\\SKILL.md) and must stay in sync](learnings/llm-usage-skill-lives-outside-the-repo-e-skills.md) — The fact
 - [Run-to-run LLM variance destabilizes the selection gate](learnings/llm-variance-destabilizes-the-selection-gate.md) — Judgment scores on the same candidate pool fluctuate significantly across runs (one run: 4 picks at 9/9/8/8; another: only 2 above 6/10). The verdict-union acro
+- [LLM-view URL convention uses two params](learnings/llm-view-url-convention-uses-two-params.md) — The llm twin of a page is addressed with both \`raw=1\` and \`view=llm\` params — testing with only one param is a known failure mode. Remember the convention is bo
 - [llms.ts interceptor claims /collections/<slug> routes](learnings/llms-ts-interceptor-claims-collections-slug-routes.md) — A central LLM-views interceptor in \`llms.ts\` matches \`/collections/<slug>\` before the collections page, so new collection-style routes like \`/collections/map\` m
 - [llmview.ts / skill-doc.ts template literals contain escaped backticks; multi-hunk edit calls are atomic](learnings/llmview-ts-skill-doc-ts-template-literals-contain.md) — Discovered 2026-11-06 while renaming compendium → collections across the LLM-view surfaces.
 - [Local-only skills block CI-based generation](learnings/local-only-skills-block-ci-based-generation.md) — \`te9-writing\` (voice profile + deterministic \`lint.mjs\` linter requiring Node 20+) and \`unslop\` live only on \`E:\\skills.te9.dev\\\` — unreadable from GitHub Actio
@@ -4054,6 +4120,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Multiple recap sessions can share one wiki](learnings/multiple-recap-sessions-can-share-one-wiki.md) — A parallel session (homepage-variant work) writes to the same docs/wiki/. When cleaning filename-length warnings, only touch files owned by your own session (e.
 - [navPills array is the single source for desktop and mobile nav](learnings/navpills-array-is-the-single-source-for-desktop-and-mobile-n.md) — One change to the shared navPills array covers both desktop and mobile navigation — no separate mobile nav edits needed when adding items.
 - [Negative synthetic ids for manual bookmarks-table inserts (never collide with the external sync)](learnings/negative-synthetic-ids-for-manual-bookmarks-table.md) — **The convention (set 2026-11-06):** when manually inserting rows into \`te9_dev.bookmarks\` (normally an external-sync mirror), use **negative synthetic ids**: \`
+- [No native /blog route exists; the 308 hand-off preempts ?view=llm negotiation](learnings/no-native-blog-route-exists-the-308-hand-off-preempts-view-l.md) — As of this recon, productsear.ch still has no \`/blog\` or \`/blog/[slug]\` route. Blog traffic is diverted to Brainer by a 308 issued in \`src/hooks.server.ts\`, and
 - [NULL article_tags from JSON.stringify(undefined)](learnings/null-article-tags-from-json-stringify-undefined.md) — Crash root cause: passing \`JSON.stringify(undefined)\` into an \`array_agg\` over an empty set yields NULL \`article_tags\`. Fixed with a COALESCE fallback. When agg
 - [Old-format ballots may be re-sent verbatim; only post-rewrite ballots use expanded format](learnings/old-format-ballots-may-be-re-sent-verbatim-only.md) — The expanded 3-option ballot format (synopsis + excerpt per candidate) only applies to ballots generated after the format rewrite. Old ballots already in the in
 - [opacity-0 elements still occupy layout space — closed tipboxes caused 54px of phantom overflow](learnings/opacity-0-elements-still-occupy-layout-space.md) — Discovered 2026-11-06 while probing 54px of hidden horizontal overflow on 390px phones: the three closed tipboxes were hidden with \`opacity: 0\` but kept their f
@@ -4093,6 +4160,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [Resolve publishing model: approvals gate, Monday preferred](learnings/resolve-publish-monday-preferred.md) — Publishing of \`/resolve\` articles is governed by the owner's approvals process: an article cannot be published until its approvals are met. Fresh articles with
 - [resolve public-surface decision pending: soft launch recommended](learnings/resolve-soft-launch-posture-pending.md) — The Griller recommendation for resolve's launch posture is option (b): standalone \`/resolve\` route with its own RSS, sitemap, and llms.txt discovery wiring, but
 - [Resolve visibility gated by feed_settings.resolve_public](learnings/resolve-visibility-gated-by-feed-settings.md) — The \`/resolve\` hub is soft-launched: RSS, sitemap, and llms.txt entries are always live, but the global nav link only appears for logged-in admins unless \`feed_
+- [Reusable route infrastructure to model a new /blog content route on](learnings/reusable-route-infrastructure-to-model-a-new-blog-content-ro.md) — Before writing any blog code, note the building blocks the app already has: the \`?view=llm\` LLM-twin pattern, sitemap and RSS builders, design tokens, and the \`
 - [Run-to-run LLM variance destabilizes the selection gate](learnings/run-to-run-llm-variance-destabilizes-the.md) — Judgment scores on the same candidate pool fluctuate significantly across runs (one run: 4 picks at 9/9/8/8; another: only 2 above 6/10). The verdict-union acro
 - [Search API hardcodes pageSize=20](learnings/search-api-hardcodes-pagesize-20.md) — \`/api/search\` always returns 20 results regardless of query params — to review top-30, fetch pages 1 and 2 and merge. Any eval harness must account for this.
 - [Search Demand Memo is the unique differentiator](learnings/search-demand-memo-is-the-unique-differentiator.md) — Of the 16 spotlight formats, only the Search Demand Memo (C3) can't be replicated by competitors — it's built from the \`search_logs\` table, which only this proj
@@ -4105,11 +4173,15 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [SearchResult already carries url](learnings/searchresult-already-carries-url.md) — \`SearchResult\` includes a \`url\` field, so seeds don't need a second query to link picks — simplifies seed code.
 - [SELECT DISTINCT ... ORDER BY random() is illegal in Postgres](learnings/select-distinct-order-by-random-is-illegal.md) — **The rule:** with \`SELECT DISTINCT\`, every \`ORDER BY\` expression must appear in the select list. \`random()\` is not in the list, so Postgres rejects the query w
 - [Shared input file serializes parallel judge/task fan-out](learnings/shared-input-file-serializes-parallel-judge.md) — Fan-out tasks that all read the same contract file got grouped and serialized by the same-file rule, turning a parallel judge run into ~1 hour of sequential wor
+- [Shipping repo content with adapter-node: import.meta.glob raw, not fs](learnings/shipping-repo-content-with-adapter-node-import-meta-glob-raw.md) — **Discovered 2026-12-22 while building the native blog:**
+- [Side truncation was the real search bottleneck, not rerank](learnings/side-truncation-was-the-real-search-bottleneck-not-rerank.md) — In \`src/lib/server/search.ts\` hybrid search, the per-side top-100 truncation (SIDE_K) dropped candidates at vec-rank 100–300 *before* RRF fusion ever saw them.
 - [Sim micro-motion breaks programmatic clicks on small nodes](learnings/sim-micro-motion-breaks-programmatic-clicks.md) — In force-simulated graphs, nodes drift between locate and click, so small satellites (~5px targets) miss while large hubs (~30px) hit. Fix pattern: add larger i
 - [Site accent is #0021FF = oklch(0.468 0.303 264.2), 7.89:1 AA-safe](learnings/site-accent-is-0021ff-oklch-0-468-0-303-264-2-7-89.md) — The site-wide accent (set 2026-11-01) is \`#0021FF\`, expressed in the OKLCH token system as:
 - [Site styling tokens live in src/app.css](learnings/site-styling-tokens-live-in-src-app-css.md) — The canonical design system for productsear.ch pages is extracted from \`src/app.css\`: Hanken Grotesk + Martian Mono fonts, OKLCH warm-paper palette, \`#0021FF\` a
 - [Skill SKILL.md description must quote colons to avoid YAML nested-mapping errors](learnings/skill-skill-md-description-must-quote-colons-to.md) — In \`.agents/skills/*/SKILL.md\`, a plain-scalar \`description:\` value containing \`: \` (colon-space — e.g. from embedded text like \`Triggers:\` or \`Use when:\`) caus
+- [Skill source lives in src/content/blog, not .agents/](learnings/skill-source-lives-in-src-content-blog-not-agents.md) — \`.agents/\` is gitignored, so committed skill single-sources go in \`src/content/blog/skill.md\` instead — bundled, self-contained, and versioned with the repo.
 - [Skills deploy via Railway variables, not volumes](learnings/skills-deploy-via-railway-variables-not-volumes.md) — Production (Railway service \`productsear.ch\` on plan te9.dev) has no volume support, so the skills voice pipeline reads skill contents from Railway environment
+- [Some popular agent repos are simply missing from the corpus](learnings/some-popular-agent-repos-are-simply-missing-from-the-corpus.md) — Aider, goose, and opencode (as repo URLs) were not retrievable on some queries because the listings themselves may not exist in the DB — a retrieval fix can't s
 - [Spam intake now gates article content, not just the digest](learnings/spam-intake-gates-articles-now.md) — Because reader submissions feed the weekly ballot directly, a spam wave pollutes both the ballot and the published digest/articles. This was identified as the s
 - [Splitting npm dependency versions: direct dep for the new, pinned deps nest auto](learnings/splitting-npm-dependency-versions-direct-dep.md) — When different versions of a package must coexist (npm hoists only ONE version to top-level node_modules), declare the newer one as a direct dependency — packag
 - [Spotlight pipeline maps to existing stored fields](learnings/spotlight-pipeline-maps-to-existing-stored-fields.md) — Every spotlight structure can be drafted by an LLM from fields the corpus already stores (purpose/howToUse/whenToUse/analysis, embeddings, feed history) plus se
@@ -4133,6 +4205,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 - [The same port number can be live on IPv4 and IPv6 with different owners — hit 127.0.0.1 explicitly](learnings/the-same-port-number-can-be-live-on-ipv4-and-ipv6.md) — Discovered 2026-11-06 during the mobile-adaptation preview loop. On Windows, two different processes can simultaneously own the SAME port number on different st
 - [The Walk is the only failure-proof drum type; The Floor starves silently](learnings/the-walk-is-the-only-failure-proof-drum-type.md) — Of the drum's 10 types, The Walk is the only generator with no LLM/external dependency — it's pure pgvector nearest-neighbor SQL, so it can never 503. All 5 LLM
 - [/tmp scripts run as CJS; project runs ESM via tsx](learnings/tmp-scripts-run-as-cjs-project-runs-esm-via-tsx.md) — Ad-hoc Node scripts placed in /tmp fail with import errors because they're treated as CommonJS. Put eval/diagnostic tooling inside the project directory so tsx
+- [Trailing slash requirement for skill routes](learnings/trailing-slash-requirement-for-skill-routes.md) — The skill route requires \`trailingSlash = 'always'\` in the page options, otherwise the route fails the smoke test. SvelteKit routes serving raw files need this
 - [Translucent overlays ghost background content — auto-opening drawers go canvas-solid](learnings/translucent-overlays-ghost-background-content.md) — Discovered 2026-11-07 while building the homepage system drawer (\`src/routes/+page.svelte\`, commit \`9168e3d\`).
 - [Transparent-cutout QA: previews don't honor alpha — verify the alpha channel programmatically](learnings/transparent-cutout-qa-previews-don-t-honor-alpha.md) — When producing a transparent cutout of the [[product-search-mascot-illo-character-pack]] (or any character) for web use, the cutout engine warns of possible **m
 - [Trending signals: search_logs vs search_events](learnings/trending-signals-search-logs-vs-search-events.md) — \`search_logs\` (~599 rows) has query + result count but no matched listing ids; \`search_events\` stores \`top_results\` jsonb with actual listing ids plus \`metrics\`
@@ -4167,6 +4240,7 @@ Each entry: [title](concept-id.md) — description. Pass the concept-id (link ta
 
 ### Preferences
 
+- [Blog images must be generated with phygital](preferences/blog-images-must-be-generated-with-phygital.md) — User-stated requirement: blog images are to be generated with \`E:\\plugins.monster\\phygital\` rather than sourced externally. This applies to any image asset the
 - [Suggested v1 spotlight starting five](preferences/suggested-v1-spotlight-starting-five.md) — Starting set: Teardown, Head-to-Head Comparison, Ranked Listicle, State-of-the-Archetype Report, Search Demand Memo — chosen so no two overlap in job or length.
 <!-- wiki-nav:end -->
 
@@ -4439,6 +4513,30 @@ timestamp: "2026-12-22T11:05:28.364Z"
 The main nav already carries a \`blog\` pill pointing at the external \`https://blog.productsear.ch\`; native \`/blog\` replaces that href in the layout's \`surfaces\` array (desktop + mobile).
 
 Resolve was soft-launched *nav-hidden via a DB flag*, but the blog is **content-as-code and has no flag**, so visibility rides the deploy instead. Proposed direction (pending user confirmation): put the \`blog\` pill live in the main nav from day one at the same position as the old external pill, show a plain empty state on the index until posts exist, and seed at least one post in the initial build so \`/blog\` is never empty on launch.
+`,
+  "learnings/blog-productsear-ch-is-served-via-301-from-the-main-app.md": `---
+type: Learning
+title: blog.productsear.ch is served via 301 from the main app
+description: "Rather than a separate deployment, the app's \`hooks.server.ts\` handles the blog subdomain with a 301 redirect to \`productsear.ch/blog\` (replacing Brainer's 308)"
+tags: [blog, dns, routing]
+timestamp: "2026-12-22T12:04:07.773Z"
+---
+
+# blog.productsear.ch is served via 301 from the main app
+
+Rather than a separate deployment, the app's \`hooks.server.ts\` handles the blog subdomain with a 301 redirect to \`productsear.ch/blog\` (replacing Brainer's 308). DNS/CNAME still needs flipping on GoDaddy + Railway custom domain — the code side is ready.
+`,
+  "learnings/blog-publication-rule-enforced-at-request-time.md": `---
+type: Learning
+title: Blog publication rule enforced at request time
+description: "Posts are gated in code as \`published !== false && date <= now\`, evaluated when a request is served (not at build time), so draft posts can be committed safely "
+tags: [blog, sveltekit]
+timestamp: "2026-12-22T12:04:07.760Z"
+---
+
+# Blog publication rule enforced at request time
+
+Posts are gated in code as \`published !== false && date <= now\`, evaluated when a request is served (not at build time), so draft posts can be committed safely and go live automatically at their publish date.
 `,
   "learnings/blog-subdomain-is-an-empty-brainer-built-site-behind-someone.md": `---
 type: Learning
@@ -5834,6 +5932,10 @@ parses as \`ba, (generate_series(...) JOIN bookmarks ON ...)\` — the JOIN is a
 - [Skill source lives in src/content/blog, not .agents/](./skill-source-lives-in-src-content-blog-not-agents.md) - \`.agents/\` is gitignored, so committed skill single-sources go in \`src/content/blog/skill.md\` instead — bundled, self-contained, and versioned with the repo.
 - [import.meta.glob raw bundling is build-safe with adapter-node](./import-meta-glob-raw-bundling-is-build-safe-with-adapter-nod.md) - Content loaders can read files at build time via \`import.meta.glob\` with \`query: '?raw'\` rather than reading from disk at runtime; this works safely with adapte
 - [Shipping repo content with adapter-node: import.meta.glob raw, not fs](./shipping-repo-content-with-adapter-node-import-meta-glob-raw.md) - **Discovered 2026-12-22 while building the native blog:**
+- [Blog publication rule enforced at request time](./blog-publication-rule-enforced-at-request-time.md) - Posts are gated in code as \`published !== false && date <= now\`, evaluated when a request is served (not at build time), so draft posts can be committed safely
+- [blog.productsear.ch is served via 301 from the main app](./blog-productsear-ch-is-served-via-301-from-the-main-app.md) - Rather than a separate deployment, the app's \`hooks.server.ts\` handles the blog subdomain with a 301 redirect to \`productsear.ch/blog\` (replacing Brainer's 308)
+- [tarpits.ai as honeypot option](./tarpits-ai-as-honeypot-option.md) - [tarpits.ai](https://tarpits.ai/) (Eye Security) generates trap files/folders for websites that waste autonomous AI pentest agents' resources (endless folders,
+- [prettier --write on .svelte files fails environment-wide in this repo](./prettier-write-on-svelte-files-fails-environment-wide-in-thi.md) - Running \`npx prettier --write <file>.svelte\` in this repo (Windows, prettier v3 + prettier-plugin-svelte as of 2026-12-28) fails with \`TypeError: getVisitorKeys
 `,
   "learnings/interactive-login-has-read-only-access-to-project.md": `---
 type: Learning
@@ -6345,6 +6447,18 @@ await db.execute(sql\`INSERT INTO te9_dev.bookmark_archetypes (...) VALUES (\${i
 **Evidence**: the archetype backfill (2026-11-01) hit exactly this when passing JSON-stringified arrays; \`sql.json()\` fixed it.
 
 **Applies to**: any raw-SQL \`jsonb\` write in this repo (backfills, migrations run via tsx).
+`,
+  "learnings/prettier-write-on-svelte-files-fails-environment-wide-in-thi.md": `---
+type: Learning
+title: prettier --write on .svelte files fails environment-wide in this repo
+description: "Running \`npx prettier --write <file>.svelte\` in this repo (Windows, prettier v3 + prettier-plugin-svelte as of 2026-12-28) fails with \`TypeError: getVisitorKeys"
+tags: [prettier, tooling, windows]
+timestamp: "2026-12-28T20:39:47.311Z"
+---
+
+# prettier --write on .svelte files fails environment-wide in this repo
+
+Running \`npx prettier --write <file>.svelte\` in this repo (Windows, prettier v3 + prettier-plugin-svelte as of 2026-12-28) fails with \`TypeError: getVisitorKeys is not a function\` — for ALL .svelte files, not just new ones. The plugin stack is broken in this checkout; don't treat the failure as a problem with the file being formatted, and don't try to "fix" formatting by hand. TS files format fine.
 `,
   "learnings/production-runs-railway-commits-only-local.md": `---
 type: Learning
@@ -7355,6 +7469,20 @@ timestamp: "2026-12-02T16:14:09.706Z"
 
 In the items DB, \`tags\` is a TEXT column containing a JSON array (e.g. \`["data analytics"]\`), so it must be parsed via \`::jsonb\` (or \`jsonb_array_elements_text\`) when used in SQL joins/recall queries. Contrast: \`resolve_posts.article_tags\` is a native \`text[]\`.
 `,
+  "learnings/tarpits-ai-as-honeypot-option.md": `---
+type: Learning
+title: tarpits.ai as honeypot option
+description: "[tarpits.ai](https://tarpits.ai/) (Eye Security) generates trap files/folders for websites that waste autonomous AI pentest agents' resources (endless folders, "
+tags: [security, honeypot, ai-agents]
+timestamp: "2026-12-28T20:29:02.838Z"
+---
+
+# tarpits.ai as honeypot option
+
+[tarpits.ai](https://tarpits.ai/) (Eye Security) generates trap files/folders for websites that waste autonomous AI pentest agents' resources (endless folders, disk/memory exhaustion), all resource-capped. Traps are hidden via a 403/401 endpoint whose error page leaks the real trap address — visible only to agents, not humans or search engines.
+
+It does not block anything itself; you sign up at tarpits.ai/alerts for email/webhook alerts including the attacker IP and add firewall rules yourself. It's a canary-style early-warning layer, not a defense. Considered as a low-effort honeypot layer for productsear.ch.
+`,
   "learnings/the-digest-is-deactivated-at-two-layers-feature.md": `---
 type: Learning
 title: The Digest is deactivated at two layers (feature gate + disabled cron); re-arm procedure documented
@@ -7964,10 +8092,11 @@ okf_version: "0.2"
 Auto-generated digest of the most recent conventions, decisions, rules and
 development patterns, plus architecture — newest first.
 The actual files live in the wiki subfolders; follow the links.
-Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12:02:55.717Z.
+Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-28T20:39:47.329Z.
 
 ## Recent Decisions
 
+- [Agent guard: in-app tar pits, probe logging and /admin/guard report](decisions/agent-guard-in-app-tar-pits-probe-logging-and-admin-guard-re.md) — Decision (2026-12-28) (2026-12-28)
 - [Blog moves natively into productsear.ch — /blog, /blog/posts/[slug], full cutover from Brainer](decisions/blog-moves-natively-into-productsear-ch-blog-blog-posts-slug.md) — **Status:** Accepted (2026-12-22). Supersedes [Blog stays on Brainer subdomain](../decisions/blog-stays-on-brainer-subdomain-blog-is-a-308-h… (2026-12-22)
 - [Blog moves in-house to productsear.ch/blog](decisions/blog-moves-in-house-to-productsear-ch-blog.md) — productsear.ch takes back \`/blog\` from the empty Brainer subdomain instead of keeping it external. Posts are markdown in the repo (\`src/cont… (2026-12-22)
 - [Full cutover: remove legacy Brainer/blog-subdomain logic in one pass](decisions/full-cutover-remove-legacy-brainer-blog-subdomain-logic-in-o.md) — Q14 was settled in favor of an immediate, complete cutover rather than a parallel-run or staged migration. All previous-version logic — incl… (2026-12-22)
@@ -7982,7 +8111,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12
 - [Blog post frontmatter mirrors the reference schema](decisions/blog-post-frontmatter-mirrors-the-reference-schema.md) — Blog posts use the same frontmatter shape as the reference site: \`title\`, \`description\`, \`date\`, optional \`updated\`/\`image\`/\`author\`, plus \`… (2026-12-22)
 - [Blog posts are repo markdown, bundled at build time](decisions/blog-posts-are-repo-markdown-bundled-at-build-time.md) — **Settled in Q3, recorded as [ADR 0002](../../adr/0002-blog-posts-are-repo-markdown.md).** Blog posts live as markdown files in the reposito… (2026-12-22)
 - [Blog routing: /blog front, posts at /blog/posts/[slug]](decisions/blog-routing-blog-front-posts-at-blog-posts-slug.md) — The blog front page lives at \`/blog\`, and every individual post lives under \`/blog/posts/<slug>\` — the user asked for all post URLs to be ne… (2026-12-22)
-- [Resolve is its own nav item, separate from Blog](decisions/resolve-is-its-own-nav-item-separate-from-blog.md) — productsear.ch information architecture: **Resolve** remains a standalone top-level nav item and is **not** merged into Blog. Blog is define… (2026-12-22)
 
 ## Active Rules
 
@@ -8019,6 +8147,10 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12
 
 ## Recent Learnings — development patterns
 
+- [prettier --write on .svelte files fails environment-wide in this repo](learnings/prettier-write-on-svelte-files-fails-environment-wide-in-thi.md) — Running \`npx prettier --write <file>.svelte\` in this repo (Windows, prettier v3 + prettier-plugin-svelte as of 2026-12-28) fails with \`TypeE… (2026-12-28)
+- [tarpits.ai as honeypot option](learnings/tarpits-ai-as-honeypot-option.md) — [tarpits.ai](https://tarpits.ai/) (Eye Security) generates trap files/folders for websites that waste autonomous AI pentest agents' resource… (2026-12-28)
+- [blog.productsear.ch is served via 301 from the main app](learnings/blog-productsear-ch-is-served-via-301-from-the-main-app.md) — Rather than a separate deployment, the app's \`hooks.server.ts\` handles the blog subdomain with a 301 redirect to \`productsear.ch/blog\` (repl… (2026-12-22)
+- [Blog publication rule enforced at request time](learnings/blog-publication-rule-enforced-at-request-time.md) — Posts are gated in code as \`published !== false && date <= now\`, evaluated when a request is served (not at build time), so draft posts can … (2026-12-22)
 - [Shipping repo content with adapter-node: import.meta.glob raw, not fs](learnings/shipping-repo-content-with-adapter-node-import-meta-glob-raw.md) — **Discovered 2026-12-22 while building the native blog:** (2026-12-22)
 - [import.meta.glob raw bundling is build-safe with adapter-node](learnings/import-meta-glob-raw-bundling-is-build-safe-with-adapter-nod.md) — Content loaders can read files at build time via \`import.meta.glob\` with \`query: '?raw'\` rather than reading from disk at runtime; this work… (2026-12-22)
 - [Skill source lives in src/content/blog, not .agents/](learnings/skill-source-lives-in-src-content-blog-not-agents.md) — \`.agents/\` is gitignored, so committed skill single-sources go in \`src/content/blog/skill.md\` instead — bundled, self-contained, and version… (2026-12-22)
@@ -8035,10 +8167,6 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12
 - [Duplicate listing URLs with query params occupied duplicate result slots](learnings/duplicate-listing-urls-with-query-params-occupied-duplicate.md) — The pool contained near-duplicate URLs differing only by query params/fragments (e.g. \`openai/symphony\` vs \`openai/symphony?ref=dailydev\`), … (2026-12-22)
 - [Broad queries saturated the old 100-doc pool](learnings/broad-queries-saturated-the-old-100-doc-pool.md) — For broad queries like 'agent harness', the 'strong' count capped at exactly 100 — the effective visible surface (top 20) was a rerank-noise… (2026-12-22)
 - [Side truncation was the real search bottleneck, not rerank](learnings/side-truncation-was-the-real-search-bottleneck-not-rerank.md) — In \`src/lib/server/search.ts\` hybrid search, the per-side top-100 truncation (SIDE_K) dropped candidates at vec-rank 100–300 *before* RRF fu… (2026-12-22)
-- [navPills array is the single source for desktop and mobile nav](learnings/navpills-array-is-the-single-source-for-desktop-and-mobile-n.md) — One change to the shared navPills array covers both desktop and mobile navigation — no separate mobile nav edits needed when adding items. (2026-12-14)
-- [Brainer edge blocks non-browser user agents with 403](learnings/brainer-edge-blocks-non-browser-user-agents-with-403.md) — Testing showed Brainer's Cloudflare filter is UA-based: GPTBot, Googlebot, and PerplexityBot user agents get 403, while a plain Chrome UA ge… (2026-12-14)
-- [XML sitemaps cannot contain cross-host URLs](learnings/xml-sitemaps-cannot-contain-cross-host-urls.md) — The blog was deliberately omitted from the XML sitemap because sitemap URLs must live on the same host as the sitemap itself — cross-host en… (2026-12-14)
-- [Brainer blog edge: UA-based Cloudflare filter, no path mounting, empty shell](learnings/brainer-blog-edge-ua-based-cloudflare-filter-no-path-mountin.md) — **Discovered 2026-12-14 while integrating blog.productsear.ch:** (2026-12-14)
 
 ## Architecture
 
@@ -8046,6 +8174,7 @@ Regenerated on every wiki write and on wiki_mark_synced. Generated 2026-12-22T12
 
 ## Global Patterns
 
+- [Agent misbehavior logging design](pages/concepts/agent-misbehavior-logging-design.md) — Planned design for detecting and resolving unwanted agent traffic. A single \`agent_events\` table (Postgres, te9_dev) written from \`hooks.ser… (2026-12-28)
 - [Validity gate for article selections](pages/concepts/validity-gate-for-article-selections.md) — A shortlist is \`valid=true\` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated liv… (2026-12-02)
 - [Resolve weekly publishing rhythm](pages/concepts/resolve-weekly-publishing-rhythm.md) — The content pipeline follows a fixed weekly cycle: ballots open early in the week, drafting happens midweek, the Friday digest is where revi… (2026-12-02)
 - [Resolve weekly post format](pages/concepts/resolve-weekly-post-format.md) — Resolve is a weekly article structured as five tabs: (1) intro + synopsis of a problem, (2) solution paths drawing on packages/articles from… (2026-12-02)
@@ -8598,6 +8727,22 @@ timestamp: "2026-12-02T10:48:52.036Z"
 
 Three full \`app.css\` style variants changing only the token palette (semantic vars cascade site-wide): 2 drafting table (cool blueprint paper, safety-orange accent, hard corners — recommended), 3 phosphor console (dark canvas default, phosphor-green accent), 4 print shop (cream stock, vermilion ink-as-accent). Independent from the page round; mix-and-match supported.
 `,
+  "pages/concepts/agent-misbehavior-logging-design.md": `---
+type: Concept
+title: Agent misbehavior logging design
+description: "Planned design for detecting and resolving unwanted agent traffic. A single \`agent_events\` table (Postgres, te9_dev) written from \`hooks.server.ts\` records trap"
+tags: [security, agents, admin]
+timestamp: "2026-12-28T20:32:46.603Z"
+---
+
+# Agent misbehavior logging design
+
+Planned design for detecting and resolving unwanted agent traffic. A single \`agent_events\` table (Postgres, te9_dev) written from \`hooks.server.ts\` records trap hits, 404/401/403 probe bursts, undocumented-API calls, and rate outliers (timestamp, IP, UA, path, method, status, type; ~30-day retention with prune cron).
+
+Insights surface in an \`/admin/agents\` page (event feed, top offenders by IP, UA breakdown, per-IP resolve actions), with alerts via the existing utobo email wiring on trap hits. Each incident ends in a recorded decision: block, rate-limit, or ignore — enabling CIDR-level blocking rather than single IPs.
+
+Recommended scope: trap-hit & probe logging + \`/admin/agents\` view + utobo email; not yet approved/built.
+`,
   "pages/concepts/hybrid-search-via-reciprocal-rank-fusion.md": `---
 type: Concept
 title: Hybrid search via Reciprocal Rank Fusion
@@ -8638,6 +8783,7 @@ _Abstract ideas and definitions will be listed here._
 - [Resolve weekly post format](./resolve-weekly-post-format.md) - Resolve is a weekly article structured as four tabs: (1) intro + synopsis of a problem, (2) solution paths drawing on packages/articles from the collection, (3)
 - [Resolve weekly publishing rhythm](./resolve-weekly-publishing-rhythm.md) - The content pipeline follows a fixed weekly cycle: ballots open early in the week, drafting happens midweek, the Friday digest is where review/approval happens,
 - [Validity gate for article selections](./validity-gate-for-article-selections.md) - A shortlist is \`valid=true\` only if ≥4 items score fit >6/10; otherwise the article is invalid and blocked from proceeding. Demonstrated live: a run failed with
+- [Agent misbehavior logging design](./agent-misbehavior-logging-design.md) - Planned design for detecting and resolving unwanted agent traffic. A single \`agent_events\` table (Postgres, te9_dev) written from \`hooks.server.ts\` records trap
 `,
   "pages/concepts/llm-content-negotiation.md": `---
 type: Concept
@@ -10325,6 +10471,7 @@ Knowledge graph: concepts, entities, and artifacts that make up this project.
 - [scripts/agents-eval.ts — search gauntlet eval tooling](./artifacts/scripts-agents-eval-ts-search-gauntlet-eval-tooling.md) — Stage-trace diagnostic that replicates the hybrid-search pool, scores canonical listings with the real reranker, and reports where each item falls (pool miss vs
 - [phygital plugin (E:\\plugins.monster\\phygital)](./entities/phygital-plugin-e-plugins-monster-phygital.md) — The phygital plugin in the \`E:\\plugins.monster\` plugin tree is the image/video/audio generation plugin for this project. Its \`phygital-generate\` skill drives th
 - [Native blog grill-with-docs dossier](./artifacts/native-blog-grill-with-docs-dossier.md) — Dossier generated at \`<path>.monster/grill-with-docs/2026-12-22-native-blog.html\` following the dossier guide/template, recording the settled plan for the nativ
+- [Agent misbehavior logging design](./concepts/agent-misbehavior-logging-design.md) — Planned design for detecting and resolving unwanted agent traffic. A single \`agent_events\` table (Postgres, te9_dev) written from \`hooks.server.ts\` records trap
 `,
   "pages/TEMPLATES.md": `---
 type: Concept
@@ -11291,6 +11438,7 @@ var WIKI_PAGES = [
     { path: "decisions/adopt-layerchart-for-the-constellation-map.md", label: "Adopt LayerChart for the constellation map (network graph on an infinite canvas)", group: "Decisions" },
     { path: "decisions/adopt-product-search-bookmark-ribbon-mascot-as-the.md", label: "Adopt product-search bookmark-ribbon mascot as the brand character", group: "Decisions" },
     { path: "decisions/adopt-search-logging-listing-enrichment.md", label: "Adopt search-logging + listing enrichment as fix-phase levers", group: "Decisions" },
+    { path: "decisions/agent-guard-in-app-tar-pits-probe-logging-and-admin-guard-re.md", label: "Agent guard: in-app tar pits, probe logging and /admin/guard report", group: "Decisions" },
     { path: "decisions/blog-adopts-reading-first-editorial-layout-on-shared-instrum.md", label: "Blog adopts reading-first editorial layout on shared instrument-grade tokens", group: "Decisions" },
     { path: "decisions/blog-cover-spec-1200-630-editorial-images-no-baked-in-text.md", label: "Blog cover spec: 1200×630 editorial images, no baked-in text", group: "Decisions" },
     { path: "decisions/blog-moves-in-house-to-productsear-ch-blog.md", label: "Blog moves in-house to productsear.ch/blog", group: "Decisions" },
@@ -11396,8 +11544,10 @@ var WIKI_PAGES = [
     { path: "learnings/baseline-search-quality-fails-the-bar.md", label: "Baseline search quality fails the bar mostly due to corpus gaps", group: "Learnings" },
     { path: "learnings/better-auth-on-sveltekit-adapter-node-zod4.md", label: "better-auth on SvelteKit adapter-node: zod4 + @opentelemetry/api must be installed", group: "Learnings" },
     { path: "learnings/blog-nav-visibility-is-flagless-content-as-code-vs-resolve-s.md", label: "Blog nav visibility is flagless — content-as-code vs Resolve's DB soft-launch flag", group: "Learnings" },
+    { path: "learnings/blog-publication-rule-enforced-at-request-time.md", label: "Blog publication rule enforced at request time", group: "Learnings" },
     { path: "learnings/blog-subdomain-is-an-empty-brainer-built-site-behind-someone.md", label: "Blog subdomain is an empty Brainer-built site behind someone else's Cloudflare", group: "Learnings" },
     { path: "learnings/blog-visibility-and-cover-conventions.md", label: "Blog visibility and cover conventions", group: "Learnings" },
+    { path: "learnings/blog-productsear-ch-is-served-via-301-from-the-main-app.md", label: "blog.productsear.ch is served via 301 from the main app", group: "Learnings" },
     { path: "learnings/bluesky-caches-og-image-aggressively-bump-a-v-n.md", label: "Bluesky caches og:image aggressively — bump a ?v=N cache-bust on card URLs after redesigns", group: "Learnings" },
     { path: "learnings/bluesky-link-card-cache-is-keyed-by-the-shared.md", label: "Bluesky link-card cache is keyed by the shared URL — bust the share URL, not just og:image", group: "Learnings" },
     { path: "learnings/bookmark-ingestion-chain-is-gap-catching.md", label: "Bookmark ingestion chain is gap-catching; archetypes classifier lives at src/lib/archetypes.ts", group: "Learnings" },
@@ -11502,6 +11652,7 @@ var WIKI_PAGES = [
     { path: "learnings/postgres-fts-word-too-long-notice-for-2047-char.md", label: "Postgres FTS \"word too long\" NOTICE for >2047-char tokens is harmless", group: "Learnings" },
     { path: "learnings/postgres-js-db-execute-returns-rows-directly-not.md", label: "postgres-js db.execute() returns rows directly, not { rows }", group: "Learnings" },
     { path: "learnings/postgres-js-double-encodes-plain-strings-sent-to.md", label: "postgres-js double-encodes plain strings sent to jsonb — use sql.json()", group: "Learnings" },
+    { path: "learnings/prettier-write-on-svelte-files-fails-environment-wide-in-thi.md", label: "prettier --write on .svelte files fails environment-wide in this repo", group: "Learnings" },
     { path: "learnings/production-runs-railway-commits-only-local.md", label: "Production runs Railway commits only — local uncommitted work is invisible on the live site", group: "Learnings" },
     { path: "learnings/production-skills-live-on-mounted-volume.md", label: "Production skills live on mounted volume", group: "Learnings" },
     { path: "learnings/public-repo-blocks-proprietary-writing-skills.md", label: "Public repo blocks committing proprietary te9-writing skill", group: "Learnings" },
@@ -11570,6 +11721,7 @@ var WIKI_PAGES = [
     { path: "learnings/tag-anchored-recall-outperforms-text-search-alone.md", label: "Tag-anchored recall outperforms text search alone", group: "Learnings" },
     { path: "learnings/tags-are-effectively-unused-in-the-corpus.md", label: "Tags are effectively unused in the corpus", group: "Learnings" },
     { path: "learnings/tags-stored-as-json-text-not-text.md", label: "Tags stored as JSON-text, not text[]", group: "Learnings" },
+    { path: "learnings/tarpits-ai-as-honeypot-option.md", label: "tarpits.ai as honeypot option", group: "Learnings" },
     { path: "learnings/the-digest-is-deactivated-at-two-layers-feature.md", label: "The Digest is deactivated at two layers (feature gate + disabled cron); re-arm procedure documented", group: "Learnings" },
     { path: "learnings/the-digest-send-pipeline-verifies-in-stages.md", label: "The Digest send pipeline verifies in stages — \"no active subscribers\" is the expected stop when armed but empty", group: "Learnings" },
     { path: "learnings/the-same-port-number-can-be-live-on-ipv4-and-ipv6.md", label: "The same port number can be live on IPv4 and IPv6 with different owners — hit 127.0.0.1 explicitly", group: "Learnings" },
@@ -11631,6 +11783,7 @@ var WIKI_PAGES = [
     { path: "pages/artifacts/the-drum-feed-spec.md", label: "The Drum feed spec", group: "Pages / Artifacts" },
     { path: "pages/artifacts/variate-round-home-search-page-variants.md", label: "Variate round: home/search page variants", group: "Pages / Artifacts" },
     { path: "pages/artifacts/variate-round-styling-variants.md", label: "Variate round: styling variants", group: "Pages / Artifacts" },
+    { path: "pages/concepts/agent-misbehavior-logging-design.md", label: "Agent misbehavior logging design", group: "Pages / Concepts" },
     { path: "pages/concepts/index.md", label: "Concepts", group: "Pages / Concepts" },
     { path: "pages/concepts/hybrid-search-via-reciprocal-rank-fusion.md", label: "Hybrid search via Reciprocal Rank Fusion", group: "Pages / Concepts" },
     { path: "pages/concepts/llm-content-negotiation.md", label: "LLM content negotiation", group: "Pages / Concepts" },
